@@ -45,6 +45,16 @@
 
         <receiver android:name=".core.data.GritIntentReceiver" />
 
+        <receiver
+            android:name=".core.data.ChargingFocusReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".core.data.BootReceiver"
             android:exported="true">
             <intent-filter>
