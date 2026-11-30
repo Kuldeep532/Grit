@@ -76,6 +76,7 @@ kotlin {
             implementation(libs.jetbrains.navigation3.adaptive)
 
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.coroutines)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.reorderable)
             implementation(libs.calendar)
