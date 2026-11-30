@@ -78,11 +78,11 @@
     <string name="overall_analytics">Overall Analytics</string>
     <string name="unlock_more_plus">Unlock more with plus</string>
     <string name="unlock_plus">Unlock with Plus</string>
-    <string name="grit_plus">Grit Plus</string>
+    <string name="grit_plus">Nexus Life Plus</string>
     <string name="monthly_progress">Monthly Progress</string>
     <string name="week_breakdown">Week Day Breakdown</string>
-    <string name="foss">You are using the FOSS variant</string>
-    <string name="foss_desc">All features are unlocked. This variant of the app does not support In-App Purchases. If this app added value to your life, Support me by donating on</string>
+    <string name="foss">Free and open-source edition</string>
+    <string name="foss_desc">All features are available in this edition. In-app purchases are not available here. If Nexus Life is useful to you, you can support its development through</string>
     <string name="add_reminder">Add Reminder</string>
     <string name="add_reminder_desc">Receive a notification reminder on selected days</string>
     <string name="invalid_date_time">Time selected is in the past</string>
