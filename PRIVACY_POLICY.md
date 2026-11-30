@@ -5,11 +5,11 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences, and your Momentum plan and Daily Reset notes are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, our sign-in service securely manages your email address and sign-in session; the app does not store your password. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences, and your Momentum plan and Daily Reset notes are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, Supabase securely manages your email sign-in and session; the app does not store your password. If you export a backup, the file is saved or shared through the destination you select.
 
 ## Assistant
 
-When you use Assistant, the question you submit is sent to the Nexus Life online service and then to Google Gemini to prepare a response. An email and password account is required to use Assistant. All other planning tools remain available without an account.
+When you use Assistant, the question you submit is sent to the Nexus Life online service, which uses Supabase, and then to Google Gemini to prepare a response. An email and password account is required to use Assistant. All other planning tools remain available without an account.
 
 To apply the free daily question limit, the online service keeps an anonymous installation reference and a daily question count. This limit does not require storing your question history. Do not submit passwords, payment details or highly sensitive personal information.
 
