@@ -80,4 +80,6 @@ interface SettingsDatastore {
     suspend fun setDailyResetRelease(value: String)
     fun getDailyResetNextStepFlow(): Flow<String>
     suspend fun setDailyResetNextStep(value: String)
+    fun getDailyResetCompletedFlow(): Flow<String>
+    suspend fun setDailyResetCompleted(value: String)
 }
