@@ -169,7 +169,7 @@ fun RootPage(
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Open Nexus Assistant",
+                                    contentDescription = "Open Assistant",
                                 )
                             },
                             colors = listItemColors(),
