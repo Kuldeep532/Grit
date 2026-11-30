@@ -151,6 +151,9 @@ fun LocalAssistantPage(
                 ) {
                     Text("Suggested solution", style = MaterialTheme.typography.titleMedium)
                     Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
+                    assistantState.answerSourceFile?.let { source ->
+                        Text("Source file: $source", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
