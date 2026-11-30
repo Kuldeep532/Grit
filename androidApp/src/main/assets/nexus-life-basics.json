@@ -1,0 +1,156 @@
+[
+  {
+    "question": "How can I plan my day?",
+    "question_hi": "मैं अपने दिन की योजना कैसे बनाऊँ?",
+    "answer": "Write down everything you need to do. Choose the three most important tasks, estimate realistic time for each, and leave a little space for unexpected work. Start with the task that matters most.",
+    "answer_hi": "सबसे पहले अपने सभी काम लिखें। उनमें से तीन सबसे ज़रूरी काम चुनें, हर काम के लिए वास्तविक समय तय करें और अचानक आने वाले कामों के लिए थोड़ा समय खाली रखें। सबसे महत्वपूर्ण काम से शुरुआत करें।",
+    "keywords": "daily planning, schedule, routine, priorities, दिन की योजना, समय प्रबंधन, काम की सूची"
+  },
+  {
+    "question": "How can I stop procrastinating?",
+    "question_hi": "काम टालने की आदत कैसे कम करूँ?",
+    "answer": "Make the first step very small. Instead of planning to finish the whole task, work on it for five minutes. Keep the required materials ready and remove one distraction. After starting, decide whether to continue for another short period.",
+    "answer_hi": "काम का पहला कदम बहुत छोटा रखें। पूरा काम खत्म करने का दबाव लेने के बजाय केवल पाँच मिनट काम करें। ज़रूरी चीज़ें पहले से तैयार रखें और एक ध्यान भटकाने वाली चीज़ दूर करें। शुरुआत होने के बाद तय करें कि कुछ और समय काम करना है या नहीं।",
+    "keywords": "procrastination, delay, start task, motivation, काम टालना, आलस, शुरुआत"
+  },
+  {
+    "question": "How can I improve my focus?",
+    "question_hi": "अपना ध्यान और एकाग्रता कैसे बढ़ाऊँ?",
+    "answer": "Choose one clearly defined task. Put unrelated notifications away, keep only the materials you need nearby, and work for a short period such as 15 or 25 minutes. Take a brief break before starting the next session.",
+    "answer_hi": "एक स्पष्ट काम चुनें। गैर-ज़रूरी सूचनाएँ बंद रखें, केवल ज़रूरी सामग्री पास रखें और 15 या 25 मिनट तक उसी काम पर ध्यान दें। अगला सत्र शुरू करने से पहले छोटा विराम लें।",
+    "keywords": "focus, concentration, distraction, deep work, एकाग्रता, ध्यान, मोबाइल"
+  },
+  {
+    "question": "How do I build a new habit?",
+    "question_hi": "नई अच्छी आदत कैसे बनाऊँ?",
+    "answer": "Choose one small action and connect it to something you already do every day. Make the action easy enough to repeat, track it simply, and focus on consistency rather than perfection. If you miss a day, restart at the next opportunity.",
+    "answer_hi": "एक छोटा काम चुनें और उसे अपनी किसी रोज़ की आदत के बाद करें। शुरुआत इतनी आसान रखें कि उसे दोहराया जा सके। नियमितता पर ध्यान दें, पूर्णता पर नहीं। एक दिन छूट जाए तो अगले अवसर पर फिर शुरू करें।",
+    "keywords": "habit, routine, consistency, daily practice, आदत, नियमितता, अनुशासन"
+  },
+  {
+    "question": "What should I do when I feel overwhelmed?",
+    "question_hi": "जब बहुत सारे काम देखकर घबराहट हो तो क्या करूँ?",
+    "answer": "Pause and write the tasks down instead of holding them all in your mind. Separate what must be done today from what can wait. Pick one small next action and postpone the rest deliberately. If the feeling is persistent or severe, consider speaking with someone you trust or a qualified professional.",
+    "answer_hi": "थोड़ा रुकें और सभी काम मन में रखने के बजाय कागज़ या नोट में लिख लें। आज के ज़रूरी कामों को बाकी कामों से अलग करें। केवल एक छोटा अगला कदम चुनें और बाकी कामों को सोच-समझकर बाद के लिए रखें। अगर परेशानी लगातार या बहुत अधिक हो, तो किसी भरोसेमंद व्यक्ति या योग्य विशेषज्ञ से बात करें।",
+    "keywords": "overwhelmed, too many tasks, stress, pressure, घबराहट, तनाव, बहुत काम"
+  },
+  {
+    "question": "How can I reduce phone distractions?",
+    "question_hi": "मोबाइल से होने वाला ध्यान भटकना कैसे कम करूँ?",
+    "answer": "Turn off non-essential notifications, move distracting apps away from the home screen, and keep the phone out of reach during focused work. Check messages at planned times instead of reacting to every alert.",
+    "answer_hi": "गैर-ज़रूरी सूचनाएँ बंद करें, ध्यान भटकाने वाले ऐप्स को होम स्क्रीन से हटाएँ और काम के समय मोबाइल को थोड़ी दूर रखें। हर सूचना पर तुरंत प्रतिक्रिया देने के बजाय संदेश देखने का निश्चित समय रखें।",
+    "keywords": "phone, mobile, notifications, distraction, screen time, मोबाइल, फोन, रील्स"
+  },
+  {
+    "question": "How should I prioritize my tasks?",
+    "question_hi": "अपने कामों की प्राथमिकता कैसे तय करूँ?",
+    "answer": "Compare tasks by importance, deadline and consequence of delay. Complete urgent and important work first. If two tasks are similar, choose the one that is easier to begin or unlocks other work.",
+    "answer_hi": "कामों की तुलना उनके महत्व, अंतिम तारीख और देर होने के नुकसान के आधार पर करें। ज़रूरी और महत्वपूर्ण काम पहले करें। दो काम समान हों तो वह चुनें जिसे शुरू करना आसान हो या जिससे दूसरे काम आगे बढ़ सकें।",
+    "keywords": "priorities, urgent, important, task list, प्राथमिकता, ज़रूरी काम"
+  },
+  {
+    "question": "How can I study more effectively?",
+    "question_hi": "मैं बेहतर तरीके से पढ़ाई कैसे करूँ?",
+    "answer": "Set one specific learning goal for each session. Study a small section, close the material and recall the main points from memory. Use practice questions and revisit difficult topics after a gap. Take short breaks between sessions.",
+    "answer_hi": "हर पढ़ाई सत्र के लिए एक स्पष्ट लक्ष्य तय करें। थोड़ा हिस्सा पढ़ें, फिर किताब या सामग्री बंद करके मुख्य बातें याद से दोहराएँ। अभ्यास के प्रश्न हल करें और कठिन विषयों को कुछ समय बाद फिर देखें। बीच-बीच में छोटे विराम लें।",
+    "keywords": "study, learning, revision, memory, exam, पढ़ाई, परीक्षा, याद करना"
+  },
+  {
+    "question": "How do I make a realistic timetable?",
+    "question_hi": "एक व्यावहारिक समय-सारणी कैसे बनाऊँ?",
+    "answer": "Start with fixed commitments such as sleep, classes and work. Add only a few priority tasks, estimate time honestly, and include breaks and travel or preparation time where needed. Review the timetable after a few days and adjust it.",
+    "answer_hi": "सबसे पहले नींद, कक्षा और काम जैसे निश्चित समय लिखें। फिर केवल कुछ महत्वपूर्ण काम जोड़ें, उनके लिए वास्तविक समय रखें और विराम तथा तैयारी का समय भी शामिल करें। कुछ दिन बाद समय-सारणी देखकर ज़रूरत के अनुसार बदलाव करें।",
+    "keywords": "timetable, schedule, time management, calendar, समय सारणी, दिनचर्या"
+  },
+  {
+    "question": "What can I do when I cannot decide between two options?",
+    "question_hi": "जब दो विकल्पों में फैसला न कर पाऊँ तो क्या करूँ?",
+    "answer": "Write the benefits, drawbacks, cost and likely consequences of each option. Compare them against what matters most to you. If the decision is reversible, choose a small trial. For an irreversible or high-impact decision, gather reliable information and take enough time.",
+    "answer_hi": "दोनों विकल्पों के फायदे, नुकसान, खर्च और संभावित परिणाम लिखें। फिर देखें कि कौन-सा विकल्प आपकी प्राथमिकताओं से अधिक मेल खाता है। अगर फैसला बदला जा सकता है तो छोटे स्तर पर आज़माएँ। बड़े या मुश्किल से बदलने वाले फैसले में भरोसेमंद जानकारी लेकर समय दें।",
+    "keywords": "decision, choices, compare, options, decision making, निर्णय, विकल्प, फैसला"
+  },
+  {
+    "question": "How can I keep my tasks organized?",
+    "question_hi": "अपने कामों को व्यवस्थित कैसे रखूँ?",
+    "answer": "Use one trusted task list instead of several scattered notes. Give each task a clear action name, add a due date only when needed, and review the list once in the morning or evening. Remove tasks that are no longer relevant.",
+    "answer_hi": "अलग-अलग जगह नोट रखने के बजाय कामों की एक भरोसेमंद सूची रखें। हर काम को स्पष्ट शब्दों में लिखें, ज़रूरत होने पर अंतिम तारीख जोड़ें और सुबह या शाम सूची देखें। जो काम अब ज़रूरी नहीं है उसे हटा दें।",
+    "keywords": "organize, tasks, to do list, productivity, व्यवस्थित, काम की सूची"
+  },
+  {
+    "question": "How do I restart after missing my routine?",
+    "question_hi": "दिनचर्या छूट जाने के बाद फिर से कैसे शुरू करूँ?",
+    "answer": "Do not try to recover everything at once. Choose the smallest useful action and do it today. Identify what interrupted the routine and make the next attempt easier. A missed day is information, not a reason to abandon the habit.",
+    "answer_hi": "एक साथ सब कुछ पूरा करने की कोशिश न करें। आज का सबसे छोटा उपयोगी काम चुनकर करें। देखें कि दिनचर्या क्यों छूटी और अगली बार शुरुआत आसान कैसे बनाई जा सकती है। एक दिन छूटना सीखने का अवसर है, आदत छोड़ने का कारण नहीं।",
+    "keywords": "restart, routine, missed day, consistency, दिनचर्या, दोबारा शुरू"
+  },
+  {
+    "question": "How can I prepare for a focused work session?",
+    "question_hi": "ध्यान लगाकर काम करने से पहले क्या तैयारी करूँ?",
+    "answer": "Write the outcome you want from the session. Break it into up to three small steps, gather the materials, choose a realistic duration and silence unrelated alerts. Keep a note for distracting thoughts so you can return to the task.",
+    "answer_hi": "सत्र के अंत तक क्या पूरा करना है, यह लिखें। उसे अधिकतम तीन छोटे चरणों में बाँटें, ज़रूरी सामग्री रखें, वास्तविक समय चुनें और गैर-ज़रूरी सूचनाएँ शांत करें। ध्यान भटकाने वाले विचारों को बाद के लिए नोट कर लें और काम पर लौटें।",
+    "keywords": "focus session, work plan, preparation, deep work, फोकस, काम की तैयारी"
+  },
+  {
+    "question": "How should I take useful breaks?",
+    "question_hi": "काम के बीच अच्छा विराम कैसे लें?",
+    "answer": "Step away from the task for a few minutes. Stand, stretch gently, look away from the screen or get some water. Avoid starting an activity that is difficult to stop. Return with a clear next step.",
+    "answer_hi": "कुछ मिनट के लिए काम से हट जाएँ। खड़े हों, हल्का खिंचाव करें, स्क्रीन से नज़र हटाएँ या पानी लें। ऐसी गतिविधि शुरू न करें जिसे रोकना मुश्किल हो। वापस आकर अगला कदम स्पष्ट रखें।",
+    "keywords": "break, rest, work interval, pomodoro, विराम, आराम"
+  },
+  {
+    "question": "How can I maintain a simple morning routine?",
+    "question_hi": "सुबह की सरल दिनचर्या कैसे बनाएँ?",
+    "answer": "Choose two or three actions that make your morning calmer and more useful. Prepare what you need the night before, keep the order simple and avoid filling every minute. Change the routine if it repeatedly feels unrealistic.",
+    "answer_hi": "सुबह के लिए दो या तीन ऐसे काम चुनें जिनसे दिन शांत और व्यवस्थित शुरू हो। ज़रूरी चीज़ें रात में तैयार रखें, क्रम सरल रखें और हर मिनट को काम से न भरें। अगर दिनचर्या बार-बार कठिन लगे तो उसमें बदलाव करें।",
+    "keywords": "morning routine, morning, start day, सुबह, दिन की शुरुआत"
+  },
+  {
+    "question": "How can I remember important tasks?",
+    "question_hi": "ज़रूरी काम याद कैसे रखूँ?",
+    "answer": "Capture tasks immediately in one reliable place. Use reminders for time-sensitive actions and review your list at a consistent time each day. Avoid relying only on memory for deadlines or appointments.",
+    "answer_hi": "काम याद आते ही उसे एक भरोसेमंद जगह लिख लें। समय पर होने वाले कामों के लिए रिमाइंडर लगाएँ और हर दिन एक निश्चित समय पर सूची देखें। अंतिम तारीख या मुलाकात याद रखने के लिए केवल अपनी याददाश्त पर निर्भर न रहें।",
+    "keywords": "remember, reminders, appointments, tasks, याद रखना, रिमाइंडर"
+  },
+  {
+    "question": "How do I break a big project into smaller steps?",
+    "question_hi": "बड़े काम को छोटे चरणों में कैसे बाँटूँ?",
+    "answer": "Describe the finished result first. Then list the major stages and turn the next stage into actions that can be completed in one sitting. Start with the first visible action and review the plan as you learn more.",
+    "answer_hi": "सबसे पहले लिखें कि काम पूरा होने पर परिणाम कैसा होगा। फिर बड़े चरण लिखें और अगले चरण को ऐसे छोटे कामों में बाँटें जिन्हें एक बैठक में किया जा सके। पहले स्पष्ट कदम से शुरुआत करें और नई जानकारी के अनुसार योजना बदलें।",
+    "keywords": "project, break down, steps, planning, बड़ा काम, छोटे चरण"
+  },
+  {
+    "question": "How can I keep my personal information private in an app?",
+    "question_hi": "ऐप में अपनी निजी जानकारी सुरक्षित कैसे रखूँ?",
+    "answer": "Prefer apps that explain what data they collect and why. Avoid entering information that is not needed, review permissions and keep your device protected with a screen lock. For local-first apps, make a backup before changing or resetting your phone.",
+    "answer_hi": "ऐसे ऐप चुनें जो साफ़ बताते हों कि कौन-सा डेटा क्यों लेते हैं। गैर-ज़रूरी निजी जानकारी न दें, ऐप की अनुमतियाँ जाँचें और फोन पर स्क्रीन लॉक रखें। लोकल ऐप इस्तेमाल करते समय फोन बदलने या रीसेट करने से पहले बैकअप बना लें।",
+    "keywords": "privacy, personal data, app permissions, security, गोपनीयता, निजी जानकारी, डेटा सुरक्षा"
+  },
+  {
+    "question": "How do I back up my app data before changing phones?",
+    "question_hi": "फोन बदलने से पहले ऐप का डेटा कैसे सुरक्षित रखूँ?",
+    "answer": "Open the app's backup option and export a copy to a location you control, such as a trusted cloud drive or external storage. Confirm that the backup file exists and keep it somewhere separate from the phone. Restore it on the new phone and check important records.",
+    "answer_hi": "ऐप में बैकअप विकल्प खोलें और अपनी पहुँच वाली सुरक्षित जगह, जैसे भरोसेमंद क्लाउड ड्राइव या बाहरी स्टोरेज में कॉपी सेव करें। जाँचें कि बैकअप फ़ाइल बन गई है और उसे पुराने फोन से अलग रखें। नए फोन पर उसे रीस्टोर करके ज़रूरी रिकॉर्ड जाँचें।",
+    "keywords": "backup, restore, phone change, transfer, data, बैकअप, डेटा ट्रांसफर"
+  },
+  {
+    "question": "What should I do if my plan fails?",
+    "question_hi": "अगर मेरी योजना सफल न हो तो क्या करूँ?",
+    "answer": "Review what actually happened without blaming yourself. Identify whether the plan was too large, unclear or interrupted by something outside your control. Change one part, choose a smaller next action and try again.",
+    "answer_hi": "बिना खुद को दोष दिए देखें कि वास्तव में क्या हुआ। पहचानें कि योजना बहुत बड़ी थी, स्पष्ट नहीं थी या किसी बाहरी कारण से बाधित हुई। योजना का एक हिस्सा बदलें, अगला कदम छोटा रखें और फिर कोशिश करें।",
+    "keywords": "plan failed, setback, improve plan, retry, असफलता, योजना, फिर कोशिश"
+  },
+  {
+    "question": "How can I create a balanced weekly plan?",
+    "question_hi": "संतुलित साप्ताहिक योजना कैसे बनाऊँ?",
+    "answer": "Review fixed commitments, choose a few weekly priorities and spread demanding tasks across different days. Leave open time for rest and unexpected work. At the end of the week, note what worked and what should change.",
+    "answer_hi": "निश्चित कामों की समीक्षा करें, सप्ताह की कुछ प्राथमिकताएँ चुनें और कठिन काम अलग-अलग दिनों में बाँटें। आराम और अचानक आने वाले कामों के लिए खाली समय रखें। सप्ताह के अंत में देखें कि क्या अच्छा रहा और क्या बदलना चाहिए।",
+    "keywords": "weekly plan, week schedule, balance, weekly review, साप्ताहिक योजना, सप्ताह"
+  },
+  {
+    "question": "How can I make a habit easier to follow?",
+    "question_hi": "किसी आदत को निभाना आसान कैसे बनाऊँ?",
+    "answer": "Reduce the effort needed to begin. Put the required item in a visible place, decide when and where you will do the action, and prepare a very small version for busy days. Track completion without turning the tracker into another burden.",
+    "answer_hi": "आदत शुरू करने में लगने वाली मेहनत कम करें। ज़रूरी चीज़ सामने रखें, कब और कहाँ करना है तय करें और व्यस्त दिनों के लिए उसका बहुत छोटा रूप तैयार रखें। प्रगति दर्ज करें, लेकिन रिकॉर्ड रखना खुद एक बोझ न बने।",
+    "keywords": "habit building, easy habit, cues, consistency, आदत आसान, आदत बनाना"
+  }
+]
