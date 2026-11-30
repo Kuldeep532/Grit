@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.core.app.NotificationCompat
 import java.io.FileInputStream
+import java.io.IOException
 import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -69,6 +70,7 @@ class ContentProtectionVpnService : VpnService() {
 
         tunnel = descriptor
         running.set(true)
+        setProtectionActive(true)
         worker = thread(name = "NexusLife-DNS-Filter", isDaemon = true) {
             val input = FileInputStream(descriptor.fileDescriptor)
             val output = FileOutputStream(descriptor.fileDescriptor)
@@ -85,10 +87,15 @@ class ContentProtectionVpnService : VpnService() {
                             output.flush()
                         }
                     }
-                } catch (_: Exception) {
+                } catch (_: IOException) {
                     if (running.get()) {
-                        // A transient malformed or timed-out DNS packet must not crash the app.
+                        running.set(false)
+                        setProtectionActive(false)
+                        stopSelf()
                     }
+                    break
+                } catch (_: Exception) {
+                    // Ignore an individual malformed packet and keep the worker available.
                 }
             }
         }
@@ -100,6 +107,10 @@ class ContentProtectionVpnService : VpnService() {
         if (ipVersion != 4) return null
         val ipHeaderLength = (packet[0].toInt() and 0x0F) * 4
         if (ipHeaderLength < 20 || packet.size < ipHeaderLength + 8) return null
+        val totalLength = readU16(packet, 2)
+        if (totalLength < ipHeaderLength + 8 || totalLength > packet.size) return null
+        val fragmentField = readU16(packet, 6)
+        if ((fragmentField and 0x3FFF) != 0) return null
         if ((packet[9].toInt() and 0xFF) != 17) return null // UDP only
 
         val udpOffset = ipHeaderLength
@@ -111,6 +122,9 @@ class ContentProtectionVpnService : VpnService() {
         if (udpLength < 8 || packet.size < udpOffset + udpLength) return null
         val dnsOffset = udpOffset + 8
         val dnsQuery = packet.copyOfRange(dnsOffset, udpOffset + udpLength)
+        if (dnsQuery.size < 17) return null
+        if ((dnsQuery[2].toInt() and 0x80) != 0) return null
+        if (readU16(dnsQuery, 4) < 1) return null
         val host = readQuestionName(dnsQuery) ?: return null
 
         val dnsResponse = if (ContentFilterBlocklist.isBlocked(this, host)) {
@@ -136,11 +150,16 @@ class ContentProtectionVpnService : VpnService() {
             if (!protect(socket)) return null
             socket.soTimeout = 5_000
             val server = InetAddress.getByName(UPSTREAM_DNS)
-            socket.send(DatagramPacket(query, query.size, server, 53))
+            socket.connect(server, 53)
+            socket.send(DatagramPacket(query, query.size))
             val response = ByteArray(4096)
             val reply = DatagramPacket(response, response.size)
             socket.receive(reply)
-            response.copyOf(reply.length)
+            val dnsResponse = response.copyOf(reply.length)
+            if (dnsResponse.size < 12) return null
+            if (dnsResponse[0] != query[0] || dnsResponse[1] != query[1]) return null
+            if ((dnsResponse[2].toInt() and 0x80) == 0) return null
+            dnsResponse
         } catch (_: SocketTimeoutException) {
             null
         } catch (_: Exception) {
@@ -261,6 +280,7 @@ class ContentProtectionVpnService : VpnService() {
 
     private fun stopFiltering() {
         running.set(false)
+        setProtectionActive(false)
         runCatching { tunnel?.close() }
         tunnel = null
         worker = null
@@ -278,7 +298,16 @@ class ContentProtectionVpnService : VpnService() {
         super.onDestroy()
     }
 
+    private fun setProtectionActive(active: Boolean) {
+        getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+            .edit()
+            .putBoolean(PREFERENCE_ACTIVE, active)
+            .apply()
+    }
+
     companion object {
+        const val PREFERENCES_NAME = "content_protection_status"
+        const val PREFERENCE_ACTIVE = "is_active"
         const val ACTION_START = "com.nexuslife.contentprotection.START"
         const val ACTION_STOP = "com.nexuslife.contentprotection.STOP"
         private const val CHANNEL_ID = "content_protection"
