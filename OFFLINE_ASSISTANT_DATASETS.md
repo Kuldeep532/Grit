@@ -21,6 +21,7 @@ Supported formats:
 - CSV with a question column and an answer column.
 - JSON arrays or JSON objects containing question-and-answer records.
 - JSON Lines, with one JSON object per line.
+- ZIP archives containing supported files. The app extracts their contents into the knowledge folder.
 - Plain text using labels such as `Q:` / `A:`, `Question:` / `Answer:`, or `प्रश्न:` / `उत्तर:`.
 
 Common field names include:
@@ -50,7 +51,7 @@ Example JSON:
 ]
 ```
 
-Excel workbooks, PDFs, images, and raw numeric tables without question-and-answer fields are not directly used by this first version. Files larger than 10 MB are skipped, and the scanner reads up to 500 files per scan.
+Excel workbooks, PDFs, images, and raw numeric tables without question-and-answer fields are not directly used by this first version. Individual files larger than 10 MB are skipped, ZIP extraction is limited to 50 MB total, and the scanner reads up to 500 files per scan.
 
 ## How an answer is prepared
 
