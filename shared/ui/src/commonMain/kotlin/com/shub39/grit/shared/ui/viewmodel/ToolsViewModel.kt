@@ -35,23 +35,40 @@ class ToolsViewModel(
 ) : ViewModel() {
     val state: StateFlow<ToolsState> =
         combine(
-            datastore.getDailyResetActNowFlow(),
-            datastore.getDailyResetPlanLaterFlow(),
-            datastore.getDailyResetReleaseFlow(),
-            datastore.getDailyResetNextStepFlow(),
-            datastore.getSessionGoalFlow(),
-            datastore.getSessionStepOneFlow(),
-            datastore.getSessionStepTwoFlow(),
-            datastore.getSessionStepThreeFlow(),
-            datastore.getNextSessionNoteFlow(),
-            datastore.getSessionEnergyFlow(),
-            datastore.getSessionDurationFlow(),
-        ) { values ->
+            combine(
+                datastore.getDailyResetActNowFlow(),
+                datastore.getDailyResetPlanLaterFlow(),
+                datastore.getDailyResetReleaseFlow(),
+                datastore.getDailyResetNextStepFlow(),
+            ) { actNow, planLater, release, nextStep ->
+                listOf(actNow, planLater, release, nextStep)
+            },
+            combine(
+                datastore.getSessionGoalFlow(),
+                datastore.getSessionStepOneFlow(),
+                datastore.getSessionStepTwoFlow(),
+                datastore.getSessionStepThreeFlow(),
+                datastore.getNextSessionNoteFlow(),
+            ) { goal, stepOne, stepTwo, stepThree, nextNote ->
+                listOf(goal, stepOne, stepTwo, stepThree, nextNote)
+            },
+            combine(
+                datastore.getSessionEnergyFlow(),
+                datastore.getSessionDurationFlow(),
+            ) { energy, duration -> energy to duration },
+        ) { daily, focus, preferences ->
             ToolsState(
-                actNow = values[0], planLater = values[1], release = values[2], nextStep = values[3],
-                focusGoal = values[4], focusStepOne = values[5], focusStepTwo = values[6],
-                focusStepThree = values[7], focusNextNote = values[8], focusEnergy = values[9],
-                focusDuration = values[10],
+                actNow = daily[0],
+                planLater = daily[1],
+                release = daily[2],
+                nextStep = daily[3],
+                focusGoal = focus[0],
+                focusStepOne = focus[1],
+                focusStepTwo = focus[2],
+                focusStepThree = focus[3],
+                focusNextNote = focus[4],
+                focusEnergy = preferences.first,
+                focusDuration = preferences.second,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ToolsState())
 
