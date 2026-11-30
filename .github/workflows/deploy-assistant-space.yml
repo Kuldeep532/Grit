@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Upload assistant service to Hugging Face
+      - name: Create free ZeroGPU Space and upload assistant
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SPACE_REPO_ID: ${{ inputs.space_repo_id }}
@@ -38,11 +38,20 @@ jobs:
               raise SystemExit("Enter the Space ID as username/space-name.")
 
           api = HfApi(token=token)
+          api.create_repo(
+              repo_id=repo_id,
+              repo_type="space",
+              space_sdk="gradio",
+              private=False,
+              exist_ok=True,
+          )
+          api.request_space_hardware(repo_id=repo_id, hardware="zero-a10g")
           api.upload_folder(
               folder_path="assistant-space",
               repo_id=repo_id,
               repo_type="space",
               commit_message="Deploy Nexus Life Assistant service",
           )
-          print("Assistant files uploaded. Check the Space build status on Hugging Face.")
+          print(f"Space created and files uploaded: https://huggingface.co/spaces/{repo_id}")
+          print("Check the Space build status before connecting the Android app.")
           PY
