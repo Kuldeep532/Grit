@@ -407,8 +407,16 @@ private fun ResetListCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (onComplete != null) TextButton(onClick = { onComplete(index) }) { Text("Mark done: $entry") }
-                        TextButton(onClick = { onRemove(index) }) { Text("$actionLabel: $entry") }
+                        if (onComplete != null) {
+                            TextButton(
+                                onClick = { onComplete(index) },
+                                modifier = Modifier.semantics { contentDescription = "Mark $entry as done" },
+                            ) { Text("Mark done") }
+                        }
+                        TextButton(
+                            onClick = { onRemove(index) },
+                            modifier = Modifier.semantics { contentDescription = "$actionLabel $entry" },
+                        ) { Text(actionLabel) }
                     }
                 }
             }
@@ -432,7 +440,10 @@ private fun CompletedResetCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { onRestore(index) }) { Text("Move back: $entry") }
+                        TextButton(
+                            onClick = { onRestore(index) },
+                            modifier = Modifier.semantics { contentDescription = "Move $entry back to active items" },
+                        ) { Text("Move back") }
                     }
                 }
             }
