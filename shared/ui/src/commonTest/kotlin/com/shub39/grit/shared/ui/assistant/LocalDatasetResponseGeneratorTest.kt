@@ -70,6 +70,22 @@ class LocalDatasetResponseGeneratorTest {
     }
 
     @Test
+    fun loadsHindiOnlyQuestionAndAnswerFields() {
+        val generator = LocalDatasetResponseGenerator()
+        val summary = generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "hindi-answers.anything",
+                    """[{"question_hi":"नींद कैसे बेहतर करें","answer_hi":"रोज़ एक नियमित समय पर सोने और उठने की कोशिश करें।"}]""",
+                )
+            )
+        )
+
+        assertEquals(1, summary.entriesLoaded)
+        assertTrue(generator.answer("नींद कैसे बेहतर करें", variation = 2).matched)
+    }
+
+    @Test
     fun changesPresentationWithoutChangingTheDatasetAnswer() {
         val generator = LocalDatasetResponseGenerator()
         generator.load(
