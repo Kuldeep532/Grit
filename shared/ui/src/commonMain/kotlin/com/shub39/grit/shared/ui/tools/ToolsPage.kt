@@ -435,6 +435,10 @@ private fun FocusEnvironmentContent(
     var hasStarted by rememberSaveable { mutableStateOf(false) }
     var sessionCompleted by rememberSaveable { mutableStateOf(false) }
 
+    LaunchedEffect(state.focusDuration, hasStarted) {
+        if (!hasStarted) remainingSeconds = state.focusDuration * 60
+    }
+
     LaunchedEffect(isRunning) {
         while (isRunning && remainingSeconds > 0) {
             delay(1_000)
@@ -448,7 +452,7 @@ private fun FocusEnvironmentContent(
 
     val minutes = remainingSeconds / 60
     val seconds = remainingSeconds % 60
-    val timeLabel = "%02d:%02d".format(minutes, seconds)
+    val timeLabel = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         OutlinedButton(onClick = onBack) { Text("Back to tools") }
