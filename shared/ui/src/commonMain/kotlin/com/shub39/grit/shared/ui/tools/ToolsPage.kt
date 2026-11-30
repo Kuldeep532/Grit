@@ -15,51 +15,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shub39.grit.shared.ui.viewmodel.ToolsState
-import kotlinx.coroutines.delay
 
 @Composable
-fun ToolsPage(
-    state: ToolsState,
-    onSaveGoal: (String) -> Unit,
-    onSaveStepOne: (String) -> Unit,
-    onSaveStepTwo: (String) -> Unit,
-    onSaveStepThree: (String) -> Unit,
-    onSaveNextSessionNote: (String) -> Unit,
-    onSaveEnergy: (String) -> Unit,
-    onSaveDuration: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var isRunning by rememberSaveable { mutableStateOf(false) }
-    var secondsRemaining by rememberSaveable { mutableStateOf(25 * 60) }
-    var completed by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(state.duration) {
-        if (!isRunning) secondsRemaining = state.duration * 60
-    }
-    LaunchedEffect(isRunning, secondsRemaining) {
-        if (isRunning && secondsRemaining > 0) {
-            delay(1_000)
-            secondsRemaining -= 1
-        } else if (isRunning && secondsRemaining == 0) {
-            isRunning = false
-            completed = true
-        }
-    }
+fun ToolsPage(modifier: Modifier = Modifier) {
+    var openDecisionLens by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -68,138 +41,189 @@ fun ToolsPage(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Nexus Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "A simple loop that helps you decide what matters, make progress, and know exactly where to restart.",
+                "Small, thoughtful tools for clearer decisions and better everyday progress.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text("All three tools are free during early access.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("1. Set your direction", style = MaterialTheme.typography.titleMedium)
-                Text("Choose one meaningful result for today. Keep it small enough to begin.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = state.goal,
-                    onValueChange = onSaveGoal,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("My main goal") },
-                    placeholder = { Text("What would make today meaningful?") },
-                    minLines = 2,
-                    maxLines = 3,
-                    enabled = !isRunning,
-                )
-            }
+        if (openDecisionLens) {
+            DecisionLensContent(onBack = { openDecisionLens = false })
+        } else {
+            ToolCard(
+                number = "01",
+                title = "Nexus Decision Lens",
+                description = "Compare two choices using impact, personal fit and ease. Get a clear view before you decide.",
+                status = "Available now",
+                enabled = true,
+                onClick = { openDecisionLens = true },
+            )
+            ToolCard(
+                number = "02",
+                title = "Nexus Daily Reset",
+                description = "A guided reset to clear mental clutter and choose what deserves your attention next.",
+                status = "Planned",
+                enabled = false,
+                onClick = {},
+            )
+            ToolCard(
+                number = "03",
+                title = "Nexus Focus Environment",
+                description = "Build a distraction-aware focus setup around your time, energy and work style.",
+                status = "Planned",
+                enabled = false,
+                onClick = {},
+            )
+            Text(
+                "The first tool works on your device. Your entries are used only while this screen is open; nothing is sent to an online service.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+    }
+}
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("2. Make the first moves clear", style = MaterialTheme.typography.titleMedium)
-                Text("Break the goal into up to three small actions. You do not need a perfect plan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(value = state.stepOne, onValueChange = onSaveStepOne, modifier = Modifier.fillMaxWidth(), label = { Text("First small step") }, singleLine = true, enabled = !isRunning)
-                OutlinedTextField(value = state.stepTwo, onValueChange = onSaveStepTwo, modifier = Modifier.fillMaxWidth(), label = { Text("Second small step") }, singleLine = true, enabled = !isRunning)
-                OutlinedTextField(value = state.stepThree, onValueChange = onSaveStepThree, modifier = Modifier.fillMaxWidth(), label = { Text("Third small step") }, singleLine = true, enabled = !isRunning)
-            }
-        }
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("3. Match your energy", style = MaterialTheme.typography.titleMedium)
-                Text("Choose a pace that feels realistic. There is no score and no pressure.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Low", "Steady", "High").forEach { option ->
-                        FilterChip(selected = state.energy == option, onClick = { onSaveEnergy(option) }, label = { Text(option) }, enabled = !isRunning)
-                    }
+@Composable
+private fun ToolCard(
+    number: String,
+    title: String,
+    description: String,
+    status: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (enabled) MaterialTheme.colorScheme.secondaryContainer
+            else MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("TOOL $number", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(status, style = MaterialTheme.typography.labelLarge)
+                if (enabled) {
+                    Button(onClick = onClick) { Text("Open tool") }
                 }
             }
         }
+    }
+}
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("4. Focus session", style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(15, 25, 45).forEach { minutes ->
-                        FilterChip(selected = state.duration == minutes, onClick = { onSaveDuration(minutes); secondsRemaining = minutes * 60; completed = false }, label = { Text("$minutes min") }, enabled = !isRunning)
-                    }
-                }
-                Text(
-                    text = "${secondsRemaining / 60}:${(secondsRemaining % 60).toString().padStart(2, '0')}",
-                    style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    when {
-                        isRunning -> "Stay with this one step. You can pause whenever you need."
-                        completed -> "Session complete. Take a short break, then decide what comes next."
-                        else -> "Start when you are ready. Your plan stays on this device."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            if (completed) {
-                                secondsRemaining = state.duration * 60
-                                completed = false
-                            }
-                            isRunning = !isRunning
-                        },
-                        enabled = state.goal.isNotBlank() && (state.stepOne.isNotBlank() || state.stepTwo.isNotBlank() || state.stepThree.isNotBlank() || isRunning),
-                    ) {
-                        Text(if (isRunning) "Pause session" else if (completed) "Start again" else "Start focus")
-                    }
-                    OutlinedButton(onClick = { isRunning = false; secondsRemaining = state.duration * 60; completed = false }) {
-                        Text("Reset timer")
-                    }
-                }
-            }
-        }
+@Composable
+private fun DecisionLensContent(onBack: () -> Unit) {
+    var question by rememberSaveable { mutableStateOf("") }
+    var optionA by rememberSaveable { mutableStateOf("") }
+    var optionB by rememberSaveable { mutableStateOf("") }
+    var impactA by rememberSaveable { mutableFloatStateOf(3f) }
+    var fitA by rememberSaveable { mutableFloatStateOf(3f) }
+    var easeA by rememberSaveable { mutableFloatStateOf(3f) }
+    var impactB by rememberSaveable { mutableFloatStateOf(3f) }
+    var fitB by rememberSaveable { mutableFloatStateOf(3f) }
+    var easeB by rememberSaveable { mutableFloatStateOf(3f) }
+    var showResult by rememberSaveable { mutableStateOf(false) }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("5. Leave a clear restart point", style = MaterialTheme.typography.titleMedium)
-                Text("Before you leave, write the very next action. When you return, you will not have to remember where you stopped.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = state.nextSessionNote,
-                    onValueChange = onSaveNextSessionNote,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Next time, I will start by…") },
-                    placeholder = { Text("Write one clear next action") },
-                    minLines = 2,
-                    maxLines = 4,
-                )
-                if (state.nextSessionNote.isNotBlank()) {
-                    Text("Your saved restart point", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(state.nextSessionNote, style = MaterialTheme.typography.bodyLarge)
-                    Button(
-                        onClick = {
-                            onSaveGoal(state.nextSessionNote)
-                            onSaveNextSessionNote("")
-                            isRunning = false
-                            secondsRemaining = state.duration * 60
-                            completed = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text("Use this as my next goal")
-                    }
-                }
-            }
-        }
+    val scoreA = impactA + fitA + easeA
+    val scoreB = impactB + fitB + easeB
 
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        OutlinedButton(onClick = onBack) { Text("Back to tools") }
+        Text("Nexus Decision Lens", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Your goal, steps, energy choice and restart note are saved on this device. Nexus Tools works offline and does not need an account.",
-            style = MaterialTheme.typography.bodySmall,
+            "When two choices compete for your attention, compare them calmly. Rate each one from 1 (low) to 5 (high). The score is a guide, not a decision made for you.",
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        OutlinedTextField(
+            value = question,
+            onValueChange = { question = it; showResult = false },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("What decision are you making?") },
+            placeholder = { Text("For example: which project should I focus on?") },
+            minLines = 2,
+            maxLines = 3,
+        )
+        OutlinedTextField(
+            value = optionA,
+            onValueChange = { optionA = it; showResult = false },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Choice A") },
+            singleLine = true,
+        )
+        ScoreCard(
+            title = "Choice A ratings",
+            impact = impactA, onImpact = { impactA = it; showResult = false },
+            fit = fitA, onFit = { fitA = it; showResult = false },
+            ease = easeA, onEase = { easeA = it; showResult = false },
+        )
+        OutlinedTextField(
+            value = optionB,
+            onValueChange = { optionB = it; showResult = false },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Choice B") },
+            singleLine = true,
+        )
+        ScoreCard(
+            title = "Choice B ratings",
+            impact = impactB, onImpact = { impactB = it; showResult = false },
+            fit = fitB, onFit = { fitB = it; showResult = false },
+            ease = easeB, onEase = { easeB = it; showResult = false },
+        )
+        Button(
+            onClick = { showResult = true },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = question.isNotBlank() && optionA.isNotBlank() && optionB.isNotBlank(),
+        ) { Text("Compare choices") }
+
+        if (showResult) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Your comparison", style = MaterialTheme.typography.titleLarge)
+                    Text(question, style = MaterialTheme.typography.bodyMedium)
+                    Text("$optionA: ${scoreA.toInt()} out of 15", style = MaterialTheme.typography.bodyLarge)
+                    Text("$optionB: ${scoreB.toInt()} out of 15", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        when {
+                            scoreA > scoreB -> "Based on your ratings, Choice A currently fits your priorities better."
+                            scoreB > scoreA -> "Based on your ratings, Choice B currently fits your priorities better."
+                            else -> "Both choices are evenly matched. Consider which one is easier to reverse or test first."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text("Take a moment to check whether the result feels right. Your judgement matters more than the score.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoreCard(
+    title: String,
+    impact: Float,
+    onImpact: (Float) -> Unit,
+    fit: Float,
+    onFit: (Float) -> Unit,
+    ease: Float,
+    onEase: (Float) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text("Expected impact: ${impact.toInt()} out of 5")
+            Slider(value = impact, onValueChange = onImpact, valueRange = 1f..5f, steps = 3)
+            Text("Fits what matters to me: ${fit.toInt()} out of 5")
+            Slider(value = fit, onValueChange = onFit, valueRange = 1f..5f, steps = 3)
+            Text("Ease of getting started: ${ease.toInt()} out of 5")
+            Slider(value = ease, onValueChange = onEase, valueRange = 1f..5f, steps = 3)
+        }
     }
 }
