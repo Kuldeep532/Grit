@@ -79,6 +79,7 @@ fun RootPage(
     onNavigateToChangelog: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     onNavigateToContentProtection: () -> Unit,
+    onNavigateToLocalAssistant: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -174,6 +175,23 @@ fun RootPage(
                             colors = listItemColors(),
                             modifier = Modifier.clip(middleItemShape()).clickable {
                                 onNavigateToContentProtection()
+                            },
+                        )
+
+                        ListItem(
+                            content = { Text(text = "Nexus Assistant") },
+                            supportingContent = {
+                                Text(text = "Ask everyday questions with the offline Q&A library")
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = "Open Nexus Assistant",
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()).clickable {
+                                onNavigateToLocalAssistant()
                             },
                         )
 
@@ -455,5 +473,6 @@ private fun Preview() {
         onNavigateToChangelog = {},
         onNavigateToAppInfo = {},
         onNavigateToContentProtection = {},
+        onNavigateToLocalAssistant = {},
     )
 }
