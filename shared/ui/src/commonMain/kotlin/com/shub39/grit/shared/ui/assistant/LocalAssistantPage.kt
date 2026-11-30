@@ -106,6 +106,12 @@ fun LocalAssistantPage(
         }
 
         Text(
+            text = "Answers use the language available in the matching dataset. For both Hindi and English answers, include both language fields in your files.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Text(
             text = "Your question stays on this device. No Gemini, online AI service, account or internet connection is needed.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
