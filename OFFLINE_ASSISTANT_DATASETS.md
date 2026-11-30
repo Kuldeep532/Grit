@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions. It searches local question-and-answer files and does not send prompts to Gemini, Supabase AI functions, or another remote AI service.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 22 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This first version is a local text-matching and response-formatting engine, not a large language model.
 
 ## Where files are stored
 
@@ -8,7 +8,7 @@ Nexus Life creates a folder named:
 
 `NexusLife/KnowledgeBase`
 
-The exact location is shown inside the Assistant. Use **Add dataset files** to select one or more files from the phone. The app copies them into this folder. You do not need to rename them. You can also add files to the folder with a file manager when the folder is accessible.
+The exact location is shown inside the Assistant. The built-in starter collection is added automatically on first use. Use **Add dataset files** to select one or more additional files from the phone. The app copies them into this folder. You do not need to rename them. You can also add files to the folder with a file manager when the folder is accessible.
 
 The Assistant scans the folder when it opens, when **Scan files again** is selected, and before each question. Files in subfolders are scanned too.
 
