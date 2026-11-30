@@ -43,8 +43,8 @@ import com.shub39.grit.shared.ui.account.AuthController
 import com.shub39.grit.shared.ui.account.MorePage
 import com.shub39.grit.shared.ui.account.ProfilePage
 import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
+import com.shub39.grit.shared.ui.momentum.MomentumPage
 import com.shub39.grit.shared.ui.tools.ToolsPage
-import com.shub39.grit.shared.ui.viewmodel.ToolsViewModel
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.sections.AnalyticsPage
 import com.shub39.grit.shared.ui.habit.ui.sections.Calendar
@@ -141,20 +141,12 @@ fun GritNavDisplay(
                                     )
                                 }
 
+                                entry<Momentum>(metadata = fadeTransitionMetadata()) {
+                                    MomentumPage(modifier = Modifier.background(colorScheme.background))
+                                }
+
                                 entry<Tools>(metadata = fadeTransitionMetadata()) {
-                                    val toolsViewModel = koinViewModel<ToolsViewModel>()
-                                    val toolsState by toolsViewModel.state.collectAsStateWithLifecycle()
-                                    ToolsPage(
-                                        state = toolsState,
-                                        onSaveGoal = toolsViewModel::saveGoal,
-                                        onSaveStepOne = toolsViewModel::saveStepOne,
-                                        onSaveStepTwo = toolsViewModel::saveStepTwo,
-                                        onSaveStepThree = toolsViewModel::saveStepThree,
-                                        onSaveNextSessionNote = toolsViewModel::saveNextSessionNote,
-                                        onSaveEnergy = toolsViewModel::saveEnergy,
-                                        onSaveDuration = toolsViewModel::saveDuration,
-                                        modifier = Modifier.background(colorScheme.background),
-                                    )
+                                    ToolsPage(modifier = Modifier.background(colorScheme.background))
                                 }
 
                                 habitsScreens(
