@@ -5,6 +5,7 @@
 package com.shub39.grit.app
 
 import android.content.Context
+import android.net.Uri
 import android.os.Environment
 import android.provider.OpenableColumns
 import com.shub39.grit.shared.ui.assistant.AssistantController
@@ -12,6 +13,8 @@ import com.shub39.grit.shared.ui.assistant.AssistantModelState
 import com.shub39.grit.shared.ui.assistant.LocalDatasetFile
 import com.shub39.grit.shared.ui.assistant.LocalDatasetResponseGenerator
 import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,7 +58,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
             datasetDirectory.mkdirs()
             var imported = 0
             uris.forEach { value ->
-                runCatching {
+                val count = runCatching {
                     val uri = Uri.parse(value)
                     val displayName = appContext.contentResolver.query(
                         uri,
@@ -66,33 +69,108 @@ class AndroidAssistantController(context: Context) : AssistantController {
                     )?.use { cursor ->
                         if (cursor.moveToFirst()) cursor.getString(0) else null
                     } ?: "knowledge-file-${imported + 1}"
-                    val safeName = displayName.substringAfterLast('/').substringAfterLast('\\\\')
-                    var target = File(datasetDirectory, safeName.ifBlank { "knowledge-file-${imported + 1}" })
-                    if (target.exists()) {
-                        val base = target.nameWithoutExtension
-                        val extension = target.extension
-                        var suffix = 2
-                        do {
-                            val candidate = if (extension.isBlank()) "${base}_${suffix}" else "${base}_${suffix}.${extension}"
-                            target = File(datasetDirectory, candidate)
-                            suffix++
-                        } while (target.exists())
-                    }
-                    val input = appContext.contentResolver.openInputStream(uri) ?: error("File could not be opened")
+                    val input = appContext.contentResolver.openInputStream(uri)
+                        ?: error("File could not be opened")
                     input.use { source ->
-                        target.outputStream().use { destination -> source.copyTo(destination) }
+                        if (displayName.endsWith(".zip", ignoreCase = true)) {
+                            extractZip(source)
+                        } else {
+                            val target = uniqueTarget(displayName)
+                            if (copyLimited(source, target)) 1 else 0
+                        }
                     }
-                    imported++
-                }
+                }.getOrDefault(0)
+                imported += count
             }
             refreshDatasets()
             mutableState.update {
                 it.copy(
                     status = if (imported > 0) "${imported} dataset files added." else "No files were added.",
-                    error = if (imported > 0) null else "Please choose readable CSV, JSON, JSONL or text files.",
+                    error = if (imported > 0) null else "Please choose readable CSV, JSON, JSONL, text, or ZIP files.",
                 )
             }
         }
+    }
+
+    private fun uniqueTarget(relativeName: String): File {
+        val safeParts = relativeName
+            .replace(92.toChar(), '/')
+            .split('/')
+            .filter { it.isNotBlank() && it != "." && it != ".." }
+            .map { it.replace(Regex("[<>:\"|?*]"), "_") }
+        require(safeParts.isNotEmpty()) { "Invalid file name" }
+
+        val root = datasetDirectory.canonicalFile
+        val requested = File(root, safeParts.joinToString(File.separator)).canonicalFile
+        require(requested.path.startsWith(root.path + File.separator)) { "Invalid file path" }
+        requested.parentFile?.mkdirs()
+
+        if (!requested.exists()) return requested
+        val base = requested.nameWithoutExtension
+        val extension = requested.extension
+        var suffix = 2
+        var candidate: File
+        do {
+            val candidateName = if (extension.isBlank()) "${base}_${suffix}" else "${base}_${suffix}.${extension}"
+            candidate = File(requested.parentFile, candidateName)
+            suffix++
+        } while (candidate.exists())
+        return candidate
+    }
+
+    private fun copyLimited(source: InputStream, target: File): Boolean {
+        var copied = 0L
+        val buffer = ByteArray(8_192)
+        target.outputStream().use { destination ->
+            while (true) {
+                val count = source.read(buffer)
+                if (count < 0) break
+                copied += count
+                if (copied > MAX_FILE_BYTES) {
+                    target.delete()
+                    return false
+                }
+                destination.write(buffer, 0, count)
+            }
+        }
+        return true
+    }
+
+    private fun extractZip(source: InputStream): Int {
+        var imported = 0
+        var totalBytes = 0L
+        var visited = 0
+        ZipInputStream(source.buffered()).use { archive ->
+            var entry = archive.nextEntry
+            while (entry != null && visited < MAX_FILE_COUNT && totalBytes < MAX_TOTAL_EXTRACTED_BYTES) {
+                if (!entry.isDirectory) {
+                    val target = runCatching { uniqueTarget(entry.name) }.getOrNull()
+                    if (target != null) {
+                        var fileBytes = 0L
+                        var tooLarge = false
+                        val buffer = ByteArray(8_192)
+                        target.outputStream().use { destination ->
+                            while (true) {
+                                val count = archive.read(buffer)
+                                if (count < 0) break
+                                fileBytes += count
+                                totalBytes += count
+                                if (fileBytes > MAX_FILE_BYTES || totalBytes > MAX_TOTAL_EXTRACTED_BYTES) {
+                                    tooLarge = true
+                                    break
+                                }
+                                destination.write(buffer, 0, count)
+                            }
+                        }
+                        if (tooLarge) target.delete() else imported++
+                    }
+                    visited++
+                }
+                archive.closeEntry()
+                entry = archive.nextEntry
+            }
+        }
+        return imported
     }
 
     override fun ask(question: String) {
@@ -184,5 +262,6 @@ class AndroidAssistantController(context: Context) : AssistantController {
     companion object {
         private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
         private const val MAX_FILE_COUNT = 500
+        private const val MAX_TOTAL_EXTRACTED_BYTES = 50L * 1024L * 1024L
     }
 }
