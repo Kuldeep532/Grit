@@ -34,16 +34,6 @@
         android:name=".app.GritApplication"
         tools:targetApi="31">
         <activity
-            android:name=".app.TrustedCommitmentActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Grit" />
-
-        <activity
-            android:name=".app.AccountActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Grit" />
-
-        <activity
             android:name=".app.ContentProtectionActivity"
             android:exported="false"
             android:theme="@style/Theme.Grit" />
