@@ -5,15 +5,11 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences, and your Momentum plan and Daily Reset notes are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, Supabase securely manages your email sign-in and session; the app does not store your password. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and local Assistant data are stored on your device. Nexus Life does not require an email address, password or online account. The app does not provide account sign-in or cloud account sync. If you export a backup, the file is saved or shared through the destination you select.
 
-## Assistant
+## Offline Solution Assistant
 
-When you use Assistant, the question you submit is sent to the Nexus Life online service, which uses Supabase, and then to Google Gemini to prepare a response. An email and password account is required to use Assistant. All other planning tools remain available without an account.
-
-To apply the free daily question limit, the online service keeps an anonymous installation reference and a daily question count. This limit does not require storing your question history. Do not submit passwords, payment details or highly sensitive personal information.
-
-Google processes submitted questions under the terms of its Gemini service. Depending on the service plan, Google may use submitted content to improve its products. Please review Google's current privacy information before sharing personal details.
+The Assistant searches question-and-answer information stored in the app's local knowledge folder. A starter collection is included with the app, and you may add your own supported files. Your questions and local knowledge files are processed on your device. They are not sent to Supabase, Google Gemini or another online AI service. The current Assistant uses local text matching and response formatting; it is not a large language model and may not understand every phrasing or question. If it cannot find a close, reliable match, it will say so rather than invent an answer.
 
 ## Notifications and voice announcements
 
@@ -33,11 +29,11 @@ Where subscriptions are available in the Google Play version, Google Play and Re
 
 ## Sharing and service providers
 
-Nexus Life does not sell personal information. The service providers described above may process information needed to provide the features you choose to use. Android and your installed text-to-speech provider also process information needed for their system services.
+Nexus Life does not sell personal information. Local planning and Assistant features do not need an online account or remote AI service. Android and your installed text-to-speech provider process information needed for their system services. Google Play and applicable payment providers process purchases in the Play edition.
 
 ## Your choices
 
-You can choose whether to use Assistant, reminders, voice announcements and Charging Focus. You can choose the free and open-source edition, avoid analytics-enabled features, and decide whether to export or share backups. Uninstalling the app removes its local app data unless your device separately backs it up.
+You can choose whether to use reminders, voice announcements and Charging Focus. You can choose the free and open-source edition and decide whether to export or share backups. You can add or remove local knowledge files. Uninstalling the app removes its local app data unless your device separately backs it up.
 
 ## Sensitive information and children
 
