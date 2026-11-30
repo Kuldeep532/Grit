@@ -14,10 +14,10 @@ jobs:
   migrate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the main branch
+      - name: Check out the repository default branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: master
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
@@ -28,7 +28,7 @@ jobs:
       - name: Rename the Android package and source folders
         run: python scripts/rename_android_package.py
 
-      - name: Save the package migration on main
+      - name: Save the package migration on the default branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -37,7 +37,7 @@ jobs:
             echo "No package changes were needed."
           else
             git commit -m "Rename Android namespace to com.nexuslife"
-            git push origin HEAD:main
+            git push origin HEAD:master
           fi
 
       - name: Set up Java 21
