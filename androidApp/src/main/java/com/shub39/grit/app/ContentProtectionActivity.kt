@@ -68,15 +68,16 @@ class ContentProtectionActivity : ComponentActivity() {
                         val permissionIntent = VpnService.prepare(this@ContentProtectionActivity)
                         if (permissionIntent == null) {
                             startProtectionService()
-                            message = "Starting Content Protection…"
+                            isActive = true
+                            message = "Content Protection has been started."
                         } else vpnPermissionLauncher.launch(permissionIntent)
                     }
                 }) { Text("Turn on protection") }
                 Spacer(Modifier.height(8.dp))
                 Button(enabled = isActive, onClick = {
-                    startService(Intent(this@ContentProtectionActivity, ContentProtectionVpnService::class.java).setAction(ContentProtectionVpnService.ACTION_STOP))
-                    message = "Content Protection is stopping."
-                    refreshProtectionStatus()
+                    stopService(Intent(this@ContentProtectionActivity, ContentProtectionVpnService::class.java))
+                    isActive = false
+                    message = "Content Protection has been turned off."
                 }) { Text("Turn off protection") }
                 Spacer(Modifier.height(20.dp))
                 Text("Important: this version filters IPv4 UDP DNS requests only. Some apps and websites can bypass domain filtering using encrypted DNS, their own network connection, or other methods. It does not inspect images or videos. Only one VPN can be active at a time.", style = MaterialTheme.typography.bodySmall)
