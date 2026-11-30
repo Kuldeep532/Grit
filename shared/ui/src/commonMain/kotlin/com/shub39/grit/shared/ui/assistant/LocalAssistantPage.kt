@@ -62,7 +62,7 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask your questions in Hindi or English. Answers are generated using Google Gemini. An internet connection and a signed-in Nexus account are required. Other app features remain available in Guest Mode.",
+            text = "Ask your questions in Hindi or English. Answers are generated using Google Gemini. An internet connection and a signed-in account are required. Other app features remain available in Guest Mode.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -134,7 +134,7 @@ fun LocalAssistantPage(
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "After sign-in, your question is sent to Nexus Life's secure server and then to Google Gemini to prepare the answer. The app does not send your Gemini API key from the phone.",
+            text = "After sign-in, your question is sent securely to our online service and Google Gemini to prepare an answer.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
