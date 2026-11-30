@@ -84,7 +84,7 @@ fun LocalAssistantPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Add CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders. File names do not matter. The app checks the file contents and looks for question-and-answer fields.",
+                    "Add CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders. You can also select a ZIP archive containing these files. File names do not matter. The app checks file contents and looks for question-and-answer fields.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (assistantState.ignoredFiles > 0) {
