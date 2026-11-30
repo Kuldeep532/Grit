@@ -10,7 +10,7 @@ Nexus Life brings daily planning and habit tracking together in one focused Andr
 - Use home-screen widgets for quick updates
 - Keep your information on your device and work offline
 - Export and restore your data
-- Use tasks, habits, Momentum and other local features without an account
+- Use tasks, habits, Nexus Tools and other local features without an account
 - Sign in with email and password only when you want to use Nexus Assistant
 - No account is required for Guest Mode, local planning or reminders
 

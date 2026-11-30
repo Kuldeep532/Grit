@@ -120,7 +120,7 @@ fun NavRail(modifier: Modifier = Modifier, currentRoute: Routes?, onNavigate: (R
                     when (item.route) {
                         Tasks -> onNavigate(TaskList)
                         Habits -> onNavigate(HabitsList)
-                        Momentum -> onNavigate(Momentum)
+                        Tools -> onNavigate(Tools)
                         Settings -> onNavigate(SettingsHome)
                         else -> Unit
                     }
