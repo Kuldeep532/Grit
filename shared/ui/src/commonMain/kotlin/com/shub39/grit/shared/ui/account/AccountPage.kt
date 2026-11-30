@@ -57,7 +57,7 @@ fun ProfilePage(state: AccountState, authController: AuthController?, onNavigate
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Signed in", style = MaterialTheme.typography.titleMedium)
-                    Text(state.email ?: "Nexus Life account", style = MaterialTheme.typography.bodyLarge)
+                    Text(state.email ?: "Your account", style = MaterialTheme.typography.bodyLarge)
                     Text("Your account is used to unlock Assistant. Your tasks and habits remain stored on this device.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
