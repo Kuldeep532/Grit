@@ -290,23 +290,6 @@ fun RootPage(
                     }
                 }
 
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "ACCOUNT",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
-                        )
-                        Column(
-                            modifier = Modifier.clip(RoundedCornerShape(24.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                .padding(6.dp),
-                        ) {
-
-                        }
-                    }
-                }
 
                 // look and feel customizations
                 item {
