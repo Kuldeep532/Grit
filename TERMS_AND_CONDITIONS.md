@@ -11,6 +11,10 @@ By installing or using Nexus Life, you agree to these terms. If you do not agree
 
 Nexus Life provides personal task planning, habit tracking, reminders, analytics, backup and an optional AI Assistant. You are responsible for the accuracy of information you enter and how you use the app.
 
+## Guest mode and accounts
+
+You can use tasks, habits, Momentum, reminders and other local features without signing in. An email and password account is required only for Nexus Assistant. If you sign out, the app returns to Guest Mode; your local tasks and habits remain on your device.
+
 ## No professional or emergency advice
 
 Nexus Life and Nexus Assistant do not provide medical, mental health, legal, financial or emergency services. AI responses may be incomplete or incorrect. Do not rely on them instead of qualified professional advice or urgent assistance.

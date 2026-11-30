@@ -5,7 +5,7 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences and related app content are stored locally on your device. You do not need an account to use Nexus Life. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences and related app content are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, Supabase Auth processes your email address and authentication details to manage sign-in; the app does not store your password. Your signed-in session is managed by the authentication service. If you export a backup, the file is saved or shared through the destination you select.
 
 ## Nexus Assistant
 
