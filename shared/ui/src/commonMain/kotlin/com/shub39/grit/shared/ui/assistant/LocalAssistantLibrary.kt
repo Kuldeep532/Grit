@@ -129,7 +129,7 @@ object LocalAssistantLibrary {
         val cleaned = question.trim()
         if (cleaned.isBlank()) return answer(question, variation)
 
-        val language = if (cleaned.any { it in '\\u0900'..'\\u097F' }) "hi" else "en"
+        val language = if (cleaned.any { it in '\u0900'..'\u097F' }) "hi" else "en"
         val client = HttpClient(CIO)
         return try {
             val searchResponse = client.get("https://$language.wikipedia.org/w/api.php") {
@@ -145,7 +145,7 @@ object LocalAssistantLibrary {
             val firstResult = searchRoot["query"]?.jsonObject
                 ?.get("search")?.jsonArray?.firstOrNull()?.jsonObject
             val title = firstResult?.get("title")?.jsonPrimitive?.contentOrNull
-                ?: return@try answer(question, variation)
+                ?: return answer(question, variation)
 
             val articleResponse = client.get("https://$language.wikipedia.org/w/api.php") {
                 parameter("action", "query")
@@ -164,7 +164,7 @@ object LocalAssistantLibrary {
                 ?.get("pages")?.jsonArray?.firstOrNull()?.jsonObject
             val extract = article?.get("extract")?.jsonPrimitive?.contentOrNull
                 ?.trim()?.takeIf { it.isNotBlank() }
-                ?: return@try answer(question, variation)
+                ?: return answer(question, variation)
 
             val articleTitle = article["title"]?.jsonPrimitive?.contentOrNull ?: title
             val safeTitle = articleTitle.replace(" ", "_")
@@ -179,7 +179,7 @@ object LocalAssistantLibrary {
             } else {
                 "This is source text, not an AI-generated conclusion. Open the original article for full context."
             }
-            AssistantAnswer("$prefix\\n\\n$extract\\n\\n$note", true, listOf(articleTitle), pageUrl)
+            AssistantAnswer("$prefix\n\n$extract\n\n$note", true, listOf(articleTitle), pageUrl)
         } catch (_: Exception) {
             answer(question, variation)
         } finally {
