@@ -37,7 +37,7 @@ fun LocalAssistantPage(
     modifier: Modifier = Modifier,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
-    var answer by rememberSaveable { mutableStateOf<AssistantAnswer?>(null) }
+    var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
     var answerCount by rememberSaveable { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
