@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -78,6 +79,7 @@ fun RootPage(
     onNavigateToChangelog: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     onNavigateToContentProtection: () -> Unit,
+    onNavigateToAccount: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -287,6 +289,39 @@ fun RootPage(
                     }
                 }
 
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "ACCOUNT",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+                        )
+                        Column(
+                            modifier = Modifier.clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(6.dp),
+                        ) {
+                            ListItem(
+                                content = { Text(text = "Nexus Life account") },
+                                supportingContent = {
+                                    Text(text = "Sign in or manage your account")
+                                },
+                                trailingContent = {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.arrow_forward),
+                                        contentDescription = "Open account",
+                                    )
+                                },
+                                colors = listItemColors(),
+                                modifier = Modifier.clip(detachedItemShape()).clickable {
+                                    onNavigateToAccount()
+                                },
+                            )
+                        }
+                    }
+                }
+
                 // look and feel customizations
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -436,5 +471,6 @@ private fun Preview() {
         onNavigateToChangelog = {},
         onNavigateToAppInfo = {},
         onNavigateToContentProtection = {},
+        onNavigateToAccount = {},
     )
 }
