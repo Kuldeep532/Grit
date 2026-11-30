@@ -9,19 +9,19 @@ By installing or using Nexus Life, you agree to these terms. If you do not agree
 
 ## Purpose
 
-Nexus Life provides personal task planning, habit tracking, reminders, analytics and backup tools. You are responsible for the accuracy of information you enter and how you use the app.
+Nexus Life provides personal task planning, habit tracking, reminders, analytics, backup and an optional AI Assistant. You are responsible for the accuracy of information you enter and how you use the app.
 
 ## No professional or emergency advice
 
-Nexus Life is a personal organisation tool. It does not provide medical, mental health, legal, financial or emergency services. Do not rely on it instead of qualified professional advice or urgent assistance.
+Nexus Life and Nexus Assistant do not provide medical, mental health, legal, financial or emergency services. AI responses may be incomplete or incorrect. Do not rely on them instead of qualified professional advice or urgent assistance.
 
 ## Your data and backups
 
-You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure.
+You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure. When you use Nexus Assistant, your submitted question is processed by Supabase and Google Gemini. Do not submit passwords, payment details or highly sensitive information.
 
 ## Notifications, Charging Focus and device compatibility
 
-Reminder delivery and Charging Focus prompts depend on Android settings, battery restrictions and notification permissions. Charging Focus is a voluntary motivational screen that may be opened from its charging reminder. It does not lock the whole phone, block other apps or replace the phone's emergency features. Android navigation and system controls remain available. Voice announcements also depend on speech voices installed on your device. Delivery cannot be guaranteed in every circumstance.
+Reminder delivery depends on Android settings, battery restrictions and notification permissions. Charging Focus can use Android screen pinning to keep its own screen in front, but it is voluntary and can be exited using Android controls. It does not lock the whole phone, block emergency functions or prevent every way of using the device. It does not require Accessibility, VPN or Device Admin access. Voice announcements depend on speech voices installed on your device.
 
 ## Open-source license
 
@@ -42,7 +42,3 @@ Features may change, be suspended or be discontinued. The app is provided on an 
 ## Contact
 
 For questions, use the contact or issue options on the [official project page](https://github.com/Kuldeep532/Grit).
-
-## Content Protection limitations
-
-Content Protection is an optional domain-based filter. It may block known adult website domains, but it cannot guarantee that all adult content is detected or blocked. It does not inspect individual pages, images or videos, and some apps or websites may use encrypted DNS or other methods that bypass domain filtering. Android allows only one active VPN connection at a time, so using another VPN may turn off or replace this protection. You remain responsible for reviewing the filter's status and choosing whether to use it.
