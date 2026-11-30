@@ -112,7 +112,7 @@ fun LocalAssistantPage(
         )
 
         Text(
-            text = "Your question stays on this device. No Gemini, online AI service, account or internet connection is needed.",
+            text = "Everything is processed on your phone. No online AI service, account or internet connection is needed.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
