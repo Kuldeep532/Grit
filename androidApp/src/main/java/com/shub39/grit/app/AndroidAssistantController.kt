@@ -4,16 +4,13 @@
  */
 package com.shub39.grit.app
 
-import android.app.DownloadManager
 import android.content.Context
 import android.os.Environment
-import com.shub39.grit.BuildConfig
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.assistant.AssistantModelState
+import com.shub39.grit.shared.ui.assistant.LocalDatasetFile
+import com.shub39.grit.shared.ui.assistant.LocalDatasetResponseGenerator
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,19 +20,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.json.JSONObject
 
-class AndroidAssistantController(
-    context: Context,
-    private val authAccessToken: () -> String?,
-) : AssistantController {
+class AndroidAssistantController(context: Context) : AssistantController {
     private val appContext = context.applicationContext
-    private val preferences =
-        appContext.getSharedPreferences("nexus_assistant", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val generator = LocalDatasetResponseGenerator()
+    private var variation = 0
 
-    init {
-        removeLegacyLocalModel()
+    private val datasetDirectory: File by lazy {
+        val documents = appContext.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
+            ?: appContext.filesDir
+        File(documents, "NexusLife/KnowledgeBase").apply { mkdirs() }
     }
 
     private val mutableState = MutableStateFlow(AssistantModelState())
@@ -45,10 +40,12 @@ class AndroidAssistantController(
         mutableState.update {
             it.copy(
                 ready = true,
-                status = "Ready to answer in Hindi or English.",
+                status = "Checking your offline knowledge files.",
                 error = null,
+                datasetFolderPath = datasetDirectory.absolutePath,
             )
         }
+        scope.launch { refreshDatasets() }
     }
 
     override fun ask(question: String) {
@@ -61,37 +58,41 @@ class AndroidAssistantController(
                     generating = true,
                     reply = "",
                     error = null,
-                    status = "Preparing your answer.",
+                    status = "Looking through your offline knowledge files.",
                 )
             }
 
             try {
-                val result = requestAnswer(cleanedQuestion)
-                mutableState.update {
-                    it.copy(
-                        generating = false,
-                        reply = result.text,
-                        remainingQuestions = result.remainingQuestions,
-                        dailyLimit = result.dailyLimit,
-                        resetsAt = result.resetsAt,
-                        status = "Your answer is ready.",
-                        error = null,
-                    )
-                }
-            } catch (exception: AssistantRequestException) {
-                mutableState.update {
-                    it.copy(
-                        generating = false,
-                        error = exception.userMessage,
-                        status = "The assistant could not complete this request.",
-                    )
+                refreshDatasets()
+                val result = generator.answer(cleanedQuestion, variation++)
+                if (result.matched) {
+                    mutableState.update {
+                        it.copy(
+                            generating = false,
+                            reply = result.text,
+                            status = "A local answer is ready.",
+                            error = null,
+                        )
+                    }
+                } else {
+                    mutableState.update {
+                        it.copy(
+                            generating = false,
+                            status = "No matching local solution was found.",
+                            error = if (it.datasetEntries == 0) {
+                                "No Q&A datasets have been added yet. Add your files to the folder shown below, then try again."
+                            } else {
+                                "I could not find a close enough answer in your local datasets. I will not guess. Add a matching question and answer to your files, then try again."
+                            },
+                        )
+                    }
                 }
             } catch (_: Exception) {
                 mutableState.update {
                     it.copy(
                         generating = false,
-                        error = "Please check your internet connection and try again.",
-                        status = "The assistant is temporarily unavailable.",
+                        status = "Your local files could not be read.",
+                        error = "Please check that the knowledge files are readable and try again.",
                     )
                 }
             }
@@ -106,118 +107,34 @@ class AndroidAssistantController(
         scope.cancel()
     }
 
-    private fun requestAnswer(question: String): AssistantResponse {
-        val accessToken = authAccessToken() ?: throw AssistantRequestException("LOGIN_REQUIRED")
-        val endpoint = BuildConfig.SUPABASE_URL.trimEnd('/') + "/functions/v1/nexus-ai-chat"
-        val connection = URL(endpoint).openConnection() as HttpURLConnection
-
-        try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 60_000
-            connection.doOutput = true
-            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
-            connection.setRequestProperty("Authorization", "Bearer $accessToken")
-            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("Cache-Control", "no-store")
-            connection.setRequestProperty("x-install-id", installationId())
-
-            val requestBody =
-                JSONObject()
-                    .put("provider", "gemini")
-                    .put("message", question)
-                    .toString()
-
-            connection.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
-                writer.write(requestBody)
+    private fun refreshDatasets() {
+        datasetDirectory.mkdirs()
+        val documents = datasetDirectory.walkTopDown()
+            .filter { it.isFile && it.length() in 1..MAX_FILE_BYTES }
+            .take(MAX_FILE_COUNT)
+            .mapNotNull { file ->
+                runCatching {
+                    LocalDatasetFile(
+                        name = file.relativeTo(datasetDirectory).invariantSeparatorsPath,
+                        content = file.readText(Charsets.UTF_8),
+                    )
+                }.getOrNull()
             }
+            .toList()
 
-            val statusCode = connection.responseCode
-            val responseStream =
-                if (statusCode in 200..299) connection.inputStream else connection.errorStream
-            val responseBody =
-                responseStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-            val response = JSONObject(responseBody.ifBlank { "{}" })
-
-            if (statusCode !in 200..299) {
-                throw AssistantRequestException(
-                    code = response.optString("error", "AI_REQUEST_FAILED"),
-                )
-            }
-
-            val answer = response.optString("text").trim()
-            if (answer.isBlank()) throw AssistantRequestException("AI_REQUEST_FAILED")
-
-            return AssistantResponse(
-                text = answer,
-                remainingQuestions = response.optInt("remaining", -1).takeIf { it >= 0 },
-                dailyLimit = response.optInt("dailyLimit", 5).coerceAtLeast(1),
-                resetsAt = response.optString("resetsAt").takeIf { it.isNotBlank() },
+        val summary = generator.load(documents)
+        mutableState.update {
+            it.copy(
+                datasetFiles = summary.filesWithQuestions,
+                datasetEntries = summary.entriesLoaded,
+                datasetFolderPath = datasetDirectory.absolutePath,
+                ignoredFiles = summary.ignoredFiles.size,
             )
-        } finally {
-            connection.disconnect()
         }
-    }
-
-    private fun removeLegacyLocalModel() {
-        try {
-            val oldPreferences =
-                appContext.getSharedPreferences("nexus_assistant_model", Context.MODE_PRIVATE)
-            val oldDownloadId = oldPreferences.getLong("model_download_id", -1L)
-            if (oldDownloadId >= 0L) {
-                val downloadManager =
-                    appContext.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-                downloadManager?.remove(oldDownloadId)
-            }
-
-            val oldDirectory =
-                appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-                    ?: appContext.filesDir
-            File(oldDirectory, "nexus-qwen3-0.6b-int4.litertlm").delete()
-            oldPreferences.edit().clear().apply()
-        } catch (_: Exception) {
-            // Cleanup is best-effort; the online assistant does not depend on the old model.
-        }
-    }
-
-    private fun installationId(): String {
-        val saved = preferences.getString(KEY_INSTALLATION_ID, null)
-        if (!saved.isNullOrBlank()) return saved
-
-        val created = UUID.randomUUID().toString()
-        preferences.edit().putString(KEY_INSTALLATION_ID, created).apply()
-        return created
-    }
-
-    private data class AssistantResponse(
-        val text: String,
-        val remainingQuestions: Int?,
-        val dailyLimit: Int,
-        val resetsAt: String?,
-    )
-
-    private class AssistantRequestException(
-        code: String,
-    ) : Exception(code) {
-        val userMessage: String =
-            when (code) {
-                "LOGIN_REQUIRED" ->
-                    "Please sign in to use Assistant."
-                "DAILY_LIMIT_REACHED" ->
-                    "You have used all 5 free questions for today. Please try again after the daily reset."
-                "AI_TEMPORARILY_UNAVAILABLE" ->
-                    "The AI service is busy right now. Your question has not used a free question. Please try again later."
-                "AI_NOT_CONFIGURED", "AI_SERVICE_NOT_READY" ->
-                    "The assistant service is being prepared. Please try again later."
-                "MESSAGE_TOO_LONG" ->
-                    "Please shorten your question and try again."
-                else ->
-                    "We could not get an answer right now. Please try again in a moment."
-            }
     }
 
     companion object {
-        private const val KEY_INSTALLATION_ID = "installation_id"
+        private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
+        private const val MAX_FILE_COUNT = 500
     }
 }
