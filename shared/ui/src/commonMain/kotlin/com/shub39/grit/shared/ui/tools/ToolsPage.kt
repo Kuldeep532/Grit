@@ -22,7 +22,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -119,7 +119,7 @@ private fun DecisionLensContent(onBack: () -> Unit) {
     var question by rememberSaveable { mutableStateOf("") }
     var optionA by rememberSaveable { mutableStateOf("") }
     var optionB by rememberSaveable { mutableStateOf("") }
-    var impactA by rememberSaveable { mutableFloatStateOf(3f) }
+    var impactA by rememberSaveable { mutableStateOf(3f) }
     var fitA by rememberSaveable { mutableFloatStateOf(3f) }
     var easeA by rememberSaveable { mutableFloatStateOf(3f) }
     var impactB by rememberSaveable { mutableFloatStateOf(3f) }
