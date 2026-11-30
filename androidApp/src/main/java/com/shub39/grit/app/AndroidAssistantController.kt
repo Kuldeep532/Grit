@@ -152,11 +152,14 @@ class AndroidAssistantController(context: Context) : AssistantController {
     }
 
     fun release() {
+        downloadScope.cancel()
         modelScope.launch {
             conversation?.close()
             conversation = null
             engine?.close()
             engine = null
+            modelDispatcher.close()
+            modelExecutor.shutdown()
         }
     }
 
