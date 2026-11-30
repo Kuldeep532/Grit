@@ -168,6 +168,7 @@ fun GritNavDisplay(
                                         onSaveFocusNextNote = toolsViewModel::saveFocusNextNote,
                                         onSaveFocusEnergy = toolsViewModel::saveFocusEnergy,
                                         onSaveFocusDuration = toolsViewModel::saveFocusDuration,
+                                        onSaveFocusTimer = toolsViewModel::saveFocusTimer,
                                         onOpenChargingFocus = onOpenChargingFocus,
                                         onUseLifeGuideSuggestion = toolsViewModel::saveFocusGoal,
                                         modifier = Modifier.background(colorScheme.background),
