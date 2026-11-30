@@ -29,6 +29,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import grit.shared.ui.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -105,7 +109,14 @@ fun MomentumPage(modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                Text("${secondsRemaining / 60}:${(secondsRemaining % 60).toString().padStart(2, '0')}", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Medium)
+                Text(
+                    "${secondsRemaining / 60}:${(secondsRemaining % 60).toString().padStart(2, '0')}",
+                    modifier = Modifier.semantics {
+                        contentDescription = stringResource(Res.string.focus_timer_accessibility, secondsRemaining / 60, secondsRemaining % 60)
+                    },
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Medium,
+                )
                 Text(
                     when {
                         isRunning -> "Focus session in progress. You can pause whenever you need."
