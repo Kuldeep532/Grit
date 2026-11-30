@@ -56,4 +56,19 @@ interface SettingsDatastore {
     fun getCompactViewPref(): Flow<Boolean>
 
     suspend fun setCompactView(pref: Boolean)
+
+    fun getSessionGoalFlow(): Flow<String>
+    suspend fun setSessionGoal(value: String)
+    fun getSessionStepOneFlow(): Flow<String>
+    suspend fun setSessionStepOne(value: String)
+    fun getSessionStepTwoFlow(): Flow<String>
+    suspend fun setSessionStepTwo(value: String)
+    fun getSessionStepThreeFlow(): Flow<String>
+    suspend fun setSessionStepThree(value: String)
+    fun getNextSessionNoteFlow(): Flow<String>
+    suspend fun setNextSessionNote(value: String)
+    fun getSessionEnergyFlow(): Flow<String>
+    suspend fun setSessionEnergy(value: String)
+    fun getSessionDurationFlow(): Flow<Int>
+    suspend fun setSessionDuration(value: Int)
 }

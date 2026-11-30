@@ -41,6 +41,13 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
         private val biometricLockKey = booleanPreferencesKey("biometric")
         private val taskReorderKey = booleanPreferencesKey("task_reorder")
         private val compactHabitView = booleanPreferencesKey("compact_habit_view")
+        private val sessionGoalKey = stringPreferencesKey("nexus_session_goal")
+        private val sessionStepOneKey = stringPreferencesKey("nexus_session_step_one")
+        private val sessionStepTwoKey = stringPreferencesKey("nexus_session_step_two")
+        private val sessionStepThreeKey = stringPreferencesKey("nexus_session_step_three")
+        private val nextSessionNoteKey = stringPreferencesKey("nexus_next_session_note")
+        private val sessionEnergyKey = stringPreferencesKey("nexus_session_energy")
+        private val sessionDurationKey = androidx.datastore.preferences.core.intPreferencesKey("nexus_session_duration")
     }
 
     override fun getStartOfTheWeekPref(): Flow<DayOfWeek> =
@@ -111,4 +118,19 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
     override suspend fun setCompactView(pref: Boolean) {
         datastore.edit { prefs -> prefs[compactHabitView] = pref }
     }
+
+    override fun getSessionGoalFlow(): Flow<String> = datastore.data.map { it[sessionGoalKey] ?: "" }
+    override suspend fun setSessionGoal(value: String) { datastore.edit { it[sessionGoalKey] = value } }
+    override fun getSessionStepOneFlow(): Flow<String> = datastore.data.map { it[sessionStepOneKey] ?: "" }
+    override suspend fun setSessionStepOne(value: String) { datastore.edit { it[sessionStepOneKey] = value } }
+    override fun getSessionStepTwoFlow(): Flow<String> = datastore.data.map { it[sessionStepTwoKey] ?: "" }
+    override suspend fun setSessionStepTwo(value: String) { datastore.edit { it[sessionStepTwoKey] = value } }
+    override fun getSessionStepThreeFlow(): Flow<String> = datastore.data.map { it[sessionStepThreeKey] ?: "" }
+    override suspend fun setSessionStepThree(value: String) { datastore.edit { it[sessionStepThreeKey] = value } }
+    override fun getNextSessionNoteFlow(): Flow<String> = datastore.data.map { it[nextSessionNoteKey] ?: "" }
+    override suspend fun setNextSessionNote(value: String) { datastore.edit { it[nextSessionNoteKey] = value } }
+    override fun getSessionEnergyFlow(): Flow<String> = datastore.data.map { it[sessionEnergyKey] ?: "Steady" }
+    override suspend fun setSessionEnergy(value: String) { datastore.edit { it[sessionEnergyKey] = value } }
+    override fun getSessionDurationFlow(): Flow<Int> = datastore.data.map { it[sessionDurationKey] ?: 25 }
+    override suspend fun setSessionDuration(value: Int) { datastore.edit { it[sessionDurationKey] = value.coerceIn(5, 90) } }
 }
