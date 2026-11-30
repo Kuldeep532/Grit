@@ -35,7 +35,8 @@ import com.shub39.grit.core.settings.Sections
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
-import com.shub39.grit.shared.ui.assistant.AssistantController\nimport com.shub39.grit.shared.ui.assistant.LocalAssistantPage
+import com.shub39.grit.shared.ui.assistant.AssistantController
+import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.sections.AnalyticsPage
 import com.shub39.grit.shared.ui.habit.ui.sections.Calendar
@@ -61,6 +62,7 @@ fun GritNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
     onOpenContentProtection: () -> Unit = {},
+    assistantController: AssistantController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
@@ -142,6 +144,8 @@ fun GritNavDisplay(
                                 settingsScreens(
                                     topLevelBackStack = topLevelBackStack,
                                     globalState = globalState,
+                                    onOpenContentProtection = onOpenContentProtection,
+                                    assistantController = assistantController,
                                 )
                             },
                     )
@@ -253,6 +257,8 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
+    onOpenContentProtection: () -> Unit,
+    assistantController: AssistantController?,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
@@ -278,6 +284,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
         LocalAssistantPage(
             onNavigateBack = { topLevelBackStack.removeLast() },
             modifier = Modifier.background(colorScheme.background),
+            assistantController = assistantController,
         )
     }
 
