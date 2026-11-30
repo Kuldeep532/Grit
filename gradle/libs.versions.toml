@@ -1,5 +1,6 @@
 [versions]
-ktor = "3.4.3"\nlitertlm = "0.19.0"
+ktor = "3.4.3"
+litertlm = "0.19.0"
 agp = "9.5.1"
 compileSdk = "37"
 minSdk = "29"
@@ -40,6 +41,7 @@ posthog = "3.76.2"
 ktfmt = "0.61"
 
 [libraries]
+litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
 ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
 # Android and compose stuff
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso-core" }
