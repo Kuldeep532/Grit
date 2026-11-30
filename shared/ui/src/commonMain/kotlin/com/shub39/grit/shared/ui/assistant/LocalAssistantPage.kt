@@ -24,12 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 @Composable
 fun LocalAssistantPage(
@@ -39,6 +42,8 @@ fun LocalAssistantPage(
     var question by rememberSaveable { mutableStateOf("") }
     var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
     var answerCount by rememberSaveable { mutableIntStateOf(0) }
+    var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
 
@@ -56,7 +61,7 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask in Hindi or English. Answers are prepared on this device from a small built-in knowledge library. No account or heavy AI model is needed.",
+            text = "Ask in Hindi or English. Nexus Assistant searches Wikipedia when internet is available and uses its built-in guidance if the search is unavailable. No account or large AI model is needed.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -72,13 +77,21 @@ fun LocalAssistantPage(
 
         Button(
             onClick = {
-                answer = LocalAssistantLibrary.answer(question, answerCount)
-                answerCount += 1
+                scope.launch {
+                    isLoading = true
+                    answer = LocalAssistantLibrary.answerOnline(question, answerCount)
+                    answerCount += 1
+                    isLoading = false
+                }
             },
             enabled = question.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Get answer")
+            Text(if (isLoading) "Searching..." else "Get answer")
+        }
+
+        if (isLoading) {
+            Text("Searching trusted reference information. Please wait.")
         }
 
         answer?.let { result ->
@@ -88,7 +101,7 @@ fun LocalAssistantPage(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = if (result.matched) "Answer from the local library" else "No verified local match yet",
+                        text = if (result.sourceUrl != null) "Information from Wikipedia" else if (result.matched) "Answer from the built-in guidance" else "No verified match yet",
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(text = result.text, style = MaterialTheme.typography.bodyLarge)
@@ -96,11 +109,17 @@ fun LocalAssistantPage(
                         text = if (result.matched) "Related references" else "You can check these trusted websites",
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    result.sourceNames.forEach { sourceName ->
-                        val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
-                        if (source != null) {
-                            TextButton(onClick = { uriHandler.openUri(source.url) }) {
-                                Text(source.name)
+                    if (result.sourceUrl != null) {
+                        TextButton(onClick = { uriHandler.openUri(result.sourceUrl) }) {
+                            Text(result.sourceNames.firstOrNull() ?: "Open Wikipedia article")
+                        }
+                    } else {
+                        result.sourceNames.forEach { sourceName ->
+                            val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
+                            if (source != null) {
+                                TextButton(onClick = { uriHandler.openUri(source.url) }) {
+                                    Text(source.name)
+                                }
                             }
                         }
                     }
@@ -114,7 +133,7 @@ fun LocalAssistantPage(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "These 15 sources are shortcuts to established reference websites. The app does not copy or automatically download their pages. Internet access is needed to open them.",
+            text = "Wikipedia search needs an internet connection. If it is unavailable or no useful article is found, the assistant falls back to its small built-in guidance. The app does not download a Wikipedia database.",
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -137,7 +156,7 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "This assistant is not a general-purpose AI. It only gives prepared guidance when the local library finds a relevant topic. For medical, legal, financial or time-sensitive questions, verify information with a qualified professional or official source.",
+            text = "This assistant retrieves information; it is not a generative AI and may not understand every question. Wikipedia content can be incomplete or outdated. For medical, legal, financial or time-sensitive questions, verify information with a qualified professional or official source.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
