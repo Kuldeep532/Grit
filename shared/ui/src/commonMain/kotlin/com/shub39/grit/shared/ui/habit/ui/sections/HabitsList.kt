@@ -300,7 +300,7 @@ private fun HabitsTopAppBar(
                                         Res.drawable.collapse
                                     }
                                 ),
-                            contentDescription = "Compact View",
+                            contentDescription = stringResource(if (state.compactHabitView) Res.string.show_full_habit_cards else Res.string.show_compact_habit_cards),
                         )
                     }
 
@@ -317,7 +317,7 @@ private fun HabitsTopAppBar(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.reorder),
-                            contentDescription = null,
+                            contentDescription = stringResource(Res.string.reorder_habits),
                         )
                     }
                 }
@@ -495,14 +495,14 @@ private fun HabitCategorySelector(
             FilledTonalIconButton(onClick = onAddCategoryClick, enabled = enabled) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.add),
-                    contentDescription = "Add Category",
+                    contentDescription = stringResource(Res.string.add_category),
                 )
             }
             if (state.habitCategories.isNotEmpty()) {
                 FilledTonalIconButton(onClick = onEditCategoriesClick, enabled = enabled) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.edit),
-                        contentDescription = "Edit Categories",
+                        contentDescription = stringResource(Res.string.edit_categories),
                     )
                 }
             }
@@ -603,14 +603,14 @@ private fun HabitCategoryEditDialog(
                                     IconButton(onClick = { showEditSheet = true }) {
                                         Icon(
                                             imageVector = vectorResource(Res.drawable.edit),
-                                            contentDescription = "Edit",
+                                            contentDescription = stringResource(Res.string.edit_habit_category_accessibility, category.name),
                                         )
                                     }
 
                                     IconButton(onClick = { showDeleteDialog = true }) {
                                         Icon(
                                             imageVector = vectorResource(Res.drawable.delete),
-                                            contentDescription = "Delete",
+                                            contentDescription = stringResource(Res.string.delete_habit_category_accessibility, category.name),
                                         )
                                     }
 
