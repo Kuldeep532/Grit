@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,17 +32,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun LocalAssistantPage(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    assistantController: AssistantController? = null,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
-    var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
+    var localAnswer by remember { mutableStateOf<AssistantAnswer?>(null) }
     var answerCount by rememberSaveable { mutableIntStateOf(0) }
+    val fallbackState = remember { MutableStateFlow(AssistantModelState()) }
+    val assistantStateFlow = assistantController?.state ?: fallbackState
+    val assistantState by assistantStateFlow.collectAsState()
     val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
+
+    LaunchedEffect(assistantController) {
+        assistantController?.prepare()
+    }
 
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(scrollState).padding(20.dp),
@@ -56,15 +67,41 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask in Hindi or English. Answers appear here inside Nexus Life. The assistant checks its built-in offline guidance first. It does not open a website unless it cannot find a suitable answer and you choose a source.",
+            text = "Ask in Hindi or English. When the offline AI model is ready, answers are generated on this phone. Your questions are not sent to an AI server.",
             style = MaterialTheme.typography.bodyMedium,
         )
+
+        if (assistantController != null) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("Offline AI model", style = MaterialTheme.typography.titleMedium)
+                    Text(assistantState.status, style = MaterialTheme.typography.bodyMedium)
+                    if (assistantState.downloading) {
+                        Text(
+                            "Download progress: ${assistantState.progressPercent} percent",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    assistantState.error?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = assistantController::ensureModelDownload) {
+                            Text("Try again")
+                        }
+                    }
+                }
+            }
+        }
 
         OutlinedTextField(
             value = question,
             onValueChange = {
                 question = it
-                answer = null
+                localAnswer = null
+                assistantController?.clearReply()
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Your question") },
@@ -75,48 +112,64 @@ fun LocalAssistantPage(
 
         Button(
             onClick = {
-                answer = LocalAssistantLibrary.answer(question, answerCount)
-                answerCount += 1
+                if (assistantController != null && assistantState.modelDownloaded) {
+                    localAnswer = null
+                    assistantController.ask(question)
+                } else {
+                    localAnswer = LocalAssistantLibrary.answer(question, answerCount)
+                    answerCount += 1
+                }
             },
-            enabled = question.isNotBlank(),
+            enabled = question.isNotBlank() && !assistantState.generating && !assistantState.preparing,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Get answer")
+            Text(if (assistantState.modelDownloaded) "Ask Nexus Assistant" else "Get offline answer")
         }
 
-        answer?.let { result ->
+        if (assistantState.reply.isNotBlank()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Nexus Assistant", style = MaterialTheme.typography.titleMedium)
+                    Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
+                    if (assistantState.generating) {
+                        Text("Preparing answer…", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        localAnswer?.let { result ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = if (result.matched) "Answer" else "I could not find a reliable answer",
+                        text = if (result.matched) "Offline answer" else "No matching offline answer",
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(text = result.text, style = MaterialTheme.typography.bodyLarge)
-
-                    if (result.matched) {
-                        if (result.sourceNames.isNotEmpty()) {
-                            Text(
-                                text = "Reference: ${result.sourceNames.joinToString()}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
+                    if (result.sourceNames.isNotEmpty()) {
                         Text(
-                            text = "If you want, you can check a trusted source. Your question is shared only after you choose one.",
+                            text = if (result.matched) {
+                                "References: ${result.sourceNames.joinToString()}"
+                            } else {
+                                "If you need more detail, you can search a trusted source:"
+                            },
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    if (!result.matched) {
                         result.sourceNames.take(4).forEach { sourceName ->
                             val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
                             if (source != null) {
-                                TextButton(
-                                    onClick = {
-                                        uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question))
-                                    },
-                                ) {
+                                TextButton(onClick = {
+                                    uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question))
+                                }) {
                                     Text("Search ${source.name}")
                                 }
                             }
@@ -126,9 +179,14 @@ fun LocalAssistantPage(
             }
         }
 
+        assistantState.error?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error)
+        }
+
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Offline guidance is available without an account or AI service. A full generative AI model is not connected yet. The assistant will not guess when it cannot find a reliable answer.",
+            text = "The AI model is downloaded once over Wi-Fi. After that, the assistant can answer offline. The model needs a phone with enough memory; on phones with limited memory, the built-in offline answers remain available.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
