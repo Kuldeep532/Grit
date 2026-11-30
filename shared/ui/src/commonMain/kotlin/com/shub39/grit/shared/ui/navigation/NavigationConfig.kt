@@ -43,6 +43,8 @@ data object Settings : Routes
 
 data object SettingsHome : Routes
 
+data object LocalAssistant : Routes
+
 data object About : Routes
 
 data object PrivacyPolicy : Routes
@@ -55,7 +57,7 @@ data object Backup : Routes
 
 data object LookAndFeel : Routes
 
-private val SETTINGS_ROUTES = listOf(About, Backup, Changelog, LookAndFeel, PrivacyPolicy, TermsAndConditions, SettingsHome)
+private val SETTINGS_ROUTES = listOf(About, Backup, Changelog, LookAndFeel, LocalAssistant, PrivacyPolicy, TermsAndConditions, SettingsHome)
 private val HABIT_ROUTES =
     listOf(HabitAnalytics, HabitsList, OverallAnalytics, Calendar, CalendarHeatMap)
 
