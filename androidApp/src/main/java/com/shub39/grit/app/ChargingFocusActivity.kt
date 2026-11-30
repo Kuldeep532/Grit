@@ -63,7 +63,7 @@ class ChargingFocusActivity : ComponentActivity() {
             .edit().clear().apply()
 
         val batteryStatus = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        if (batteryStatus?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == 0) {
+        if ((batteryStatus?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) == 0) {
             finish()
             return
         }
