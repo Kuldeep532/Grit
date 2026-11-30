@@ -43,15 +43,20 @@ import androidx.core.content.ContextCompat
 
 class ChargingFocusActivity : ComponentActivity() {
     private var isPinned by mutableStateOf(false)
+    private var isCharging by mutableStateOf(false)
     private var statusMessage by mutableStateOf(
-        "Start Focus Mode to pin this screen using Android's built-in screen pinning."
+        "Connect your charger to use Charging Focus."
     )
 
     private val unplugReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == Intent.ACTION_POWER_DISCONNECTED) {
-                    leaveFocusAndFinish()
+                when (intent?.action) {
+                    Intent.ACTION_POWER_DISCONNECTED -> leaveFocusAndFinish()
+                    Intent.ACTION_POWER_CONNECTED -> {
+                        isCharging = true
+                        statusMessage = "Your charger is connected. Start Focus Mode whenever you are ready."
+                    }
                 }
             }
         }
@@ -63,10 +68,13 @@ class ChargingFocusActivity : ComponentActivity() {
             .edit().clear().apply()
 
         val batteryStatus = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        if ((batteryStatus?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) == 0) {
-            finish()
-            return
-        }
+        isCharging = (batteryStatus?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        statusMessage =
+            if (isCharging) {
+                "Your charger is connected. Start Focus Mode whenever you are ready."
+            } else {
+                "Connect your charger to use Charging Focus."
+            }
 
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
@@ -74,7 +82,10 @@ class ChargingFocusActivity : ComponentActivity() {
         ContextCompat.registerReceiver(
             this,
             unplugReceiver,
-            IntentFilter(Intent.ACTION_POWER_DISCONNECTED),
+            IntentFilter().apply {
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+            },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
 
@@ -82,9 +93,11 @@ class ChargingFocusActivity : ComponentActivity() {
         setContent {
             ChargingFocusScreen(
                 isPinned = isPinned,
+                isCharging = isCharging,
                 statusMessage = statusMessage,
                 onStartFocus = ::startFocus,
                 onEndFocus = ::endFocus,
+                onClose = { finish() },
                 onEmergencyCall = {
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:")))
                 },
@@ -114,6 +127,10 @@ class ChargingFocusActivity : ComponentActivity() {
     }
 
     private fun startFocus() {
+        if (!isCharging) {
+            statusMessage = "Connect your charger before starting Focus Mode."
+            return
+        }
         try {
             startLockTask()
             refreshPinState()
@@ -144,9 +161,11 @@ class ChargingFocusActivity : ComponentActivity() {
 @Composable
 private fun ChargingFocusScreen(
     isPinned: Boolean,
+    isCharging: Boolean,
     statusMessage: String,
     onStartFocus: () -> Unit,
     onEndFocus: () -> Unit,
+    onClose: () -> Unit,
     onEmergencyCall: () -> Unit,
 ) {
     Column(
@@ -179,7 +198,16 @@ private fun ChargingFocusScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(16.dp))
-            if (isPinned) {
+            if (!isCharging) {
+                Button(
+                    onClick = onClose,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = Color.Black,
+                    ),
+                ) { Text("Close") }
+            } else if (isPinned) {
                 Button(
                     onClick = onEndFocus,
                     modifier = Modifier.fillMaxWidth(),
