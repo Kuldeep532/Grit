@@ -80,6 +80,7 @@ fun RootPage(
     onNavigateToAppInfo: () -> Unit,
     onNavigateToContentProtection: () -> Unit,
     onNavigateToAccount: () -> Unit,
+    onNavigateToTrustedCommitment: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -314,8 +315,24 @@ fun RootPage(
                                     )
                                 },
                                 colors = listItemColors(),
-                                modifier = Modifier.clip(detachedItemShape()).clickable {
+                                modifier = Modifier.clip(leadingItemShape()).clickable {
                                     onNavigateToAccount()
+                                },
+                            )
+                            ListItem(
+                                content = { Text(text = "Trusted Person and 24-hour Commitment") },
+                                supportingContent = {
+                                    Text(text = "Link a trusted person and protect your commitment")
+                                },
+                                trailingContent = {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.arrow_forward),
+                                        contentDescription = "Open Trusted Person and Commitment",
+                                    )
+                                },
+                                colors = listItemColors(),
+                                modifier = Modifier.clip(endItemShape()).clickable {
+                                    onNavigateToTrustedCommitment()
                                 },
                             )
                         }
@@ -472,5 +489,6 @@ private fun Preview() {
         onNavigateToAppInfo = {},
         onNavigateToContentProtection = {},
         onNavigateToAccount = {},
+        onNavigateToTrustedCommitment = {},
     )
 }
