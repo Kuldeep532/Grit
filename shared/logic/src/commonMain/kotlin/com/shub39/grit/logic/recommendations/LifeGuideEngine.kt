@@ -31,9 +31,16 @@ object LifeGuideEngine {
         nextStep: String,
         planLater: String,
         focusGoal: String,
+        focusEnergy: String,
+        focusDuration: Int,
         now: LocalDateTime,
     ): List<LifeGuideSuggestion> {
         val suggestions = mutableListOf<LifeGuideSuggestion>()
+        val paceGuidance = when (focusEnergy.lowercase()) {
+            "low" -> "You selected a low-energy pace. Choose one small part to work on during your ${focusDuration}-minute session."
+            "high" -> "You selected a high-energy pace. Use your ${focusDuration}-minute session for one focused block of work."
+            else -> "You selected a steady pace. Work through one manageable part during your ${focusDuration}-minute session."
+        }
 
         val rankedTasks = tasks
             .filterNot { it.status }
@@ -55,7 +62,7 @@ object LifeGuideEngine {
         if (!next.isNullOrBlank() && suggestions.none { it.title == next }) {
             suggestions += LifeGuideSuggestion(
                 title = next,
-                reason = "You already chose this as your next small step in Daily Reset.",
+                reason = "You already chose this as your next small step in Daily Reset. $paceGuidance",
                 source = "Daily Reset",
             )
         }
@@ -64,7 +71,7 @@ object LifeGuideEngine {
         if (!actNowItem.isNullOrBlank() && suggestions.none { it.title == actNowItem }) {
             suggestions += LifeGuideSuggestion(
                 title = actNowItem,
-                reason = "You placed this in Act on this. Start with a manageable part of it.",
+                reason = "You placed this in Act on this. Start with a manageable part of it. $paceGuidance",
                 source = "Daily Reset",
             )
         }
@@ -75,7 +82,7 @@ object LifeGuideEngine {
         if (pendingHabit != null && suggestions.none { it.title == pendingHabit.first.title }) {
             suggestions += LifeGuideSuggestion(
                 title = pendingHabit.first.title,
-                reason = "This habit is scheduled for today and has not been marked complete yet.",
+                reason = "This habit is scheduled for today and has not been marked complete yet. $paceGuidance",
                 source = "Habit",
             )
         }
@@ -84,7 +91,7 @@ object LifeGuideEngine {
         if (goal.isNotBlank() && suggestions.none { it.title == goal }) {
             suggestions += LifeGuideSuggestion(
                 title = goal,
-                reason = "You have already prepared this goal in Focus Environment. You can continue from there.",
+                reason = "You have already prepared this goal in Focus Environment. You can continue from there. $paceGuidance",
                 source = "Focus Environment",
             )
         }
@@ -93,7 +100,7 @@ object LifeGuideEngine {
         if (!later.isNullOrBlank() && suggestions.none { it.title == later }) {
             suggestions += LifeGuideSuggestion(
                 title = later,
-                reason = "You saved this for later. Review it when today's important work is under control.",
+                reason = "You saved this for later. Review it when today's important work is under control. $paceGuidance",
                 source = "Plan for later",
             )
         }
