@@ -22,10 +22,11 @@ Do not select paid GPU hardware unless you have intentionally accepted its charg
 
 ## Deploy from the Grit GitHub repository
 
-1. Create a new Gradio Space on Hugging Face and choose ZeroGPU hardware.
-2. In the Grit GitHub repository, add a repository secret named `HF_TOKEN` with a Hugging Face write token.
+1. Create a Hugging Face access token with write permission.
+2. In the Grit GitHub repository, add a repository secret named `HF_TOKEN` with that token.
 3. Run the manual GitHub Actions workflow named **Deploy Nexus Assistant Space**.
-4. Enter the Space repository ID in the form `your-huggingface-name/space-name`.
+4. Enter a Space repository ID such as `your-huggingface-name/nexus-life-assistant`. The workflow creates a public Gradio Space, requests ZeroGPU hardware, and uploads these files.
+5. If Hugging Face rejects ZeroGPU eligibility, do not switch to paid hardware. Stop and review the account's free ZeroGPU eligibility first.
 
 The workflow is manual-only. It does not run on pushes.
 
