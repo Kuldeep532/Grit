@@ -25,6 +25,8 @@
     <string name="edit_categories">Edit Categories</string>
     <string name="delete_category">Delete this category? All tasks in it will also be deleted.</string>
     <string name="add_category">Add Category</string>
+    <string name="edit_task_category_accessibility">Edit task category %1$s</string>
+    <string name="delete_task_category_accessibility">Delete task category %1$s</string>
     <string name="edit_habit_category_accessibility">Edit habit category %1$s</string>
     <string name="delete_habit_category_accessibility">Delete habit category %1$s</string>
     <string name="view_habit_analytics">View analytics for %1$s</string>
