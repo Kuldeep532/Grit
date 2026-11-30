@@ -159,6 +159,13 @@ fun GritNavDisplay(
                                         onRemovePlanLater = toolsViewModel::removePlanLater,
                                         onRemoveRelease = toolsViewModel::removeRelease,
                                         onSaveNextStep = toolsViewModel::saveNextStep,
+                                        onSaveFocusGoal = toolsViewModel::saveFocusGoal,
+                                        onSaveFocusStepOne = toolsViewModel::saveFocusStepOne,
+                                        onSaveFocusStepTwo = toolsViewModel::saveFocusStepTwo,
+                                        onSaveFocusStepThree = toolsViewModel::saveFocusStepThree,
+                                        onSaveFocusNextNote = toolsViewModel::saveFocusNextNote,
+                                        onSaveFocusEnergy = toolsViewModel::saveFocusEnergy,
+                                        onSaveFocusDuration = toolsViewModel::saveFocusDuration,
                                         onOpenChargingFocus = onOpenChargingFocus,
                                         modifier = Modifier.background(colorScheme.background),
                                     )
