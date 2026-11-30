@@ -373,7 +373,7 @@ private fun HabitsListContent(
                         reorderHandle = {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.drag_indicator),
-                                contentDescription = "Drag Indicator",
+                                contentDescription = stringResource(Res.string.reorder_habits),
                                 modifier =
                                     Modifier.draggableHandle(
                                         onDragStopped = { onAction(HabitsAction.ReorderHabits) }
