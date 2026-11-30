@@ -29,6 +29,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val generator = LocalDatasetResponseGenerator()
+    private val datasetLock = Any()
     private var variation = 0
 
     private val datasetDirectory: File by lazy {
@@ -183,14 +184,17 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 it.copy(
                     generating = true,
                     reply = "",
+                    answerSourceFile = null,
                     error = null,
                     status = "Looking through your offline knowledge files.",
                 )
             }
 
             try {
-                refreshDatasets()
-                val result = generator.answer(cleanedQuestion, variation++)
+                val result = synchronized(datasetLock) {
+                    refreshDatasets()
+                    generator.answer(cleanedQuestion, variation++)
+                }
                 if (result.matched) {
                     mutableState.update {
                         it.copy(
@@ -234,19 +238,27 @@ class AndroidAssistantController(context: Context) : AssistantController {
         scope.cancel()
     }
 
-    private fun refreshDatasets() {
+    private fun refreshDatasets() = synchronized(datasetLock) {
         datasetDirectory.mkdirs()
+        var totalBytes = 0L
         val documents = datasetDirectory.walkTopDown()
             .filter { it.isFile && it.length() in 1..MAX_FILE_BYTES }
-            .take(MAX_FILE_COUNT)
+            .sortedBy { it.absolutePath }
             .mapNotNull { file ->
-                runCatching {
-                    LocalDatasetFile(
-                        name = file.relativeTo(datasetDirectory).invariantSeparatorsPath,
-                        content = file.readText(Charsets.UTF_8),
-                    )
-                }.getOrNull()
+                val size = file.length()
+                if (totalBytes + size > MAX_TOTAL_DATASET_BYTES) {
+                    null
+                } else {
+                    totalBytes += size
+                    runCatching {
+                        LocalDatasetFile(
+                            name = file.relativeTo(datasetDirectory).invariantSeparatorsPath,
+                            content = file.readText(Charsets.UTF_8),
+                        )
+                    }.getOrNull()
+                }
             }
+            .take(MAX_FILE_COUNT)
             .toList()
 
         val summary = generator.load(documents)
@@ -263,6 +275,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     companion object {
         private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
         private const val MAX_FILE_COUNT = 500
+        private const val MAX_TOTAL_DATASET_BYTES = 100L * 1024L * 1024L
         private const val MAX_TOTAL_EXTRACTED_BYTES = 50L * 1024L * 1024L
     }
 }
