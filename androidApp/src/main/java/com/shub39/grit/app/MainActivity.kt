@@ -107,6 +107,7 @@ class MainActivity : FragmentActivity() {
             var authReady by remember { mutableStateOf(false) }
             var isAuthenticated by remember { mutableStateOf(false) }
             var guestMode by remember { mutableStateOf(false) }
+            var passwordResetRequired by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
                 NexusSupabase.client.auth.sessionStatus.collect { status ->
@@ -115,6 +116,8 @@ class MainActivity : FragmentActivity() {
                             authReady = true
                             isAuthenticated = true
                             guestMode = false
+                            passwordResetRequired = getSharedPreferences("nexus_life_auth", MODE_PRIVATE)
+                                .getBoolean("password_reset_pending", false)
                         }
                         "NotAuthenticated", "NetworkError", "RefreshFailure" -> {
                             authReady = true
@@ -149,6 +152,15 @@ class MainActivity : FragmentActivity() {
 
             if (showContent && !authReady) {
                 GritTheme(theme = state.theme) { InitialLoading() }
+            } else if (showContent && isAuthenticated && passwordResetRequired) {
+                GritTheme(theme = state.theme) {
+                    NexusPasswordResetScreen(
+                        onPasswordUpdated = {
+                            passwordResetRequired = false
+                            isAuthenticated = true
+                        },
+                    )
+                }
             } else if (showContent && (isAuthenticated || guestMode)) {
                 GritNavDisplay(
                     paywall = { isPlusUser, onDismissRequest ->
