@@ -330,9 +330,8 @@ private object SentenceMarkovChain {
         if (sentences.size <= 2) return answer
         // The chain follows only observed sentence-to-sentence transitions from this answer.
         // It never invents words or joins unrelated records.
-        val start = if ((seed and 1) == 0) 0 else 0
         val selected = mutableListOf<String>()
-        var state = start
+        var state = 0
         while (state < sentences.size) {
             selected += sentences[state]
             val observedNext = state + 1
