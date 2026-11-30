@@ -50,7 +50,21 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 datasetFolderPath = datasetDirectory.absolutePath,
             )
         }
-        scope.launch { refreshDatasets() }
+        scope.launch {
+            installStarterDataset()
+            refreshDatasets()
+        }
+    }
+
+    private fun installStarterDataset() {
+        val starterFile = File(datasetDirectory, "nexus-life-basics.json")
+        if (starterFile.exists()) return
+        runCatching {
+            datasetDirectory.mkdirs()
+            appContext.assets.open("nexus-life-basics.json").use { source ->
+                starterFile.outputStream().use { destination -> source.copyTo(destination) }
+            }
+        }
     }
 
     override fun importDatasetFiles(uris: List<String>) {
