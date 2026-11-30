@@ -56,6 +56,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
     private val settingsDatastore: SettingsDatastore by inject()
+    private val assistantController by lazy { AndroidAssistantController(applicationContext) }
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -77,6 +78,7 @@ class MainActivity : FragmentActivity() {
         ComposeRuntimeFlags.isLinkBufferComposerEnabled = true
 
         FileKit.init(this)
+        assistantController.ensureModelDownload()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             lifecycleScope.launch {
@@ -133,11 +135,17 @@ class MainActivity : FragmentActivity() {
                     onOpenContentProtection = {
                         startActivity(Intent(this@MainActivity, ContentProtectionActivity::class.java))
                     },
+                    assistantController = assistantController,
                 )
             } else {
                 GritTheme(theme = state.theme) { InitialLoading() }
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) assistantController.release()
+        super.onDestroy()
     }
 
     private fun showBiometricPrompt(onSuccess: () -> Unit, onError: (Int, CharSequence) -> Unit) {
