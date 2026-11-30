@@ -179,11 +179,6 @@ fun LocalAssistantPage(
             }
         }
 
-        assistantState.error?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error)
-        }
-
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "The 328 MiB AI model downloads once over Wi-Fi. After that, answers are generated offline on this phone. The model needs enough memory; built-in offline answers remain available on phones that cannot run it.",
