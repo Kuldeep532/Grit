@@ -15,7 +15,7 @@ jobs:
   migrate:
     runs-on: ubuntu-latest
     steps:
-      - name: Remove previous runs of this migration workflow
+      - name: Remove previous completed runs of this migration workflow
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -63,6 +63,7 @@ jobs:
                   str(run["id"])
                   for run in runs
                   if str(run.get("id")) != current_run
+                  and run.get("status") == "completed"
               )
               if len(runs) < 100:
                   break
@@ -74,7 +75,7 @@ jobs:
                       f"{api_url}/repos/{repository}/actions/runs/{run_id}",
                       method="DELETE",
                   )
-                  print(f"Removed previous run: {run_id}")
+                  print(f"Removed previous completed run: {run_id}")
               except urllib.error.HTTPError as error:
                   if error.code == 404:
                       print(f"Previous run already removed: {run_id}")
