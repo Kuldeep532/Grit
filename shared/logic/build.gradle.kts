@@ -138,6 +138,7 @@ kotlin {
 
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.json.logic.core)
             implementation(libs.kotlinx.coroutines)
 
             implementation(libs.filekit.core)
