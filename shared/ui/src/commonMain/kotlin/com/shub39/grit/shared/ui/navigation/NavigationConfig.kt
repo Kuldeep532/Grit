@@ -31,6 +31,8 @@ data object Habits : Routes
 
 data object HabitsList : Routes
 
+data object Momentum : Routes
+
 data object HabitAnalytics : Routes
 
 data object OverallAnalytics : Routes
@@ -65,6 +67,7 @@ fun Routes.getTopLevelRoute(): Routes? =
     when (val subType = this.getSubType()) {
         Tasks,
         Habits,
+        Momentum,
         Settings -> subType
         else -> null
     }
@@ -83,7 +86,7 @@ class TopLevelBackStack(private val startKey: Routes = TaskList) {
     fun isRouteOnTop(route: Routes): Boolean = backStack.lastOrNull() == route
 
     fun isMainRoute(): Boolean =
-        backStack.lastOrNull() in listOf(HabitsList, TaskList, SettingsHome)
+        backStack.lastOrNull() in listOf(HabitsList, TaskList, Momentum, SettingsHome)
 
     fun add(route: Routes) {
         if (!isRouteOnTop(route)) {

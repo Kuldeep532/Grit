@@ -37,6 +37,7 @@ import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
+import com.shub39.grit.shared.ui.momentum.MomentumPage
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.sections.AnalyticsPage
 import com.shub39.grit.shared.ui.habit.ui.sections.Calendar
@@ -126,6 +127,10 @@ fun GritNavDisplay(
                                         isPlusUser = globalState.isUserSubscribed,
                                         onOpenPaywall = { topLevelBackStack.add(Paywall) },
                                     )
+                                }
+
+                                entry<Momentum>(metadata = fadeTransitionMetadata()) {
+                                    MomentumPage(modifier = Modifier.background(colorScheme.background))
                                 }
 
                                 habitsScreens(

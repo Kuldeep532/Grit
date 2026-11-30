@@ -48,6 +48,7 @@ private val NAV_ITEMS =
     listOf(
         NavItem(Tasks, Res.string.tasks, Res.drawable.check_list),
         NavItem(Habits, Res.string.habits, Res.drawable.alarm),
+        NavItem(Momentum, Res.string.momentum, Res.drawable.target),
         NavItem(Settings, Res.string.settings, Res.drawable.settings),
     )
 
@@ -73,6 +74,7 @@ fun NavBar(modifier: Modifier = Modifier, currentRoute: Routes?, onNavigate: (Ro
                     when (item.route) {
                         Tasks -> onNavigate(TaskList)
                         Habits -> onNavigate(HabitsList)
+                        Momentum -> onNavigate(Momentum)
                         Settings -> onNavigate(SettingsHome)
                         else -> Unit
                     }
@@ -115,6 +117,7 @@ fun NavRail(modifier: Modifier = Modifier, currentRoute: Routes?, onNavigate: (R
                     when (item.route) {
                         Tasks -> onNavigate(TaskList)
                         Habits -> onNavigate(HabitsList)
+                        Momentum -> onNavigate(Momentum)
                         Settings -> onNavigate(SettingsHome)
                         else -> Unit
                     }

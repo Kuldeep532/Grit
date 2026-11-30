@@ -11,6 +11,7 @@
     <string name="cancel">Cancel</string>
     <string name="select_time">Select time</string>
     <string name="habits">Habits</string>
+    <string name="momentum">Momentum</string>
     <string name="streak">Current streak</string>
     <string name="best_streak">Best streak</string>
     <string name="settings">Settings</string>
