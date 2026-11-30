@@ -166,7 +166,7 @@ object LocalAssistantLibrary {
                 ?.trim()?.takeIf { it.isNotBlank() }
                 ?: return answer(question, variation)
 
-            val articleTitle = article["title"]?.jsonPrimitive?.contentOrNull ?: title
+            val articleTitle = article?.get("title")?.jsonPrimitive?.contentOrNull ?: title
             val safeTitle = articleTitle.replace(" ", "_")
             val pageUrl = "https://$language.wikipedia.org/wiki/$safeTitle"
             val prefix = if (language == "hi") {
