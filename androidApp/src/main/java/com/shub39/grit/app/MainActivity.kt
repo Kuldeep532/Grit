@@ -136,7 +136,8 @@ class MainActivity : FragmentActivity() {
                 )
             } else {
                 GritTheme(theme = state.theme) { InitialLoading() }
-            }        }
+            }
+        }
     }
 
     private fun showBiometricPrompt(onSuccess: () -> Unit, onError: (Int, CharSequence) -> Unit) {
