@@ -31,8 +31,8 @@ fun AccountPage(state: AccountState, authController: AuthController?, onNavigate
     var createAccount by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.isAuthenticated) { if (state.isAuthenticated) onAuthenticated() }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Your Nexus account", style = MaterialTheme.typography.headlineMedium)
-        Text("You can keep using Nexus Life without signing in. An account is only required for Nexus Assistant.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Your account", style = MaterialTheme.typography.headlineMedium)
+        Text("You can keep using Nexus Life without signing in. An account is only required for Assistant.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (createAccount) "Create your account" else "Sign in", style = MaterialTheme.typography.titleLarge)
@@ -58,7 +58,7 @@ fun ProfilePage(state: AccountState, authController: AuthController?, onNavigate
                 Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Signed in", style = MaterialTheme.typography.titleMedium)
                     Text(state.email ?: "Nexus Life account", style = MaterialTheme.typography.bodyLarge)
-                    Text("Your account is used to unlock Nexus Assistant. Your tasks and habits remain stored on this device.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Your account is used to unlock Assistant. Your tasks and habits remain stored on this device.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Button(onClick = { authController?.signOut() }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) { Text(if (state.busy) "Please wait..." else "Sign out") }
