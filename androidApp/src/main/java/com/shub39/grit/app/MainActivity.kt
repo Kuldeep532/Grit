@@ -18,8 +18,12 @@ package com.shub39.grit.app
 
 import android.os.Bundle
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.ComposeRuntimeFlags
@@ -47,6 +51,9 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
     private val assistantController by lazy { AndroidAssistantController(applicationContext) }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @OptIn(ExperimentalComposeApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,6 +99,7 @@ class MainActivity : FragmentActivity() {
                     onOpenChargingFocus = {
                         startActivity(Intent(this@MainActivity, ChargingFocusActivity::class.java))
                     },
+                    onRequestNotificationPermission = ::requestNotificationPermission,
                     assistantController = assistantController,
                 )
             } else {
@@ -103,6 +111,18 @@ class MainActivity : FragmentActivity() {
     override fun onDestroy() {
         if (isFinishing) assistantController.release()
         super.onDestroy()
+    }
+
+    private fun requestNotificationPermission() {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun showBiometricPrompt(onSuccess: () -> Unit, onError: (Int, CharSequence) -> Unit) {
