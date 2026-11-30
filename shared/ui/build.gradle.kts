@@ -59,6 +59,10 @@ kotlin {
     }
 
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+
         commonMain.dependencies {
             api(projects.shared.core)
             api(projects.shared.logic)
