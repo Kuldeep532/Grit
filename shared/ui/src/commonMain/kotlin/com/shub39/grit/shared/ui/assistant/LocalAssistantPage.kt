@@ -37,6 +37,7 @@ fun LocalAssistantPage(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     assistantController: AssistantController? = null,
+    onAddDatasetFiles: () -> Unit = {},
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     val fallbackState = remember { MutableStateFlow(AssistantModelState()) }
@@ -93,6 +94,10 @@ fun LocalAssistantPage(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Button(
+                    onClick = onAddDatasetFiles,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Add dataset files") }
                 TextButton(
                     onClick = { assistantController?.prepare() },
                     enabled = !assistantState.generating,
