@@ -225,6 +225,15 @@ private fun ChargingFocusScreen(
                         contentColor = Color.Black,
                     ),
                 ) { Text("Start Focus Mode") }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onClose,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF34434D),
+                        contentColor = Color.White,
+                    ),
+                ) { Text("Close Charging Focus") }
             }
             Spacer(Modifier.height(8.dp))
             Button(
