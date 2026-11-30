@@ -31,7 +31,7 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          ./gradlew assembleFossBeta \
+          ./gradlew assembleFossDebug assembleFossBeta \
           -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/signing-key.jks \
           -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
           -Pandroid.injected.signing.key.alias=nexuslife \
@@ -40,15 +40,15 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: foss-beta.apk
-          path: androidApp/build/outputs/**/*.apk
+          name: nexus-life-debug-and-beta-apks
+          path: androidApp/build/outputs/apk/**/*.apk
 
       - name: Upload APK to Discord
         shell: bash
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
-          APK_PATH=$(find androidApp/build/outputs -name "*.apk" -print -quit)
+          APK_PATH=$(find androidApp/build/outputs -name "*beta*.apk" -print -quit)
 
           if [ -z "$APK_PATH" ]; then
             echo "Error: No APK file found in the build outputs directory."
