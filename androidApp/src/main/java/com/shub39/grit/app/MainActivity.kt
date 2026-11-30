@@ -116,9 +116,9 @@ class MainActivity : FragmentActivity() {
                             isAuthenticated = true
                             guestMode = false
                         }
-                        "NotAuthenticated", "NetworkError" -> {
+                        "NotAuthenticated", "NetworkError", "RefreshFailure" -> {
                             authReady = true
-                            isAuthenticated = false
+                            isAuthenticated = NexusSupabase.client.auth.currentSessionOrNull() != null
                         }
                     }
                 }
