@@ -60,6 +60,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.cio)
             api(projects.shared.core)
             api(projects.shared.logic)
 
