@@ -66,7 +66,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                     )?.use { cursor ->
                         if (cursor.moveToFirst()) cursor.getString(0) else null
                     } ?: "knowledge-file-${imported + 1}"
-                    val safeName = File(displayName).name.replace(Regex("[/\\\\\\\\\\\\]"), "_")
+                    val safeName = displayName.substringAfterLast('/').substringAfterLast('\\\\')
                     var target = File(datasetDirectory, safeName.ifBlank { "knowledge-file-${imported + 1}" })
                     if (target.exists()) {
                         val base = target.nameWithoutExtension
