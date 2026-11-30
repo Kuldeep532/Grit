@@ -26,4 +26,6 @@ interface AssistantController {
     fun ask(question: String)
 
     fun clearReply()
+
+    fun importDatasetFiles(uris: List<String>) {}
 }
