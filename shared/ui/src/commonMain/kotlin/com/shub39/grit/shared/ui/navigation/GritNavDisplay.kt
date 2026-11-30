@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -37,6 +38,7 @@ import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.account.AccountPage
+import com.shub39.grit.shared.ui.account.AccountState
 import com.shub39.grit.shared.ui.account.AuthController
 import com.shub39.grit.shared.ui.account.MorePage
 import com.shub39.grit.shared.ui.account.ProfilePage
@@ -69,11 +71,14 @@ fun GritNavDisplay(
     onOpenChargingFocus: () -> Unit = {},
     onRequestNotificationPermission: () -> Unit = {},
     assistantController: AssistantController? = null,
-    authController: AuthController,
+    authController: AuthController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
-    val authState by authController.state.collectAsStateWithLifecycle()
+    val authStateFlow = remember(authController) {
+        authController?.state ?: MutableStateFlow(AccountState(initializing = false))
+    }
+    val authState by authStateFlow.collectAsStateWithLifecycle()
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val topLevelBackStack =
@@ -272,8 +277,8 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
-    authController: AuthController,
-    authState: com.shub39.grit.shared.ui.account.AccountState,
+    authController: AuthController?,
+    authState: AccountState,
     onOpenChargingFocus: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     assistantController: AssistantController?,
