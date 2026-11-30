@@ -498,13 +498,13 @@ private fun CategorySelector(
                 FilledTonalIconButton(onClick = onAddCategoryClick, enabled = !isReorderMode) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.add),
-                        contentDescription = "Add Category",
+                        contentDescription = stringResource(Res.string.add_category),
                     )
                 }
                 FilledTonalIconButton(onClick = onEditCategoriesClick, enabled = !isReorderMode) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.edit),
-                        contentDescription = "Edit Categories",
+                        contentDescription = stringResource(Res.string.edit_categories),
                     )
                 }
             }
@@ -513,7 +513,7 @@ private fun CategorySelector(
                 FilledTonalButton(onClick = onAddCategoryClick, enabled = !isReorderMode) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.add),
-                        contentDescription = "Add Category",
+                        contentDescription = stringResource(Res.string.add_category),
                     )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(text = stringResource(Res.string.add_category))
@@ -522,7 +522,7 @@ private fun CategorySelector(
                 FilledTonalButton(onClick = onEditCategoriesClick, enabled = !isReorderMode) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.edit),
-                        contentDescription = "Edit Categories",
+                        contentDescription = stringResource(Res.string.edit_categories),
                     )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(text = stringResource(Res.string.edit_categories))
