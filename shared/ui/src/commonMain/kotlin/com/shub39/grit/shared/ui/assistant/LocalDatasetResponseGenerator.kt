@@ -98,7 +98,7 @@ class LocalDatasetResponseGenerator {
 
         val selectedVariation = variation ?: variationCounter++
         val pattern = TemplateMarkovChain.choose(selectedVariation, hindi)
-        val body = SentenceMarkovChain.select(safeAnswer, selectedVariation)
+        val body = SentenceMarkovChain.select(safeAnswer)
         val result = buildString {
             append(pattern.opening)
             append("\n\n")
@@ -322,7 +322,7 @@ private object TemplateMarkovChain {
 }
 
 private object SentenceMarkovChain {
-    fun select(answer: String, seed: Int): String {
+    fun select(answer: String): String {
         val sentences = mutableListOf<String>()
         val current = StringBuilder()
         answer.forEach { character ->
@@ -341,8 +341,7 @@ private object SentenceMarkovChain {
         while (state < sentences.size) {
             selected += sentences[state]
             val observedNext = state + 1
-            val shouldContinue = observedNext < sentences.size && ((seed + state) % 5 != 0 || selected.size < 2)
-            if (!shouldContinue) break
+            if (observedNext >= sentences.size) break
             state = observedNext
         }
         val candidate = selected.joinToString(" ")
