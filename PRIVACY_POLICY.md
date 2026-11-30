@@ -5,7 +5,7 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences and related app content are stored locally on your device. Nexus Life does not require an account. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences and related app content are stored locally on your device. Nexus Life does not provide account login or require an account. The 24-hour Commitment timer is stored locally on your device. If you export a backup, the file is saved or shared through the destination you select.
 
 ## Notifications, voice announcements and Charging Focus
 
@@ -21,7 +21,7 @@ Where subscriptions are available in the Google Play version, Google Play and Re
 
 ## Sharing and service providers
 
-Nexus Life does not sell personal information. The Play version's analytics and subscription features may send relevant event or purchase information to the providers named above. Android and your installed text-to-speech provider process information needed to provide their system services.
+Nexus Life does not sell personal information. The Play version's analytics and subscription features may send relevant event or purchase information to the providers named above. Android and your installed text-to-speech provider process information needed to provide their system services. Nexus Life does not use Supabase for login, account profiles or commitment tracking.
 
 ## Your choices
 
