@@ -61,7 +61,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun GritNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
-    onOpenContentProtection: () -> Unit = {},
+    onOpenChargingFocus: () -> Unit = {},
     assistantController: AssistantController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
@@ -144,7 +144,7 @@ fun GritNavDisplay(
                                 settingsScreens(
                                     topLevelBackStack = topLevelBackStack,
                                     globalState = globalState,
-                                    onOpenContentProtection = onOpenContentProtection,
+                                    onOpenChargingFocus = onOpenChargingFocus,
                                     assistantController = assistantController,
                                 )
                             },
@@ -257,7 +257,7 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
-    onOpenContentProtection: () -> Unit,
+    onOpenChargingFocus: () -> Unit,
     assistantController: AssistantController?,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
@@ -275,7 +275,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToPaywall = { topLevelBackStack.add(Paywall) },
             onNavigateToChangelog = { topLevelBackStack.add(Changelog) },
             onNavigateToAppInfo = { topLevelBackStack.add(About) },
-            onNavigateToContentProtection = onOpenContentProtection,
+            onNavigateToChargingFocus = onOpenChargingFocus,
             onNavigateToLocalAssistant = { topLevelBackStack.add(LocalAssistant) },
         )
     }
@@ -336,10 +336,10 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             sections = listOf(
                 "Who operates the app" to "Nexus Life is developed by Kuldeep Kumar Yadav and provided under the project name Kuldeep Digital Services.",
                 "Information stored on your device and AI Assistant" to "Tasks, habits, reminders, preferences and backups are stored on your device unless you choose to export them. When you use Nexus Assistant, the question you submit is sent to the Nexus Life server and then to Google Gemini to generate a response. Nexus Life does not require an account for the Assistant. A random installation identifier is stored on your device; the server stores only a one-way hash of that identifier and a daily request count to apply the free usage limit. Do not submit passwords, payment details or sensitive personal information. Google processes prompts under the terms of the Gemini API plan used by the service. On the free Gemini API tier, submitted content may be used to improve Google products. If you export a backup, the exported file is saved or shared only through the destination you choose.",
-                "Notifications, voice reminders and Charging Focus" to "If enabled, reminders and Charging Focus prompts are scheduled by Android on your device. Voice Announcements use Android's installed text-to-speech service and do not need microphone access. Charging Focus is a voluntary motivational screen and does not lock the phone. If Content Protection is enabled, the app downloads an adult-domain list to the device and checks DNS requests locally. Non-blocked DNS requests are forwarded to Cloudflare DNS at 1.1.1.1, which may process the requested domain names. The feature does not inspect page content, images or videos. Voice processing is handled by the speech service configured on your phone.",
+                "Notifications, voice reminders and Charging Focus" to "If enabled, reminders and Charging Focus prompts are scheduled by Android on your device. Voice Announcements use Android's installed text-to-speech service and do not need microphone access. Charging Focus is a voluntary motivational screen and does not lock the phone. Charging Focus can use Android's voluntary screen pinning. It does not require Accessibility, VPN or Device Admin access, and the phone user can leave using Android's unpin controls. Voice processing is handled by the speech service configured on your phone.",
                 "Analytics in the Google Play version" to "The Google Play version uses PostHog to record app usage events, app version, event time, subscription status and event-specific settings or action details to understand app usage and improve the experience. The free and open-source FOSS version does not send these analytics events. PostHog may process technical information according to its own privacy policy.",
                 "Subscriptions and payments" to "If subscriptions are offered in the Google Play version, purchases are handled through Google Play and RevenueCat. Payment card and bank details are handled by the payment provider, not stored by Nexus Life. Purchase and entitlement information may be processed to verify subscription access.",
-                "Information sharing" to "Nexus Life does not sell your personal information. Data may be processed by the service providers described above when you use the corresponding Play version features. Your phone's Android system and installed text-to-speech provider may also process information needed to provide their services. A 24-hour commitment is a voluntary app-level safeguard; Android may still allow force-stopping or uninstalling the app, and device-level clock changes can affect local enforcement.",
+                "Information sharing" to "Nexus Life does not sell your personal information. Data may be processed by the service providers described above when you use the corresponding Play version features. Your phone's Android system and installed text-to-speech provider may also process information needed to provide their services. Charging Focus uses Android's voluntary screen pinning; the phone user can always exit it through Android controls.",
                 "Your choices" to "You can disable reminders and voice announcements in Settings. You can choose whether to use the Play or FOSS distribution. You can avoid sharing exported backup files. Uninstalling the app removes its locally stored app data unless your device has separately backed it up.",
                 "Children and sensitive information" to "Nexus Life is a general productivity app and is not designed to collect sensitive personal information. Please do not enter passwords, financial account details or other highly sensitive information into task or habit descriptions.",
                 "Changes and contact" to "This policy may be updated when app features or service providers change. For privacy questions, use the contact or issue options on the official project page: https://github.com/Kuldeep532/Grit."
@@ -357,7 +357,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
                 "Purpose of the app" to "Nexus Life provides tools for personal task planning, habit tracking, reminders, analytics and backup. You are responsible for the accuracy of the information you enter and for deciding how to use reminders and other features.",
                 "No professional advice" to "Nexus Life is a personal organisation tool. It does not provide medical, mental health, legal, financial or emergency services. Do not rely on it as a substitute for professional advice or urgent assistance.",
                 "Your data and backups" to "You are responsible for keeping your device secure and maintaining copies of important exported backups. The app cannot guarantee that data will remain available after device loss, app removal, operating system changes or storage failure.",
-                "Notifications, Charging Focus and device compatibility" to "Reminder delivery and Charging Focus prompts depend on Android settings, battery restrictions and notification permissions. Charging Focus is a voluntary motivational screen and does not lock the phone or block other apps. Android navigation and system controls remain available. Voice announcements also depend on speech voices installed on your device. Delivery cannot be guaranteed in every circumstance.",
+                "Notifications, Charging Focus and device compatibility" to "Reminder delivery depends on Android settings and notification permissions. Charging Focus can use Android screen pinning to keep its own screen in front, but it is voluntary and can be exited using Android controls. It does not lock the whole phone or block emergency functions. Voice announcements also depend on speech voices installed on your device. Delivery cannot be guaranteed in every circumstance.",
                 "Open-source license" to "Nexus Life is based on Grit by Shubham Gorai and is distributed under the GNU General Public License version 3. The applicable open-source license governs your rights to use, study, modify and redistribute the covered software. License notices and source credits must be preserved.",
                 "Subscriptions" to "Where a paid subscription is offered, its price, renewal, cancellation and refund terms are presented by Google Play at the time of purchase. Google Play and the applicable payment providers process the transaction.",
                 "Acceptable use" to "Do not use the app to violate laws, infringe another person's rights, interfere with the app or attempt to misuse its services.",
