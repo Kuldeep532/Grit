@@ -24,6 +24,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberSaveable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import com.shub39.grit.shared.ui.viewmodel.ToolsState
 
 @Composable
@@ -428,72 +430,175 @@ private fun FocusEnvironmentContent(
     onSaveEnergy: (String) -> Unit,
     onSaveDuration: (Int) -> Unit,
 ) {
+    var remainingSeconds by rememberSaveable { mutableStateOf(state.focusDuration * 60) }
+    var isRunning by rememberSaveable { mutableStateOf(false) }
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    var sessionCompleted by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(isRunning) {
+        while (isRunning && remainingSeconds > 0) {
+            delay(1_000)
+            remainingSeconds = (remainingSeconds - 1).coerceAtLeast(0)
+            if (remainingSeconds == 0) {
+                isRunning = false
+                sessionCompleted = true
+            }
+        }
+    }
+
+    val minutes = remainingSeconds / 60
+    val seconds = remainingSeconds % 60
+    val timeLabel = "%02d:%02d".format(minutes, seconds)
+
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         OutlinedButton(onClick = onBack) { Text("Back to tools") }
         Text("Focus Environment", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Prepare a simple, realistic work session. Choose one goal, break it into small steps and set a pace that suits your energy.",
+            "Make room for one useful piece of work. Set a clear goal, choose a comfortable pace and take it one step at a time.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("What do you want to focus on?", style = MaterialTheme.typography.titleMedium)
+                Text("Your main goal", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = state.focusGoal,
                     onValueChange = onSaveGoal,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("One main goal") },
-                    placeholder = { Text("For example: finish the first draft") },
+                    label = { Text("What would you like to finish?") },
+                    placeholder = { Text("For example: prepare the first draft") },
                     minLines = 2,
                     maxLines = 3,
+                    enabled = !isRunning,
                 )
+                Text("A small, clear goal is easier to begin.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Break it into small steps", style = MaterialTheme.typography.titleMedium)
-                OutlinedTextField(value = state.focusStepOne, onValueChange = onSaveStepOne, modifier = Modifier.fillMaxWidth(), label = { Text("Step 1") }, singleLine = true)
-                OutlinedTextField(value = state.focusStepTwo, onValueChange = onSaveStepTwo, modifier = Modifier.fillMaxWidth(), label = { Text("Step 2") }, singleLine = true)
-                OutlinedTextField(value = state.focusStepThree, onValueChange = onSaveStepThree, modifier = Modifier.fillMaxWidth(), label = { Text("Step 3") }, singleLine = true)
+                Text("Break the goal into small steps", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(value = state.focusStepOne, onValueChange = onSaveStepOne, modifier = Modifier.fillMaxWidth(), label = { Text("First step") }, singleLine = true, enabled = !isRunning)
+                OutlinedTextField(value = state.focusStepTwo, onValueChange = onSaveStepTwo, modifier = Modifier.fillMaxWidth(), label = { Text("Second step") }, singleLine = true, enabled = !isRunning)
+                OutlinedTextField(value = state.focusStepThree, onValueChange = onSaveStepThree, modifier = Modifier.fillMaxWidth(), label = { Text("Third step") }, singleLine = true, enabled = !isRunning)
             }
         }
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Choose your energy level", style = MaterialTheme.typography.titleMedium)
-                Text("Pick the pace that feels comfortable. You can change it at any time.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Choose a comfortable pace", style = MaterialTheme.typography.titleMedium)
+                Text("Energy level", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Low", "Steady", "High").forEach { level ->
-                        FilterChip(selected = state.focusEnergy == level, onClick = { onSaveEnergy(level) }, label = { Text(level) })
+                        FilterChip(
+                            selected = state.focusEnergy == level,
+                            onClick = { onSaveEnergy(level) },
+                            enabled = !isRunning && !hasStarted,
+                            label = { Text(level) },
+                        )
                     }
                 }
-                Text("Suggested focus time", style = MaterialTheme.typography.titleMedium)
+                Text("Focus time", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(15, 25, 45).forEach { minutes ->
-                        FilterChip(selected = state.focusDuration == minutes, onClick = { onSaveDuration(minutes) }, label = { Text("$minutes minutes") })
+                    listOf(15, 25, 45).forEach { duration ->
+                        FilterChip(
+                            selected = state.focusDuration == duration,
+                            onClick = {
+                                onSaveDuration(duration)
+                                remainingSeconds = duration * 60
+                                sessionCompleted = false
+                            },
+                            enabled = !isRunning && !hasStarted,
+                            label = { Text("$duration minutes") },
+                        )
                     }
                 }
             }
         }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Focus session", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (sessionCompleted) "Session complete. Take a breath and decide what would help next."
+                    else if (isRunning) "Your session is in progress. Stay with the current step."
+                    else if (hasStarted) "Your session is paused. Continue whenever you are ready."
+                    else "When you are ready, begin your focus session.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    timeLabel,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text("Time remaining", style = MaterialTheme.typography.labelLarge)
+                if (sessionCompleted) {
+                    Text("You have completed this focus session.", style = MaterialTheme.typography.bodyMedium)
+                }
+                if (isRunning) {
+                    Button(onClick = { isRunning = false }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Pause session")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            isRunning = false
+                            hasStarted = false
+                            sessionCompleted = false
+                            remainingSeconds = state.focusDuration * 60
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("End session") }
+                } else if (hasStarted && remainingSeconds > 0) {
+                    Button(onClick = { isRunning = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Resume session")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            hasStarted = false
+                            sessionCompleted = false
+                            remainingSeconds = state.focusDuration * 60
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Start again") }
+                } else {
+                    Button(
+                        onClick = {
+                            if (remainingSeconds <= 0 || sessionCompleted) remainingSeconds = state.focusDuration * 60
+                            hasStarted = true
+                            sessionCompleted = false
+                            isRunning = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = state.focusGoal.isNotBlank(),
+                    ) { Text(if (sessionCompleted) "Start another session" else "Start focus session") }
+                }
+                if (state.focusGoal.isBlank()) {
+                    Text("Add a main goal before starting.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("A note for later", style = MaterialTheme.typography.titleMedium)
+                Text("What comes next?", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = state.focusNextNote,
                     onValueChange = onSaveNextNote,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("What should you remember?") },
+                    label = { Text("A reminder for your next session") },
+                    placeholder = { Text("For example: continue from the second step") },
                     minLines = 2,
                     maxLines = 3,
                 )
-                Text("Your focus setup is saved automatically on this device. It works offline.", style = MaterialTheme.typography.bodySmall)
+                Text("Your goal, steps and preferences are saved on this device and work offline.", style = MaterialTheme.typography.bodySmall)
             }
         }
         Text(
-            "Your plan is a guide, not a strict schedule. Start with the next small step and adjust when needed.",
+            "You do not need to finish everything at once. One meaningful step is progress.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
