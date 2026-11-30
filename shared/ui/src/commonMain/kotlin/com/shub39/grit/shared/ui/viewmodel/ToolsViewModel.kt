@@ -113,23 +113,23 @@ class ToolsViewModel(
 
     fun completeActNow(index: Int) {
         viewModelScope.launch {
-            val active = state.value.actNow.split('\\n').filter { it.isNotBlank() }.toMutableList()
+            val active = state.value.actNow.split('\n').filter { it.isNotBlank() }.toMutableList()
             if (index !in active.indices) return@launch
             val completedItem = active.removeAt(index)
-            val completed = state.value.completed.split('\\n').filter { it.isNotBlank() }
-            datastore.setDailyResetActNow(active.joinToString("\\n"))
-            datastore.setDailyResetCompleted((completed + completedItem).joinToString("\\n"))
+            val completed = state.value.completed.split('\n').filter { it.isNotBlank() }
+            datastore.setDailyResetActNow(active.joinToString("\n"))
+            datastore.setDailyResetCompleted((completed + completedItem).joinToString("\n"))
         }
     }
 
     fun restoreCompleted(index: Int) {
         viewModelScope.launch {
-            val completed = state.value.completed.split('\\n').filter { it.isNotBlank() }.toMutableList()
+            val completed = state.value.completed.split('\n').filter { it.isNotBlank() }.toMutableList()
             if (index !in completed.indices) return@launch
             val restored = completed.removeAt(index)
-            val active = state.value.actNow.split('\\n').filter { it.isNotBlank() }
-            datastore.setDailyResetCompleted(completed.joinToString("\\n"))
-            datastore.setDailyResetActNow((active + restored).joinToString("\\n"))
+            val active = state.value.actNow.split('\n').filter { it.isNotBlank() }
+            datastore.setDailyResetCompleted(completed.joinToString("\n"))
+            datastore.setDailyResetActNow((active + restored).joinToString("\n"))
         }
     }
 
@@ -149,16 +149,16 @@ class ToolsViewModel(
     fun saveFocusDuration(value: Int) { viewModelScope.launch { datastore.setSessionDuration(value) } }
 
     private fun appendEntry(current: String, value: String, save: suspend (String) -> Unit) {
-        val cleaned = value.trim().replace("\\n", " ")
+        val cleaned = value.trim().replace("\n", " ")
         if (cleaned.isBlank()) return
-        val updated = listOf(current, cleaned).filter { it.isNotBlank() }.joinToString("\\n")
+        val updated = listOf(current, cleaned).filter { it.isNotBlank() }.joinToString("\n")
         viewModelScope.launch { save(updated) }
     }
 
     private fun removeEntry(current: String, index: Int, save: suspend (String) -> Unit) {
-        val updated = current.split('\\n').filter { it.isNotBlank() }.toMutableList()
+        val updated = current.split('\n').filter { it.isNotBlank() }.toMutableList()
         if (index !in updated.indices) return
         updated.removeAt(index)
-        viewModelScope.launch { save(updated.joinToString("\\n")) }
+        viewModelScope.launch { save(updated.joinToString("\n")) }
     }
 }
