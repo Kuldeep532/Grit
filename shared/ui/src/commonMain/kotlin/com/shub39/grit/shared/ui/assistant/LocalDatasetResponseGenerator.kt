@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 
 data class LocalDatasetFile(val name: String, val content: String)
 
@@ -148,8 +147,8 @@ class LocalDatasetResponseGenerator {
         when (element) {
             is JsonArray -> element.flatMap { fromJson(it, source) }
             is JsonObject -> {
-                val question = value(element, QUESTION_KEYS)
-                val answer = value(element, ANSWER_KEYS)
+                val question = value(element, QUESTION_KEYS) ?: value(element, HINDI_QUESTION_KEYS)
+                val answer = value(element, ANSWER_KEYS) ?: value(element, HINDI_ANSWER_KEYS)
                 if (!question.isNullOrBlank() && !answer.isNullOrBlank()) {
                     listOf(
                         LocalQuestionAnswer(
@@ -183,8 +182,10 @@ class LocalDatasetResponseGenerator {
         val rows = readCsv(text)
         if (rows.size < 2) return emptyList()
         val headers = rows.first().map(::normalizeKey)
-        val questionIndex = headers.indexOfFirst { it in QUESTION_KEYS }
-        val answerIndex = headers.indexOfFirst { it in ANSWER_KEYS }
+        val questionIndex = headers.indexOfFirst { it in QUESTION_KEYS }.takeIf { it >= 0 }
+            ?: headers.indexOfFirst { it in HINDI_QUESTION_KEYS }
+        val answerIndex = headers.indexOfFirst { it in ANSWER_KEYS }.takeIf { it >= 0 }
+            ?: headers.indexOfFirst { it in HINDI_ANSWER_KEYS }
         if (questionIndex < 0 || answerIndex < 0) return emptyList()
         val keywordIndex = headers.indexOfFirst { it in KEYWORD_KEYS }
         val hindiQuestionIndex = headers.indexOfFirst { it in HINDI_QUESTION_KEYS }
