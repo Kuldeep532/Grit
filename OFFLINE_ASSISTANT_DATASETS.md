@@ -51,7 +51,7 @@ Example JSON:
 ]
 ```
 
-Excel workbooks, PDFs, images, and raw numeric tables without question-and-answer fields are not directly used by this first version. Individual files larger than 10 MB are skipped, ZIP extraction is limited to 50 MB total, and the scanner reads up to 500 files per scan.
+Excel workbooks, PDFs, images, and raw numeric tables without question-and-answer fields are not directly used by this first version. Individual files larger than 10 MB are skipped, ZIP extraction is limited to 50 MB per import, and the scanner reads up to 500 files and 100 MB of content per scan. These safety limits help prevent slowdowns on phones.
 
 ## How an answer is prepared
 
