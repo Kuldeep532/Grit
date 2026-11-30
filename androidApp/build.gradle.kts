@@ -40,6 +40,8 @@ android {
         applicationId = "com.nexuslife"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
+        buildConfigField("String", "SUPABASE_URL", "\"https://cpbwiarqlvtlnwbkmpws.supabase.co\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3\"")
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -210,7 +212,6 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.koin.compose.viewmodel.navigation)
     implementation(libs.koin.annotations)
-    implementation(libs.litertlm.android)
 }
 
 room3 { schemaDirectory("$projectDir/schemas") }
