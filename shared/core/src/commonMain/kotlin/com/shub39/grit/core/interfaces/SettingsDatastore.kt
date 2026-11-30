@@ -71,6 +71,10 @@ interface SettingsDatastore {
     suspend fun setSessionEnergy(value: String)
     fun getSessionDurationFlow(): Flow<Int>
     suspend fun setSessionDuration(value: Int)
+    fun getFocusSessionEndAtFlow(): Flow<Long>
+    fun getFocusSessionRemainingSecondsFlow(): Flow<Int>
+    fun getFocusSessionCompletedFlow(): Flow<Boolean>
+    suspend fun setFocusSessionState(endAt: Long, remainingSeconds: Int, completed: Boolean)
 
     fun getDailyResetActNowFlow(): Flow<String>
     suspend fun setDailyResetActNow(value: String)
