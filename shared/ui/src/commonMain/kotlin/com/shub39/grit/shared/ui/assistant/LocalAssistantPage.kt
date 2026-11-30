@@ -55,7 +55,7 @@ fun LocalAssistantPage(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             TextButton(onClick = onNavigateBack) { Text("Back") }
             Text(
-                text = "Nexus Assistant",
+                text = "Assistant",
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(start = 8.dp, top = 10.dp),
             )
@@ -98,7 +98,7 @@ fun LocalAssistantPage(
             enabled = question.isNotBlank() && !assistantState.generating && assistantController != null,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (assistantState.generating) "Getting your answer..." else "Ask Nexus Assistant")
+            Text(if (assistantState.generating) "Getting your answer..." else "Ask Assistant")
         }
 
         if (assistantState.generating) {
@@ -114,7 +114,7 @@ fun LocalAssistantPage(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Nexus Assistant", style = MaterialTheme.typography.titleMedium)
+                    Text("Assistant", style = MaterialTheme.typography.titleMedium)
                     Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
                 }
             }
