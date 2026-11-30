@@ -71,7 +71,7 @@ object LifeGuideEngine {
 
         val pendingHabit = habitsForToday
             .filter { (habit, status) -> status == null && habit.days.contains(now.date.dayOfWeek) }
-            .minByOrNull { it.first.time }
+            .minByOrNull { it.first.time.time }
         if (pendingHabit != null && suggestions.none { it.title == pendingHabit.first.title }) {
             suggestions += LifeGuideSuggestion(
                 title = pendingHabit.first.title,
