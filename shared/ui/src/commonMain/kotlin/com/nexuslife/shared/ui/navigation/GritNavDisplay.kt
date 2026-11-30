@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -37,9 +36,6 @@ import com.nexuslife.shared.ui.LocalWindowSizeClass
 import com.nexuslife.shared.ui.WindowSize.Companion.isWidthCompact
 import com.nexuslife.shared.ui.app.MainAppState
 import com.nexuslife.shared.ui.assistant.AssistantController
-import com.nexuslife.shared.ui.account.AccountPage
-import com.nexuslife.shared.ui.account.AccountState
-import com.nexuslife.shared.ui.account.AuthController
 import com.nexuslife.shared.ui.account.MorePage
 import com.nexuslife.shared.ui.account.ProfilePage
 import com.nexuslife.shared.ui.assistant.LocalAssistantPage
@@ -74,15 +70,9 @@ fun GritNavDisplay(
     onRequestNotificationPermission: () -> Unit = {},
     assistantController: AssistantController? = null,
     onAddAssistantDatasetFiles: () -> Unit = {},
-    authController: AuthController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
-    val authStateFlow = remember(authController) {
-        authController?.state ?: MutableStateFlow(AccountState(initializing = false))
-    }
-    val authState by authStateFlow.collectAsStateWithLifecycle()
-
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val topLevelBackStack =
         retain(globalState.startingSection) {
@@ -197,8 +187,6 @@ fun GritNavDisplay(
                                     onRequestNotificationPermission = onRequestNotificationPermission,
                                     assistantController = assistantController,
                                     onAddAssistantDatasetFiles = onAddAssistantDatasetFiles,
-                                    authController = authController,
-                                    authState = authState,
                                 )
                             },
                     )
@@ -310,8 +298,6 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
-    authController: AuthController?,
-    authState: AccountState,
     onOpenChargingFocus: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     assistantController: AssistantController?,
@@ -319,8 +305,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         MorePage(
-            state = authState,
-            onNavigateToLogin = { topLevelBackStack.add(Login) },
             onNavigateToProfile = { topLevelBackStack.add(Profile) },
             onNavigateToSettings = { topLevelBackStack.add(AppSettings) },
             onNavigateToPrivacy = { topLevelBackStack.add(PrivacyPolicy) },
@@ -330,22 +314,10 @@ private fun EntryProviderScope<Routes>.settingsScreens(
         )
     }
 
-    entry<Login>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
-        AccountPage(
-            state = authState,
-            authController = authController,
-            onNavigateBack = { topLevelBackStack.removeLast() },
-            onContinueAsGuest = { topLevelBackStack.add(SettingsHome) },
-            onAuthenticated = { topLevelBackStack.add(SettingsHome) },
-            modifier = Modifier.background(colorScheme.background),
-        )
-    }
-
     entry<Profile>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
         ProfilePage(
-            state = authState,
-            authController = authController,
-            onNavigateToLogin = { topLevelBackStack.add(Login) },
+            onNavigateToBackup = { topLevelBackStack.add(Backup) },
+            onNavigateToSettings = { topLevelBackStack.add(AppSettings) },
             modifier = Modifier.background(colorScheme.background),
         )
     }
