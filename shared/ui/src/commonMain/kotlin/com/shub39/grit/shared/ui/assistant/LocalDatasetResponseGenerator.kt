@@ -94,7 +94,7 @@ class LocalDatasetResponseGenerator {
         val hindi = cleaned.any { it in '\u0900'..'\u097F' }
         val sourceAnswer = if (hindi) match.hindiAnswer?.takeIf { it.isNotBlank() } ?: match.answer else match.answer
         val safeAnswer = ReadabilityFilter.clean(sourceAnswer)
-        if (safeAnswer.isBlank()) return LocalDatasetReply("", false)
+        if (!ReadabilityFilter.isReadable(safeAnswer)) return LocalDatasetReply("", false)
 
         val selectedVariation = variation ?: variationCounter++
         val pattern = TemplateMarkovChain.choose(selectedVariation, hindi)
