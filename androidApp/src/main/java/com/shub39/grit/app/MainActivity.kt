@@ -78,7 +78,6 @@ class MainActivity : FragmentActivity() {
         ComposeRuntimeFlags.isLinkBufferComposerEnabled = true
 
         FileKit.init(this)
-        assistantController.ensureModelDownload()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             lifecycleScope.launch {
