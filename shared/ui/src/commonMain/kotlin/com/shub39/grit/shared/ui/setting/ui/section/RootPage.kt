@@ -431,6 +431,22 @@ fun RootPage(
                             colors = listItemColors(),
                             leadingContent = {
                                 Icon(
+                                    imageVector = vectorResource(Res.drawable.license),
+                                    contentDescription = null,
+                                )
+                            },
+                            content = { Text(text = "Open Source and Credits") },
+                            supportingContent = { Text(text = "View the open-source license and original project credits") },
+                            trailingContent = {
+                                Icon(imageVector = vectorResource(Res.drawable.arrow_forward), contentDescription = "Open")
+                            },
+                            modifier = Modifier.clip(middleItemShape()).clickable { onNavigateToAppInfo() },
+                        )
+
+                        ListItem(
+                            colors = listItemColors(),
+                            leadingContent = {
+                                Icon(
                                     imageVector = vectorResource(Res.drawable.check_list),
                                     contentDescription = null,
                                 )
