@@ -69,6 +69,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Habit Card for list */
 @Composable
@@ -226,7 +227,7 @@ fun HabitCard(
                     ) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.analytics),
-                            contentDescription = "Analytics",
+                            contentDescription = stringResource(Res.string.view_habit_analytics, habitWithAnalytics.habit.title)
                         )
                     }
                     AnimatedVisibility(visible = editState) {
