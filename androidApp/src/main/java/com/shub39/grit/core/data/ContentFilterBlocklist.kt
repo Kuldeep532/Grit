@@ -91,6 +91,9 @@ object ContentFilterBlocklist {
     fun hasDownloadedList(context: Context): Boolean =
         File(context.filesDir, LIST_FILE).isFile
 
+    fun getDownloadedDomainCount(context: Context): Int =
+        (cachedDomains ?: loadDomains(context).also { cachedDomains = it }).size
+
     private fun loadDomains(context: Context): Set<String> {
         val file = File(context.filesDir, LIST_FILE)
         if (!file.isFile) return emptySet()
