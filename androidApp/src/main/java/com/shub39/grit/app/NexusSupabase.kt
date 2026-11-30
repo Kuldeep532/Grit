@@ -5,6 +5,7 @@ import com.shub39.grit.BuildConfig
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 
 /** Shared Supabase client for optional Nexus Life account features. */
 object NexusSupabase {
@@ -15,6 +16,7 @@ object NexusSupabase {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
         ) {
+            install(Postgrest)
             install(Auth) {
                 flowType = FlowType.PKCE
                 scheme = "com.nexuslife"
