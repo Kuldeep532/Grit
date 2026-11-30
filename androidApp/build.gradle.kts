@@ -209,7 +209,7 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.koin.compose.viewmodel.navigation)
-    implementation(libs.koin.annotations)
+    implementation(libs.koin.annotations)\n    implementation(libs.litertlm.android)
 }
 
 room3 { schemaDirectory("$projectDir/schemas") }
