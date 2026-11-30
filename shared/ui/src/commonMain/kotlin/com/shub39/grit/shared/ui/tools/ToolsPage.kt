@@ -180,6 +180,18 @@ fun ToolsPage(
                 if (state.nextSessionNote.isNotBlank()) {
                     Text("Your saved restart point", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(state.nextSessionNote, style = MaterialTheme.typography.bodyLarge)
+                    Button(
+                        onClick = {
+                            onSaveGoal(state.nextSessionNote)
+                            onSaveNextSessionNote("")
+                            isRunning = false
+                            secondsRemaining = state.duration * 60
+                            completed = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Use this as my next goal")
+                    }
                 }
             }
         }
