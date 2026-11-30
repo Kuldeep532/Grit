@@ -11,8 +11,11 @@ import android.net.Uri
 import android.os.Environment
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Conversation
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.Role
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.assistant.AssistantModelState
@@ -117,16 +120,9 @@ class AndroidAssistantController(context: Context) : AssistantController {
 
             try {
                 val activeConversation = conversation ?: return@launch
-                val prompt = """
-                    You are Nexus Assistant. Reply in the same language as the user, Hindi or English.
-                    Be clear, accurate and concise. If you are unsure, say so instead of inventing facts.
-                    Do not claim to have searched the internet. For medical, legal or financial topics,
-                    provide general information and recommend checking a qualified professional or official source.
-                    User question: $cleaned
-                """.trimIndent()
                 activeConversation
                     .sendMessageAsync(
-                        prompt,
+                        cleaned,
                         extraContext = mapOf("enable_thinking" to false),
                         maxOutputToken = 320,
                     )
@@ -335,7 +331,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                     digest.update(buffer, 0, count)
                 }
             }
-            val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+            val actualHash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
             actualHash.equals(MODEL_SHA256, ignoreCase = true)
         }
 
@@ -400,7 +396,20 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 )
             candidate.initialize()
             engine = candidate
-            conversation = candidate.createConversation()
+            conversation = candidate.createConversation(
+                ConversationConfig(
+                    systemInstruction = Contents.of(
+                        "You are Nexus Assistant. Reply in the same language as the user, Hindi or English. " +
+                            "Be clear, accurate and concise. If you are unsure, say so instead of inventing facts. " +
+                            "Do not claim to have searched the internet. For medical, legal or financial topics, " +
+                            "provide general information and recommend checking a qualified professional or official source."
+                    ),
+                    initialMessages = listOf(
+                        Message.user("Start the conversation."),
+                        Message.model("I am ready to help in Hindi or English.")
+                    )
+                )
+            )
             mutableState.update {
                 it.copy(
                     modelDownloaded = true,
