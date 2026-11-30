@@ -13,19 +13,19 @@ Nexus Life provides personal task planning, habit tracking, reminders, analytics
 
 ## Guest mode and accounts
 
-You can use tasks, habits, Nexus Tools, reminders and other local features without signing in. An email and password account is required only for Nexus Assistant. If you sign out, the app returns to Guest Mode; your local tasks, habits and Nexus Tools plan remain on your device.
+You can use tasks, habits, Tools, reminders and other local features without signing in. An email and password account is required only for Assistant. If you sign out, the app returns to Guest Mode; your local tasks, habits and Tools plan remain on your device.
 
 ## No professional or emergency advice
 
-Nexus Life and Nexus Assistant do not provide medical, mental health, legal, financial or emergency services. AI responses may be incomplete or incorrect. Do not rely on them instead of qualified professional advice or urgent assistance.
+Nexus Life and Assistant do not provide medical, mental health, legal, financial or emergency services. AI responses may be incomplete or incorrect. Do not rely on them instead of qualified professional advice or urgent assistance.
 
 ## Your data and backups
 
-You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure. When you use Nexus Assistant, your submitted question is processed by Supabase and Google Gemini. Do not submit passwords, payment details or highly sensitive information.
+You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure. When you use Assistant, your submitted question is processed by our online service and Google Gemini. Do not submit passwords, payment details or highly sensitive information.
 
 ## Notifications, Charging Focus and device compatibility
 
-Reminder delivery depends on Android settings, battery restrictions and notification permission. Android may delay reminders slightly to save battery; Nexus Life does not request special exact-alarm access. If you enable its reminder and allow notifications, Android shows a notification when a charger is connected. Tapping it opens Charging Focus, where you can use Android screen pinning to keep its own screen in front. Screen pinning is voluntary and can be exited using Android controls. It does not lock the whole phone, block emergency functions or prevent every way of using the device. It does not require Accessibility, VPN or Device Admin access. Voice announcements depend on speech voices installed on your device.
+Reminder delivery depends on Android settings, battery restrictions and notification permission. Android may delay reminders slightly to save battery; Nexus Life does not request special alarm permissions. If you enable its reminder and allow notifications, Android shows a notification when a charger is connected. Tapping it opens Charging Focus, where you can use Android screen pinning to keep its own screen in front. Screen pinning is voluntary and can be exited using Android controls. It does not lock the whole phone, block emergency functions or prevent every way of using the device. It does not require extra phone-control permissions. Voice announcements depend on speech voices installed on your device.
 
 ## Open-source license
 
