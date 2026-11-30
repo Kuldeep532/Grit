@@ -88,7 +88,7 @@ class LocalDatasetResponseGenerator {
             Triple(entry, score, overlap)
         }.maxByOrNull { it.second } ?: return LocalDatasetReply("", false)
 
-        val (match, score, overlap) = ranked
+        val (match, _, overlap) = ranked
         val confidence = (overlap.toDouble() / queryTokens.size).coerceIn(0.0, 1.0)
         if (overlap == 0 || confidence < MINIMUM_MATCH) return LocalDatasetReply("", false)
 
@@ -114,11 +114,10 @@ class LocalDatasetResponseGenerator {
             text = ReadabilityFilter.clean(result),
             matched = true,
             sourceFile = match.sourceFile,
-            confidence = confidence.coerceAtLeast((score - phraseBonusFloor()).coerceAtMost(1.0)),
+            confidence = confidence,
         )
     }
 
-    private fun phraseBonusFloor() = 0.0
 
     private fun parseFile(file: LocalDatasetFile): List<LocalQuestionAnswer> {
         val text = file.content.removePrefix("\uFEFF").trim()
@@ -274,7 +273,7 @@ class LocalDatasetResponseGenerator {
 
     private fun normalize(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
-    private fun normalizeKey(value: String): String = value.lowercase().replace(Regex("[^a-z0-9]"), "")
+    private fun normalizeKey(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
 
     companion object {
         private const val MINIMUM_MATCH = 0.25
@@ -283,7 +282,7 @@ class LocalDatasetResponseGenerator {
         private val QUESTION_KEYS = setOf("question", "questions", "q", "prompt", "query", "input", "instruction", "प्रश्न")
         private val ANSWER_KEYS = setOf("answer", "answers", "a", "response", "output", "solution", "completion", "उत्तर")
         private val KEYWORD_KEYS = setOf("keywords", "keyword", "tags", "topic", "topics", "category")
-        private val HINDI_QUESTION_KEYS = setOf("questionhi", "hindquestion", "hindiprompt", "प्रश्नहिंदी")
+        private val HINDI_QUESTION_KEYS = setOf("questionhi", "hind iquestion".replace(" ", ""), "hindiprompt", "प्रश्नहिंदी")
         private val HINDI_ANSWER_KEYS = setOf("answerhi", "hindianswer", "उत्तरहिंदी")
         private val QUESTION_LINE = Regex("(?i)^(?:q|question|प्रश्न)\\s*[:：]\\s*(.*)$")
         private val ANSWER_LINE = Regex("(?i)^(?:a|answer|उत्तर|समाधान)\\s*[:：]\\s*(.*)$")
