@@ -197,7 +197,7 @@ private fun CategoryEditDialog(
                                     IconButton(onClick = { showEditSheet = true }) {
                                         Icon(
                                             imageVector = vectorResource(Res.drawable.edit),
-                                            contentDescription = "Edit",
+                                            contentDescription = stringResource(Res.string.edit_task_category_accessibility, category.name),
                                         )
                                     }
 
@@ -207,7 +207,7 @@ private fun CategoryEditDialog(
                                     ) {
                                         Icon(
                                             imageVector = vectorResource(Res.drawable.delete),
-                                            contentDescription = "Delete",
+                                            contentDescription = stringResource(Res.string.delete_task_category_accessibility, category.name),
                                         )
                                     }
 
