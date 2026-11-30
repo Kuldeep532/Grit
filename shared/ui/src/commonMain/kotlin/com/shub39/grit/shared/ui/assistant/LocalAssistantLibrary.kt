@@ -4,6 +4,17 @@
  */
 package com.shub39.grit.shared.ui.assistant
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.statement.bodyAsText
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
 data class AssistantSource(
     val name: String,
     val url: String,
@@ -14,6 +25,7 @@ data class AssistantAnswer(
     val text: String,
     val matched: Boolean,
     val sourceNames: List<String>,
+    val sourceUrl: String? = null,
 )
 
 object LocalAssistantLibrary {
@@ -108,4 +120,71 @@ object LocalAssistantLibrary {
         }
         return AssistantAnswer(answerText, true, match.sourceNames)
     }
+    /**
+     * Looks up a short, source-linked explanation from Wikipedia.
+     * This is retrieval, not generative AI: the app shows the source text
+     * and never invents an answer when no relevant article is found.
+     */
+    suspend fun answerOnline(question: String, variation: Int = 0): AssistantAnswer {
+        val cleaned = question.trim()
+        if (cleaned.isBlank()) return answer(question, variation)
+
+        val language = if (cleaned.any { it in '\\u0900'..'\\u097F' }) "hi" else "en"
+        val client = HttpClient(CIO)
+        return try {
+            val searchResponse = client.get("https://$language.wikipedia.org/w/api.php") {
+                parameter("action", "query")
+                parameter("list", "search")
+                parameter("srsearch", cleaned)
+                parameter("srlimit", "1")
+                parameter("format", "json")
+                parameter("utf8", "1")
+            }.bodyAsText()
+
+            val searchRoot = Json.parseToJsonElement(searchResponse).jsonObject
+            val firstResult = searchRoot["query"]?.jsonObject
+                ?.get("search")?.jsonArray?.firstOrNull()?.jsonObject
+            val title = firstResult?.get("title")?.jsonPrimitive?.contentOrNull
+                ?: return@try answer(question, variation)
+
+            val articleResponse = client.get("https://$language.wikipedia.org/w/api.php") {
+                parameter("action", "query")
+                parameter("prop", "extracts")
+                parameter("exintro", "1")
+                parameter("explaintext", "1")
+                parameter("exchars", "1800")
+                parameter("titles", title)
+                parameter("format", "json")
+                parameter("formatversion", "2")
+                parameter("utf8", "1")
+            }.bodyAsText()
+
+            val articleRoot = Json.parseToJsonElement(articleResponse).jsonObject
+            val article = articleRoot["query"]?.jsonObject
+                ?.get("pages")?.jsonArray?.firstOrNull()?.jsonObject
+            val extract = article?.get("extract")?.jsonPrimitive?.contentOrNull
+                ?.trim()?.takeIf { it.isNotBlank() }
+                ?: return@try answer(question, variation)
+
+            val articleTitle = article["title"]?.jsonPrimitive?.contentOrNull ?: title
+            val safeTitle = articleTitle.replace(" ", "_")
+            val pageUrl = "https://$language.wikipedia.org/wiki/$safeTitle"
+            val prefix = if (language == "hi") {
+                "Wikipedia पर मिले संबंधित लेख का परिचय:"
+            } else {
+                "Here is the relevant introduction from Wikipedia:"
+            }
+            val note = if (language == "hi") {
+                "यह स्रोत से लिया गया परिचय है, किसी AI द्वारा बनाया गया निष्कर्ष नहीं। अधिक संदर्भ के लिए मूल लेख खोलें।"
+            } else {
+                "This is source text, not an AI-generated conclusion. Open the original article for full context."
+            }
+            AssistantAnswer("$prefix\\n\\n$extract\\n\\n$note", true, listOf(articleTitle), pageUrl)
+        } catch (_: Exception) {
+            answer(question, variation)
+        } finally {
+            client.close()
+        }
+    }
+
 }
