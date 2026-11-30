@@ -331,7 +331,11 @@ private fun TrustedCommitmentScreen(onOpenAccount: () -> Unit) {
                             val endText = runCatching {
                                 Instant.parse(item.endsAt).toString().replace("T", " ").substringBefore(".")
                             }.getOrDefault(item.endsAt)
-                            Text("${if (item.ownerUserId == userId) "Your commitment" else "Shared commitment"}: ${item.status}, ends $endText")
+                            val displayStatus = if (
+                                item.status == "active" &&
+                                runCatching { Instant.parse(item.endsAt).toEpochMilli() <= System.currentTimeMillis() }.getOrDefault(false)
+                            ) "completed" else item.status
+                            Text("${if (item.ownerUserId == userId) "Your commitment" else "Shared commitment"}: $displayStatus, ends $endText")
                         }
                     }
                 }
