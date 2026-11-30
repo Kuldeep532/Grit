@@ -283,6 +283,21 @@ private fun DecisionLensContent(onBack: () -> Unit) {
                         fontWeight = FontWeight.Medium,
                     )
                     Text("Check whether the result feels right. Your judgement matters more than the score.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(
+                        onClick = {
+                            question = ""
+                            optionA = ""
+                            optionB = ""
+                            impactA = 3f
+                            fitA = 3f
+                            easeA = 3f
+                            impactB = 3f
+                            fitB = 3f
+                            easeB = 3f
+                            showResult = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Start a new comparison") }
                 }
             }
         }
