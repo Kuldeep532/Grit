@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -84,7 +83,7 @@ fun LocalAssistantPage(
                     isLoading = false
                 }
             },
-            enabled = question.isNotBlank(),
+            enabled = question.isNotBlank() && !isLoading,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(if (isLoading) "Searching..." else "Get answer")
