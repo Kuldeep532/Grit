@@ -5,13 +5,13 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences, and your Nexus Tools goal, small steps and next-session note are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, Supabase Auth processes your email address and authentication details to manage sign-in; the app does not store your password. Your signed-in session is managed by the authentication service. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences, and your Momentum plan and Daily Reset notes are stored locally on your device. You do not need an account to use Nexus Life. If you create an account, our sign-in service securely manages your email address and sign-in session; the app does not store your password. If you export a backup, the file is saved or shared through the destination you select.
 
-## Nexus Assistant
+## Assistant
 
-When you use Nexus Assistant, the question you submit is sent to the Nexus Life service on Supabase and then to Google Gemini to generate a response. The app does not send the Gemini API key from your phone. An email and password account is required to use Nexus Assistant. All other local planning features remain available in Guest Mode.
+When you use Assistant, the question you submit is sent to the Nexus Life online service and then to Google Gemini to prepare a response. An email and password account is required to use Assistant. All other planning tools remain available without an account.
 
-To apply the free daily question limit, the app creates a random installation identifier. The server stores a one-way hash of this identifier and a daily request count; it does not need to store your question history for this limit. Do not submit passwords, payment details or highly sensitive personal information.
+To apply the free daily question limit, the online service keeps an anonymous installation reference and a daily question count. This limit does not require storing your question history. Do not submit passwords, payment details or highly sensitive personal information.
 
 Google processes prompts under the terms of the Gemini API plan used by the service. On Google's free Gemini API tier, submitted content may be used to improve Google products. Please review Google's current Gemini API terms and privacy information before submitting personal information.
 
@@ -19,9 +19,9 @@ Google processes prompts under the terms of the Gemini API plan used by the serv
 
 If enabled, reminders are scheduled by Android on your device. Voice Announcements use the text-to-speech service installed on your phone and do not require microphone access. Speech processing is performed by the configured speech service.
 
-## Charging Focus
+## Charging Focus in Tools
 
-Charging Focus is an optional screen that can use Android's built-in screen pinning. If you enable its reminder and allow notifications, Android shows a notification when a charger is connected; the app does not automatically open over other apps. The focus screen does not lock the entire phone, and you can leave it using Android's unpin controls. It does not require Accessibility, VPN or Device Admin access. The screen is opened by you; Nexus Life does not automatically launch over other apps.
+Charging Focus is an optional screen that can use Android's built-in screen pinning. You can open it from Tools. If you also enable its reminder and allow notifications, Android shows a notification when a charger is connected; the app does not automatically open over other apps. The focus screen does not lock the entire phone, and you can leave it using Android's unpin controls. It does not require Accessibility, VPN or Device Admin access. The screen is opened by you; Nexus Life does not automatically launch over other apps.
 
 ## Google Play version analytics
 
@@ -37,7 +37,7 @@ Nexus Life does not sell personal information. The service providers described a
 
 ## Your choices
 
-You can choose whether to use Nexus Assistant, reminders, voice announcements and Charging Focus. You can choose the FOSS distribution, avoid using analytics-enabled Play features, and decide whether to export or share backups. Uninstalling the app removes its local app data unless your device separately backs it up.
+You can choose whether to use Assistant, reminders, voice announcements and Charging Focus. You can choose the FOSS distribution, avoid using analytics-enabled Play features, and decide whether to export or share backups. Uninstalling the app removes its local app data unless your device separately backs it up.
 
 ## Sensitive information and children
 
