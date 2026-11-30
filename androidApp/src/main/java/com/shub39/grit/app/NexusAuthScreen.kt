@@ -205,7 +205,7 @@ fun NexusAuthScreen(
             Spacer(Modifier.height(16.dp))
             Text(
                 text = it,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
