@@ -35,6 +35,7 @@ import com.shub39.grit.core.settings.Sections
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
+import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.sections.AnalyticsPage
 import com.shub39.grit.shared.ui.habit.ui.sections.Calendar
@@ -269,6 +270,14 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToChangelog = { topLevelBackStack.add(Changelog) },
             onNavigateToAppInfo = { topLevelBackStack.add(About) },
             onNavigateToContentProtection = onOpenContentProtection,
+            onNavigateToLocalAssistant = { topLevelBackStack.add(LocalAssistant) },
+        )
+    }
+
+    entry<LocalAssistant>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
+        LocalAssistantPage(
+            onNavigateBack = { topLevelBackStack.removeLast() },
+            modifier = Modifier.background(colorScheme.background),
         )
     }
 
