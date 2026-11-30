@@ -63,7 +63,7 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask about a practical, everyday problem in Hindi or English. The assistant searches your local question-and-answer files and builds a clear response from the matching information. It is designed for useful solutions, not general conversation.",
+            text = "Ask about a practical, everyday problem in Hindi or English. Nexus Life includes a starter collection of local answers for planning, focus, habits, study and everyday productivity. You can add your own question-and-answer files at any time. It is designed for useful solutions, not general conversation.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -84,7 +84,7 @@ fun LocalAssistantPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Add CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders. You can also select a ZIP archive containing these files. File names do not matter. The app checks file contents and looks for question-and-answer fields.",
+                    "The starter knowledge collection is added automatically on first use. You can add more CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders, or select a ZIP archive. File names do not matter; the app checks file contents for question-and-answer fields.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (assistantState.ignoredFiles > 0) {
