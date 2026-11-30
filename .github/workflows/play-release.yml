@@ -1,9 +1,6 @@
 name: Build Nexus Life Play Bundle
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch: {}
 
 permissions:
