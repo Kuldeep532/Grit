@@ -79,6 +79,7 @@ fun RootPage(
     onNavigateToChangelog: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     onNavigateToChargingFocus: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     onNavigateToLocalAssistant: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
@@ -124,17 +125,16 @@ fun RootPage(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                         ListItem(
-                            content = {
-                                Text(text = stringResource(Res.string.pause_notifications))
-                            },
+                            content = { Text(text = "Task and habit reminders") },
                             supportingContent = {
-                                Text(text = stringResource(Res.string.pause_notifications_desc))
+                                Text(text = "Show notifications for your tasks and habits")
                             },
                             trailingContent = {
                                 ExpressiveSwitch(
-                                    checked = state.pauseNotifications,
-                                    onCheckedChange = {
-                                        onAction(SettingsAction.ChangePauseNotifications(it))
+                                    checked = !state.pauseNotifications,
+                                    onCheckedChange = { enabled ->
+                                        onAction(SettingsAction.ChangePauseNotifications(!enabled))
+                                        if (enabled) onRequestNotificationPermission()
                                     },
                                 )
                             },
@@ -456,6 +456,7 @@ private fun Preview() {
         onNavigateToChangelog = {},
         onNavigateToAppInfo = {},
         onNavigateToChargingFocus = {},
+        onRequestNotificationPermission = {},
         onNavigateToLocalAssistant = {},
     )
 }
