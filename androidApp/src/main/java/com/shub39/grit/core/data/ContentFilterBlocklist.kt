@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Downloads and stores the community-maintained adult-domain list for the
- * upcoming on-device Content Protection feature.
+ * on-device Content Protection feature.
  *
  * The source list is licensed CC BY-SA 4.0. Keep attribution with any
  * redistributed copy. This class only prepares domain data; it is not itself
