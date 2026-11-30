@@ -15,6 +15,7 @@ data class AssistantModelState(
     val datasetFiles: Int = 0,
     val datasetEntries: Int = 0,
     val datasetFolderPath: String = "",
+    val answerSourceFile: String? = null,
     val ignoredFiles: Int = 0,
 )
 
