@@ -88,8 +88,10 @@ fun LocalAssistantPage(
                     assistantState.error?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = assistantController::ensureModelDownload) {
-                            Text("Try again")
+                        if (assistantState.retryAllowed) {
+                            TextButton(onClick = assistantController::ensureModelDownload) {
+                                Text("Try again")
+                            }
                         }
                     }
                 }
