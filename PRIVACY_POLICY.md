@@ -21,7 +21,7 @@ Where subscriptions are available in the Google Play version, Google Play and Re
 
 ## Sharing and service providers
 
-Nexus Life does not sell personal information. The Play version's analytics and subscription features may send relevant event or purchase information to the providers named above. Android and your installed text-to-speech provider process information needed to provide their system services. Nexus Life does not use Supabase for login, account profiles or commitment tracking.
+Nexus Life does not sell personal information. The Play version's analytics and subscription features may send relevant event or purchase information to the providers named above. Android and your installed text-to-speech provider process information needed to provide their system services. No account service is used for login, account profiles or commitment tracking.
 
 ## Your choices
 
