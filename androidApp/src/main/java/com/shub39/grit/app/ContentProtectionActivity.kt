@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.shub39.grit.core.data.ContentFilterBlocklist
 import com.shub39.grit.core.data.ContentProtectionVpnService
+import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
@@ -153,6 +154,23 @@ class ContentProtectionActivity : ComponentActivity() {
                                 stopService(Intent(this@ContentProtectionActivity, ContentProtectionVpnService::class.java))
                                 isActive = false
                                 message = "The commitment has ended and Content Protection is off."
+                                scope.launch {
+                                    val session = NexusSupabase.client.auth.currentSessionOrNull()
+                                    if (session != null) {
+                                        runCatching {
+                                            NexusSupabase.client.from("nexus_life_commitments").update({
+                                                set("status", "emergency_ended")
+                                            }) {
+                                                filter {
+                                                    eq("owner_user_id", session.user.id)
+                                                    eq("status", "active")
+                                                }
+                                            }
+                                        }.onFailure {
+                                            message = "Protection is off on this phone. Your trusted person may see the previous status until your connection returns."
+                                        }
+                                    }
+                                }
                                 emergencyPhrase = ""
                                 showEmergencyOverride = false
                             },
