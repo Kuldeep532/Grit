@@ -16,7 +16,7 @@ A small Hindi and English text assistant for the Nexus Life Android app.
 
 ## Hosting
 
-Create a **public Gradio Space** and select **ZeroGPU** hardware in the Space settings. A free personal Hugging Face account in good standing can host up to two ZeroGPU Spaces. The free visitor quota is limited, so this is a prototype and low-usage option, not a guaranteed production service.
+Create a **public Gradio Space** and select **ZeroGPU** hardware in the Space settings. A free personal Hugging Face account in good standing can host up to two ZeroGPU Spaces. Free signed-in visitors receive a small daily GPU quota; visitors who are not signed in receive an even smaller quota (currently about two minutes per day). Each person using the public Space consumes their own quota. This is only a prototype and low-usage option, not a guaranteed production service.
 
 Do not select paid GPU hardware unless you have intentionally accepted its charges.
 
