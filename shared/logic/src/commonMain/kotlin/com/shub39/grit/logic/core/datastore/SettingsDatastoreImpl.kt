@@ -52,6 +52,7 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
         private val dailyResetPlanLaterKey = stringPreferencesKey("daily_reset_plan_later")
         private val dailyResetReleaseKey = stringPreferencesKey("daily_reset_release")
         private val dailyResetNextStepKey = stringPreferencesKey("daily_reset_next_step")
+        private val dailyResetCompletedKey = stringPreferencesKey("daily_reset_completed")
     }
 
     override fun getStartOfTheWeekPref(): Flow<DayOfWeek> =
@@ -146,4 +147,6 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
     override suspend fun setDailyResetRelease(value: String) { datastore.edit { it[dailyResetReleaseKey] = value } }
     override fun getDailyResetNextStepFlow(): Flow<String> = datastore.data.map { it[dailyResetNextStepKey] ?: "" }
     override suspend fun setDailyResetNextStep(value: String) { datastore.edit { it[dailyResetNextStepKey] = value } }
+    override fun getDailyResetCompletedFlow(): Flow<String> = datastore.data.map { it[dailyResetCompletedKey] ?: "" }
+    override suspend fun setDailyResetCompleted(value: String) { datastore.edit { it[dailyResetCompletedKey] = value } }
 }
