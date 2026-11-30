@@ -163,16 +163,28 @@ class AndroidAssistantController(context: Context) : AssistantController {
     fun release() {
         downloadScope.cancel()
         modelScope.launch {
-            conversation?.close()
-            conversation = null
-            engine?.close()
-            engine = null
+            try {
+                conversation?.close()
+            } finally {
+                conversation = null
+                try {
+                    engine?.close()
+                } finally {
+                    engine = null
+                }
+            }
+        }.invokeOnCompletion {
+            modelScope.cancel()
             modelDispatcher.close()
             modelExecutor.shutdown()
         }
     }
 
     private fun enqueueDownload() {
+        if (appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) == null) {
+            showDownloadError()
+            return
+        }
         if (!modelDirectory.exists() && !modelDirectory.mkdirs()) {
             showDownloadError()
             return
