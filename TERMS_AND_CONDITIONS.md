@@ -9,19 +9,23 @@ By installing or using Nexus Life, you agree to these terms. If you do not agree
 
 ## Purpose
 
-Nexus Life provides personal task planning, habit tracking, reminders, analytics, backup and an optional AI Assistant. You are responsible for the accuracy of information you enter and how you use the app.
+Nexus Life provides personal task planning, habit tracking, reminders, analytics, local backup and an optional offline Solution Assistant. You are responsible for the accuracy of information you enter and how you use the app.
 
-## Guest mode and accounts
+## Local use and privacy
 
-You can use tasks, habits, Tools, reminders and other local features without signing in. An email and password account is required only for Assistant. If you sign out, the app returns to Guest Mode; your local tasks, habits and Tools plan remain on your device.
+Nexus Life is designed to work without an online account. There is no email sign-in, password account or cloud account sync. Tasks, habits, Tools plans, preferences and Assistant questions are kept on your device. You are responsible for protecting your device and keeping copies of important exported backups.
+
+## Offline Solution Assistant
+
+The Assistant searches local question-and-answer information included with the app or added by you. It uses local text matching and response formatting; it is not a large language model and may fail to understand some questions or may not contain the answer you need. It will indicate when it cannot find a sufficiently close match. Answers may be incomplete or unsuitable for your situation. Review them carefully.
 
 ## No professional or emergency advice
 
-Nexus Life and Assistant do not provide medical, mental health, legal, financial or emergency services. AI responses may be incomplete or incorrect. Do not rely on them instead of qualified professional advice or urgent assistance.
+Nexus Life and its Assistant do not provide medical, mental health, legal, financial or emergency services. Do not rely on app suggestions instead of qualified professional advice or urgent assistance.
 
 ## Your data and backups
 
-You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure. When you use Assistant, your submitted question is processed by our online service and Google Gemini. Do not submit passwords, payment details or highly sensitive information.
+You are responsible for protecting your device and keeping copies of important exported backups. Data availability cannot be guaranteed after device loss, app removal, operating system changes or storage failure. Backup files may contain personal information; store and share them carefully.
 
 ## Notifications, Charging Focus and device compatibility
 
