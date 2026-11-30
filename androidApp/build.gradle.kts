@@ -42,6 +42,8 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appVersionName
+        buildConfigField("String", "SUPABASE_URL", "\"https://cpbwiarqlvtlnwbkmpws.supabase.co\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -49,8 +51,21 @@ android {
         androidResources { generateLocaleConfig = true }
     }
 
+    signingConfigs {
+        create("nexusLife") {
+            val signingFile = providers.gradleProperty("android.injected.signing.store.file").orNull
+            if (!signingFile.isNullOrBlank()) {
+                storeFile = file(signingFile)
+                storePassword = providers.gradleProperty("android.injected.signing.store.password").orNull
+                keyAlias = providers.gradleProperty("android.injected.signing.key.alias").orNull
+                keyPassword = providers.gradleProperty("android.injected.signing.key.password").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("nexusLife")
             resValue("string", "app_name", appName)
             isMinifyEnabled = true
             isShrinkResources = true
@@ -61,6 +76,7 @@ android {
         }
 
         create("beta") {
+            signingConfig = signingConfigs.getByName("nexusLife")
             resValue("string", "app_name", "$appName Beta")
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta$gitHash"
@@ -73,6 +89,7 @@ android {
         }
 
         debug {
+            signingConfig = signingConfigs.getByName("nexusLife")
             applicationIdSuffix = ".debug"
             resValue("string", "app_name", "$appName Debug")
         }
@@ -148,6 +165,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.auth)
+    implementation(libs.ktor.client.android)
+
     implementation(projects.shared.core)
     implementation(projects.shared.ui)
     implementation(projects.shared.logic)
