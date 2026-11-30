@@ -35,7 +35,7 @@ import com.shub39.grit.core.settings.Sections
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
-import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
+import com.shub39.grit.shared.ui.assistant.AssistantController\nimport com.shub39.grit.shared.ui.assistant.LocalAssistantPage
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.sections.AnalyticsPage
 import com.shub39.grit.shared.ui.habit.ui.sections.Calendar
