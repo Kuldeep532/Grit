@@ -53,6 +53,11 @@ class MainActivity : FragmentActivity() {
     private val authController by lazy { AndroidAuthController() }
     private val assistantController by lazy { AndroidAssistantController(applicationContext) }
 
+    private val assistantDatasetPicker =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) assistantController.importDatasetFiles(uris.map { it.toString() })
+        }
+
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -102,6 +107,7 @@ class MainActivity : FragmentActivity() {
                     },
                     onRequestNotificationPermission = ::requestNotificationPermission,
                     assistantController = assistantController,
+                    onAddAssistantDatasetFiles = { assistantDatasetPicker.launch(arrayOf("*/*")) },
                     authController = authController,
                 )
             } else {
