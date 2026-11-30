@@ -48,3 +48,20 @@ The current four Tools plus Charging Focus have their main intended workflows im
 ## Verification boundary
 
 Source-level checks confirmed that the controls, callbacks, local storage paths and main behaviours described above are present. No Android build, automated test suite, emulator, physical-device test or TalkBack test was run for this review. Therefore this document does not claim runtime or accessibility certification.
+
+## Account and offline Assistant decision
+
+- Email/password sign-in, account creation, session handling and the Supabase Auth dependency have been removed from the app.
+- The former Account entry is now **My Space**, a device-only information page with local backup and settings shortcuts. It does not create a cloud identity.
+- The Offline Solution Assistant now installs a built-in starter knowledge file containing 22 Hindi/English question-and-answer entries on first use.
+- Users can add more local CSV, JSON, JSONL, text or ZIP knowledge files. Questions are processed on the device.
+- The current engine is deterministic local text matching and answer formatting. It is not a neural language model and does not generate unsupported facts. A separate downloadable LLM is intentionally deferred until there is a demonstrated need and device performance can be tested.
+
+## Next verification work
+
+1. Run the Android FOSS debug build and shared UI unit tests.
+2. Test the built-in Hindi and English questions, unmatched questions, custom file import and app restart.
+3. Verify backup and restore, Tools state persistence, reminders and Charging Focus on a real Android phone.
+4. Review the screens with TalkBack and large text before calling the app release-ready.
+
+The code changes above are committed, but no build, automated test suite, emulator, physical-device test or TalkBack test has been run in this review.
