@@ -42,8 +42,6 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appVersionName
-        buildConfigField("String", "SUPABASE_URL", "\"https://cpbwiarqlvtlnwbkmpws.supabase.co\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -165,11 +163,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform(libs.supabase.bom))
-    implementation(libs.supabase.auth)
-    implementation(libs.supabase.postgrest)
-    implementation(libs.ktor.client.android)
-
     implementation(projects.shared.core)
     implementation(projects.shared.ui)
     implementation(projects.shared.logic)
