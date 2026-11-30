@@ -317,7 +317,16 @@ private object TemplateMarkovChain {
 
 private object SentenceMarkovChain {
     fun select(answer: String, seed: Int): String {
-        val sentences = answer.split(Regex("(?<=[.!?।])\\s+")).map { it.trim() }.filter { it.isNotBlank() }
+        val sentences = mutableListOf<String>()
+        val current = StringBuilder()
+        answer.forEach { character ->
+            current.append(character)
+            if (character == '.' || character == '!' || character == '?' || character == '।') {
+                current.toString().trim().takeIf { it.isNotBlank() }?.let(sentences::add)
+                current.clear()
+            }
+        }
+        current.toString().trim().takeIf { it.isNotBlank() }?.let(sentences::add)
         if (sentences.size <= 2) return answer
         // The chain follows only observed sentence-to-sentence transitions from this answer.
         // It never invents words or joins unrelated records.
