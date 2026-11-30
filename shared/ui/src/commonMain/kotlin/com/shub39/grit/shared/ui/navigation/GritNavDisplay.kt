@@ -60,6 +60,7 @@ fun GritNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
     onOpenContentProtection: () -> Unit,
+    onOpenAccount: () -> Unit,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
@@ -141,6 +142,7 @@ fun GritNavDisplay(
                                 settingsScreens(
                                     topLevelBackStack = topLevelBackStack,
                                     globalState = globalState,
+                                    onOpenAccount = onOpenAccount,
                                 )
                             },
                     )
@@ -252,6 +254,7 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
+    onOpenAccount: () -> Unit,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
@@ -269,6 +272,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToChangelog = { topLevelBackStack.add(Changelog) },
             onNavigateToAppInfo = { topLevelBackStack.add(About) },
             onNavigateToContentProtection = onOpenContentProtection,
+            onNavigateToAccount = onOpenAccount,
         )
     }
 
