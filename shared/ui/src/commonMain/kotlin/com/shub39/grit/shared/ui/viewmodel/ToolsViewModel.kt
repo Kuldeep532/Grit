@@ -35,6 +35,9 @@ data class ToolsState(
     val focusNextNote: String = "",
     val focusEnergy: String = "Steady",
     val focusDuration: Int = 25,
+    val focusSessionEndAt: Long = 0L,
+    val focusSessionRemainingSeconds: Int = 0,
+    val focusSessionCompleted: Boolean = false,
     val lifeGuideSuggestions: List<LifeGuideSuggestion> = emptyList(),
 )
 
@@ -72,13 +75,20 @@ class ToolsViewModel(
             datastore.getSessionDurationFlow(),
         ) { energy, duration -> energy to duration }
 
+    private val focusTimerData =
+        combine(
+            datastore.getFocusSessionEndAtFlow(),
+            datastore.getFocusSessionRemainingSecondsFlow(),
+            datastore.getFocusSessionCompletedFlow(),
+        ) { endAt, remaining, completed -> Triple(endAt, remaining, completed) }
+
     private val lifeData =
         combine(taskRepo.getTasksFlow(), habitRepo.getHabitsWithTodayStatus()) { taskGroups, habits ->
             taskGroups.values.flatten().map { it.task } to habits
         }
 
     val state: StateFlow<ToolsState> =
-        combine(dailyData, focusData, focusPreferences, lifeData) { daily, focus, preferences, life ->
+        combine(dailyData, focusData, focusPreferences, focusTimerData, lifeData) { daily, focus, preferences, timer, life ->
             val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
             ToolsState(
                 actNow = daily[0],
@@ -93,6 +103,9 @@ class ToolsViewModel(
                 focusNextNote = focus[4],
                 focusEnergy = preferences.first,
                 focusDuration = preferences.second,
+                focusSessionEndAt = timer.first,
+                focusSessionRemainingSeconds = timer.second,
+                focusSessionCompleted = timer.third,
                 lifeGuideSuggestions = LifeGuideEngine.suggest(
                     tasks = life.first,
                     habitsForToday = life.second,
@@ -149,6 +162,9 @@ class ToolsViewModel(
     fun saveFocusNextNote(value: String) { viewModelScope.launch { datastore.setNextSessionNote(value) } }
     fun saveFocusEnergy(value: String) { viewModelScope.launch { datastore.setSessionEnergy(value) } }
     fun saveFocusDuration(value: Int) { viewModelScope.launch { datastore.setSessionDuration(value) } }
+    fun saveFocusTimer(endAt: Long, remainingSeconds: Int, completed: Boolean) {
+        viewModelScope.launch { datastore.setFocusSessionState(endAt, remainingSeconds, completed) }
+    }
 
     private fun appendEntry(current: String, value: String, save: suspend (String) -> Unit) {
         val cleaned = value.trim().replace("\n", " ")
