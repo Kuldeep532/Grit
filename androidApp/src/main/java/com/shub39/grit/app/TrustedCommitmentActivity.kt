@@ -31,7 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 import com.shub39.grit.core.data.ContentProtectionVpnService
 import com.shub39.grit.shared.ui.theme.GritTheme
 import io.github.jan.supabase.postgrest.from
@@ -43,7 +43,7 @@ import java.security.SecureRandom
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
-class TrustedCommitmentActivity : FragmentActivity() {
+class TrustedCommitmentActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
