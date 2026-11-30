@@ -334,7 +334,7 @@ private fun DailyResetContent(
             enabled = thought.isNotBlank(),
         ) { Text("Let this go") }
 
-        ResetListCard("Act on this", actNow, onRemoveActNow, "Nothing to act on yet.")
+        ResetListCard("Act on this", actNow, onRemoveActNow, "Nothing to act on yet.", actionLabel = "Mark done")
         ResetListCard("Plan for later", planLater, onRemovePlanLater, "Nothing planned for later.")
         ResetListCard("Let this go", release, onRemoveRelease, "Nothing here yet.")
 
@@ -363,6 +363,7 @@ private fun ResetListCard(
     entries: List<String>,
     onRemove: (Int) -> Unit,
     emptyMessage: String,
+    actionLabel: String = "Remove",
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -373,7 +374,7 @@ private fun ResetListCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { onRemove(index) }) { Text("Remove") }
+                        TextButton(onClick = { onRemove(index) }) { Text(actionLabel) }
                     }
                 }
             }
