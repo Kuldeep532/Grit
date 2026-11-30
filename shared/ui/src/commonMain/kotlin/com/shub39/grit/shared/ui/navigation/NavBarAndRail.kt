@@ -36,6 +36,7 @@ import grit.shared.ui.generated.resources.check_list
 import grit.shared.ui.generated.resources.habits
 import grit.shared.ui.generated.resources.more
 import grit.shared.ui.generated.resources.tools
+import grit.shared.ui.generated.resources.momentum
 import grit.shared.ui.generated.resources.settings
 import grit.shared.ui.generated.resources.tasks
 import grit.shared.ui.generated.resources.target
@@ -51,7 +52,8 @@ private val NAV_ITEMS =
     listOf(
         NavItem(Tasks, Res.string.tasks, Res.drawable.check_list),
         NavItem(Habits, Res.string.habits, Res.drawable.alarm),
-        NavItem(Tools, Res.string.tools, Res.drawable.target),
+        NavItem(Momentum, Res.string.momentum, Res.drawable.target),
+        NavItem(Tools, Res.string.tools, Res.drawable.more),
         NavItem(Settings, Res.string.more, Res.drawable.settings),
     )
 
@@ -77,6 +79,7 @@ fun NavBar(modifier: Modifier = Modifier, currentRoute: Routes?, onNavigate: (Ro
                     when (item.route) {
                         Tasks -> onNavigate(TaskList)
                         Habits -> onNavigate(HabitsList)
+                        Momentum -> onNavigate(Momentum)
                         Tools -> onNavigate(Tools)
                         Settings -> onNavigate(SettingsHome)
                         else -> Unit
