@@ -112,7 +112,7 @@ fun LocalAssistantPage(
 
         Button(
             onClick = {
-                if (assistantController != null && assistantState.modelDownloaded) {
+                if (assistantController != null && assistantState.modelDownloaded && assistantState.error == null) {
                     localAnswer = null
                     assistantController.ask(question)
                 } else {
@@ -123,7 +123,7 @@ fun LocalAssistantPage(
             enabled = question.isNotBlank() && !assistantState.generating && !assistantState.preparing,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (assistantState.modelDownloaded) "Ask Nexus Assistant" else "Get offline answer")
+            Text(if (assistantState.modelDownloaded && assistantState.error == null) "Ask Nexus Assistant" else "Get offline answer")
         }
 
         if (assistantState.reply.isNotBlank()) {
@@ -186,7 +186,7 @@ fun LocalAssistantPage(
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "The AI model is downloaded once over Wi-Fi. After that, the assistant can answer offline. The model needs a phone with enough memory; on phones with limited memory, the built-in offline answers remain available.",
+            text = "The 328 MiB AI model downloads once over Wi-Fi. After that, answers are generated offline on this phone. The model needs enough memory; built-in offline answers remain available on phones that cannot run it.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
