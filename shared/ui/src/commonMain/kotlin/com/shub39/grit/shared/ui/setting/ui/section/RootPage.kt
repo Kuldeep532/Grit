@@ -79,8 +79,6 @@ fun RootPage(
     onNavigateToChangelog: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     onNavigateToContentProtection: () -> Unit,
-    onNavigateToAccount: () -> Unit,
-    onNavigateToTrustedCommitment: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -303,38 +301,7 @@ fun RootPage(
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(6.dp),
                         ) {
-                            ListItem(
-                                content = { Text(text = "Nexus Life account") },
-                                supportingContent = {
-                                    Text(text = "Sign in or manage your account")
-                                },
-                                trailingContent = {
-                                    Icon(
-                                        imageVector = vectorResource(Res.drawable.arrow_forward),
-                                        contentDescription = "Open account",
-                                    )
-                                },
-                                colors = listItemColors(),
-                                modifier = Modifier.clip(leadingItemShape()).clickable {
-                                    onNavigateToAccount()
-                                },
-                            )
-                            ListItem(
-                                content = { Text(text = "Trusted Person and 24-hour Commitment") },
-                                supportingContent = {
-                                    Text(text = "Link a trusted person and protect your commitment")
-                                },
-                                trailingContent = {
-                                    Icon(
-                                        imageVector = vectorResource(Res.drawable.arrow_forward),
-                                        contentDescription = "Open Trusted Person and Commitment",
-                                    )
-                                },
-                                colors = listItemColors(),
-                                modifier = Modifier.clip(endItemShape()).clickable {
-                                    onNavigateToTrustedCommitment()
-                                },
-                            )
+
                         }
                     }
                 }
@@ -488,7 +455,5 @@ private fun Preview() {
         onNavigateToChangelog = {},
         onNavigateToAppInfo = {},
         onNavigateToContentProtection = {},
-        onNavigateToAccount = {},
-        onNavigateToTrustedCommitment = {},
     )
 }
