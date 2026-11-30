@@ -64,6 +64,19 @@ class AndroidAssistantController(context: Context) : AssistantController {
     override val state: StateFlow<AssistantModelState> = mutableState.asStateFlow()
 
     override fun ensureModelDownload() {
+        if (!hasEnoughMemory()) {
+            mutableState.update {
+                it.copy(
+                    downloading = false,
+                    preparing = false,
+                    ready = false,
+                    error = "This phone does not have enough memory for the offline AI model. The built-in offline answers are still available.",
+                    status = "The offline AI model requires at least 5 GB of RAM.",
+                    retryAllowed = false,
+                )
+            }
+            return
+        }
         if (mutableState.value.error != null) {
             downloadStarted.set(false)
         }
@@ -344,6 +357,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 progressPercent = 100,
                 status = "The offline AI model is downloaded and verified.",
                 error = null,
+                retryAllowed = true,
             )
         }
         if (prepareRequested) {
@@ -370,8 +384,9 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 it.copy(
                     preparing = false,
                     ready = false,
-                    error = "This phone may not have enough memory for the offline AI model. The built-in offline answers are still available.",
-                    status = "The offline AI model needs a phone with at least 5 GB of RAM.",
+                    error = "This phone does not have enough memory for the offline AI model. The built-in offline answers are still available.",
+                    status = "The offline AI model requires at least 5 GB of RAM.",
+                    retryAllowed = false,
                 )
             }
             return false
@@ -417,6 +432,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                     ready = true,
                     status = "The offline AI assistant is ready. Questions stay on this phone.",
                     error = null,
+                    retryAllowed = true,
                 )
             }
             true
@@ -448,6 +464,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                 downloading = false,
                 error = "The AI model could not be downloaded. Check your Wi-Fi connection and try again.",
                 status = "The built-in offline answers remain available.",
+                retryAllowed = true,
             )
         }
     }
