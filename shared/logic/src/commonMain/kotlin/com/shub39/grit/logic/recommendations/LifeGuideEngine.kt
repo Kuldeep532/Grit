@@ -4,6 +4,8 @@
  */
 package com.shub39.grit.logic.recommendations
 
+import JsonLogicEngine
+import JsonLogicResult
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.tasks.Task
@@ -11,7 +13,7 @@ import kotlinx.datetime.LocalDateTime
 
 /**
  * Transparent, offline-first suggestions assembled from information the user already entered.
- * This deliberately avoids a remote AI service and never changes task or habit status.
+ * JsonLogic evaluates the priority rules locally. The guide never changes task or habit status.
  */
 data class LifeGuideSuggestion(
     val title: String,
@@ -20,6 +22,8 @@ data class LifeGuideSuggestion(
 )
 
 object LifeGuideEngine {
+    private val rulesEngine = JsonLogicEngine.Builder().build()
+
     fun suggest(
         tasks: List<Task>,
         habitsForToday: List<Pair<Habit, HabitStatus?>>,
@@ -31,26 +35,20 @@ object LifeGuideEngine {
     ): List<LifeGuideSuggestion> {
         val suggestions = mutableListOf<LifeGuideSuggestion>()
 
-        val overdueTask = tasks
-            .filter { !it.status && it.reminder != null && it.reminder < now }
-            .minByOrNull { it.reminder!! }
-        if (overdueTask != null) {
-            suggestions += LifeGuideSuggestion(
-                title = overdueTask.title,
-                reason = "Its reminder time has passed. If it is still important, consider handling or rescheduling it.",
-                source = "Task",
-            )
-        }
+        val rankedTasks = tasks
+            .filterNot { it.status }
+            .sortedByDescending { taskPriority(it, now) }
 
-        val dueTodayTask = tasks
-            .filter { !it.status && it.reminder != null && it.reminder!!.date == now.date && it.reminder!! >= now }
-            .minByOrNull { it.reminder!! }
-        if (dueTodayTask != null && suggestions.none { it.title == dueTodayTask.title }) {
-            suggestions += LifeGuideSuggestion(
-                title = dueTodayTask.title,
-                reason = "You scheduled this task for today. It may help to give it a little attention before the day ends.",
-                source = "Task",
-            )
+        rankedTasks.take(2).forEach { task ->
+            if (suggestions.none { it.title == task.title }) {
+                val reason = when (taskPriority(task, now)) {
+                    100 -> "Its reminder time has passed. If it is still important, consider handling or rescheduling it."
+                    80 -> "You scheduled this task for today. It may help to give it attention before the day ends."
+                    20 -> "This task has a future reminder. Keep it in view without letting it interrupt more immediate work."
+                    else -> "This task is still open. Choose it if it matters most to you right now."
+                }
+                suggestions += LifeGuideSuggestion(task.title, reason, "Task")
+            }
         }
 
         val next = nextStep.lineSequence().firstOrNull { it.isNotBlank() }?.trim()
@@ -82,15 +80,6 @@ object LifeGuideEngine {
             )
         }
 
-        val pendingTask = tasks.firstOrNull { !it.status }
-        if (pendingTask != null && suggestions.none { it.title == pendingTask.title }) {
-            suggestions += LifeGuideSuggestion(
-                title = pendingTask.title,
-                reason = "This task is still open. Choose it if it matters more than the other options right now.",
-                source = "Task",
-            )
-        }
-
         val goal = focusGoal.trim()
         if (goal.isNotBlank() && suggestions.none { it.title == goal }) {
             suggestions += LifeGuideSuggestion(
@@ -110,5 +99,37 @@ object LifeGuideEngine {
         }
 
         return suggestions.take(4)
+    }
+
+    private fun taskPriority(task: Task, now: LocalDateTime): Int {
+        val reminder = task.reminder
+        val facts = mapOf(
+            "overdue" to (reminder != null && reminder < now),
+            "dueToday" to (reminder != null && reminder.date == now.date),
+            "hasReminder" to (reminder != null),
+        )
+        val priorityRules = mapOf(
+            "if" to listOf(
+                mapOf("==" to listOf(mapOf("var" to "overdue"), true)),
+                100,
+                mapOf(
+                    "if" to listOf(
+                        mapOf("==" to listOf(mapOf("var" to "dueToday"), true)),
+                        80,
+                        mapOf(
+                            "if" to listOf(
+                                mapOf("==" to listOf(mapOf("var" to "hasReminder"), true)),
+                                20,
+                                40,
+                            )
+                        ),
+                    )
+                ),
+            )
+        )
+        return when (val result = rulesEngine.evaluate(priorityRules, facts)) {
+            is JsonLogicResult.Success -> (result.value as? Number)?.toInt() ?: 40
+            else -> 40
+        }
     }
 }
