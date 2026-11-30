@@ -17,6 +17,7 @@
 package com.shub39.grit.app
 
 import android.os.Bundle
+import io.github.jan.supabase.handleDeeplinks
 import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
