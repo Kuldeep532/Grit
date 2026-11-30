@@ -17,7 +17,6 @@
 package com.shub39.grit.app
 
 import android.os.Bundle
-import io.github.jan.supabase.handleDeeplinks
 import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
@@ -72,7 +71,6 @@ class MainActivity : FragmentActivity() {
     @OptIn(ExperimentalComposeApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        NexusSupabase.client.handleDeeplinks(intent)
         installSplashScreen()
         enableEdgeToEdge()
 
@@ -104,29 +102,6 @@ class MainActivity : FragmentActivity() {
         setContent {
             val state by mainViewModel.state.collectAsStateWithLifecycle()
 
-            var authReady by remember { mutableStateOf(false) }
-            var isAuthenticated by remember { mutableStateOf(false) }
-            var guestMode by remember { mutableStateOf(false) }
-            var passwordResetRequired by remember { mutableStateOf(false) }
-
-            LaunchedEffect(Unit) {
-                NexusSupabase.client.auth.sessionStatus.collect { status ->
-                    when (status::class.simpleName) {
-                        "Authenticated" -> {
-                            authReady = true
-                            isAuthenticated = true
-                            guestMode = false
-                            passwordResetRequired = getSharedPreferences("nexus_life_auth", MODE_PRIVATE)
-                                .getBoolean("password_reset_pending", false)
-                        }
-                        "NotAuthenticated", "NetworkError", "RefreshFailure" -> {
-                            authReady = true
-                            isAuthenticated = NexusSupabase.client.auth.currentSessionOrNull() != null
-                        }
-                    }
-                }
-            }
-
             var showContent by remember { mutableStateOf(false) }
 
             LaunchedEffect(state.isAppUnlocked, state.isBiometricLockOn) {
@@ -150,18 +125,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
-            if (showContent && !authReady) {
-                GritTheme(theme = state.theme) { InitialLoading() }
-            } else if (showContent && isAuthenticated && passwordResetRequired) {
-                GritTheme(theme = state.theme) {
-                    NexusPasswordResetScreen(
-                        onPasswordUpdated = {
-                            passwordResetRequired = false
-                            isAuthenticated = true
-                        },
-                    )
-                }
-            } else if (showContent && (isAuthenticated || guestMode)) {
+            if (showContent) {
                 GritNavDisplay(
                     paywall = { isPlusUser, onDismissRequest ->
                         PaywallPage(isPlusUser = isPlusUser, onDismissRequest = onDismissRequest)
@@ -169,34 +133,10 @@ class MainActivity : FragmentActivity() {
                     onOpenContentProtection = {
                         startActivity(Intent(this@MainActivity, ContentProtectionActivity::class.java))
                     },
-                    onOpenAccount = {
-                        startActivity(Intent(this@MainActivity, AccountActivity::class.java))
-                    },
-                    onOpenTrustedCommitment = {
-                        startActivity(Intent(this@MainActivity, TrustedCommitmentActivity::class.java))
-                    },
                 )
-            } else if (showContent) {
-                GritTheme(theme = state.theme) {
-                    NexusAuthScreen(
-                        allowGuest = true,
-                        onAuthenticated = {
-                            isAuthenticated = true
-                            guestMode = false
-                        },
-                        onGuest = { guestMode = true },
-                    )
-                }
             } else {
                 GritTheme(theme = state.theme) { InitialLoading() }
-            }
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        NexusSupabase.client.handleDeeplinks(intent)
+            }        }
     }
 
     private fun showBiometricPrompt(onSuccess: () -> Unit, onError: (Int, CharSequence) -> Unit) {
