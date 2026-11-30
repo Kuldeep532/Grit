@@ -42,6 +42,8 @@ fun ToolsPage(
     onRemoveActNow: (Int) -> Unit,
     onRemovePlanLater: (Int) -> Unit,
     onRemoveRelease: (Int) -> Unit,
+    onCompleteActNow: (Int) -> Unit,
+    onRestoreCompleted: (Int) -> Unit,
     onSaveNextStep: (String) -> Unit,
     onSaveFocusGoal: (String) -> Unit,
     onSaveFocusStepOne: (String) -> Unit,
@@ -91,6 +93,8 @@ fun ToolsPage(
                 onRemoveActNow = onRemoveActNow,
                 onRemovePlanLater = onRemovePlanLater,
                 onRemoveRelease = onRemoveRelease,
+                onCompleteActNow = onCompleteActNow,
+                onRestoreCompleted = onRestoreCompleted,
                 onSaveNextStep = onSaveNextStep,
             )
             else -> {
@@ -294,12 +298,15 @@ private fun DailyResetContent(
     onRemoveActNow: (Int) -> Unit,
     onRemovePlanLater: (Int) -> Unit,
     onRemoveRelease: (Int) -> Unit,
+    onCompleteActNow: (Int) -> Unit,
+    onRestoreCompleted: (Int) -> Unit,
     onSaveNextStep: (String) -> Unit,
 ) {
     var thought by rememberSaveable { mutableStateOf("") }
     val actNow = state.actNow.split('\n').filter { it.isNotBlank() }
     val planLater = state.planLater.split('\n').filter { it.isNotBlank() }
     val release = state.release.split('\n').filter { it.isNotBlank() }
+    val completed = state.completed.split('\n').filter { it.isNotBlank() }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         OutlinedButton(onClick = onBack) { Text("Back to tools") }
@@ -334,9 +341,10 @@ private fun DailyResetContent(
             enabled = thought.isNotBlank(),
         ) { Text("Let this go") }
 
-        ResetListCard("Act on this", actNow, onRemoveActNow, "Nothing to act on yet.", actionLabel = "Mark done")
+        ResetListCard("Act on this", actNow, onRemoveActNow, "Nothing to act on yet.", onComplete = onCompleteActNow)
         ResetListCard("Plan for later", planLater, onRemovePlanLater, "Nothing planned for later.")
         ResetListCard("Let this go", release, onRemoveRelease, "Nothing here yet.")
+        CompletedResetCard(entries = completed, onRestore = onRestoreCompleted)
 
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
             Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -364,6 +372,7 @@ private fun ResetListCard(
     onRemove: (Int) -> Unit,
     emptyMessage: String,
     actionLabel: String = "Remove",
+    onComplete: ((Int) -> Unit)? = null,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -374,6 +383,7 @@ private fun ResetListCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        if (onComplete != null) TextButton(onClick = { onComplete(index) }) { Text("Mark done") }
                         TextButton(onClick = { onRemove(index) }) { Text(actionLabel) }
                     }
                 }
@@ -382,6 +392,29 @@ private fun ResetListCard(
     }
 }
 
+
+
+@Composable
+private fun CompletedResetCard(
+    entries: List<String>,
+    onRestore: (Int) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Completed (${entries.size})", style = MaterialTheme.typography.titleMedium)
+            if (entries.isEmpty()) {
+                Text("Completed items will appear here.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                entries.forEachIndexed { index, entry ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { onRestore(index) }) { Text("Move back") }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun FocusEnvironmentContent(
