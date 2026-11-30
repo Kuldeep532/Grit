@@ -199,7 +199,7 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                         ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.discord),
-                                contentDescription = null,
+                                contentDescription = "Open the Nexus Life community on Discord",
                                 modifier = Modifier.size(24.dp),
                             )
                         }
@@ -208,7 +208,7 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                         ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.github),
-                                contentDescription = null,
+                                contentDescription = "Open the Nexus Life GitHub repository",
                                 modifier = Modifier.size(24.dp),
                             )
                         }
@@ -274,12 +274,12 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         listOf(
-                                "https://github.com/Kuldeep532" to Res.drawable.github,
-                                "https://github.com/Kuldeep532/Grit" to Res.drawable.language,
+                                Triple("https://github.com/Kuldeep532", Res.drawable.github, "Open Kuldeep's GitHub profile"),
+                                Triple("https://github.com/Kuldeep532/Grit", Res.drawable.language, "Open the Nexus Life project page"),
                             )
-                            .forEach { pair ->
+                            .forEach { link ->
                                 FilledTonalIconButton(
-                                    onClick = { uriHandler.openUri(pair.first) },
+                                    onClick = { uriHandler.openUri(link.first) },
                                     modifier =
                                         Modifier.size(
                                             IconButtonDefaults.smallContainerSize(
@@ -289,8 +289,8 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                                         ),
                                 ) {
                                     Icon(
-                                        imageVector = vectorResource(pair.second),
-                                        contentDescription = null,
+                                        imageVector = vectorResource(link.second),
+                                        contentDescription = link.third,
                                         modifier = Modifier.size(IconButtonDefaults.smallIconSize),
                                     )
                                 }
