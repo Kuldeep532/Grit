@@ -1,14 +1,13 @@
 name: Build and Release on Github
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   build:
-    if:  github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     env:
       VERSION: $( echo ${{ github.event.head_commit.id }} | cut -c1-7 )
@@ -28,7 +27,7 @@ jobs:
 
       - name: Extract Version Name from Gradle
         run: |
-          GRADLE_FILE="androidApp/build.gradle.kts" 
+          GRADLE_FILE="androidApp/build.gradle.kts"
           VERSION_NAME=$(grep -E 'val appVersionName' $GRADLE_FILE | head -n 1 | awk -F'"' '{print $2}')
 
           if [ -z "$VERSION_NAME" ]; then
@@ -44,15 +43,15 @@ jobs:
           VERSION="${{ env.VERSION_NAME }}"
           CHANGELOG_FILE="CHANGELOG.md"
           OUTPUT_FILE="commit.txt"
-          
+
           sed -n "/## ${VERSION}/, /## [0-9]/p" ${CHANGELOG_FILE} | \
           sed '1d;$d' | \
           grep -v '^# Changelog' > ${OUTPUT_FILE}
-          
+
           if [ ! -s "${OUTPUT_FILE}" ]; then
             echo "::warning file=${CHANGELOG_FILE}::Could not find changelog for version ${VERSION}. commit.txt will be empty."
           fi
-          
+
           echo "Changelog extracted to commit.txt"
 
       - name: Cook KeyStore
@@ -68,14 +67,14 @@ jobs:
           -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
           -Pandroid.injected.signing.key.alias=nexuslife \
           -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
-          
+
           APK_PATH=$(find androidApp/build/outputs/ -name "*.apk" -print -quit)
-          
+
           if [ -z "$APK_PATH" ]; then
             echo "::error::Could not find APK file."
             exit 1
           fi
-          
+
           echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
 
       - name: Upload APK
@@ -98,6 +97,6 @@ jobs:
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
-          message=$(echo "**New Grit Release** **${{ env.VERSION_NAME }}** \nhttps://github.com/shub39/Grit/releases")
-          curl -F "payload_json={\"content\":\"${message}\"}" \
+          message=$(echo "**New Grit Release** **${{ env.VERSION_NAME }}** \\nhttps://github.com/shub39/Grit/releases")
+          curl -F "payload_json={\\"content\\":\\"${message}\\"}" \
           ${{ env.WEBHOOK }}
