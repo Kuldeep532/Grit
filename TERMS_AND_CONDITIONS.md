@@ -13,7 +13,7 @@ Nexus Life provides personal task planning, habit tracking, reminders, analytics
 
 ## Guest mode and accounts
 
-You can use tasks, habits, Nexus Tools, reminders and other local features without signing in. An email and password account is required only for Nexus Assistant. If you sign out, the app returns to Guest Mode; your local tasks and habits remain on your device.
+You can use tasks, habits, Nexus Tools, reminders and other local features without signing in. An email and password account is required only for Nexus Assistant. If you sign out, the app returns to Guest Mode; your local tasks, habits and Nexus Tools plan remain on your device.
 
 ## No professional or emergency advice
 
