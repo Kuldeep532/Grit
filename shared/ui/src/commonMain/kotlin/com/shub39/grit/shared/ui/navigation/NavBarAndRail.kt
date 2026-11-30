@@ -35,8 +35,10 @@ import grit.shared.ui.generated.resources.alarm
 import grit.shared.ui.generated.resources.check_list
 import grit.shared.ui.generated.resources.habits
 import grit.shared.ui.generated.resources.more
+import grit.shared.ui.generated.resources.momentum
 import grit.shared.ui.generated.resources.settings
 import grit.shared.ui.generated.resources.tasks
+import grit.shared.ui.generated.resources.target
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
