@@ -21,7 +21,7 @@ If enabled, reminders are scheduled by Android on your device. Voice Announcemen
 
 ## Charging Focus
 
-Charging Focus is an optional screen that can use Android's built-in screen pinning. It does not lock the entire phone, and you can leave it using Android's unpin controls. It does not require Accessibility, VPN or Device Admin access. The screen is opened by you; Nexus Life does not automatically launch over other apps.
+Charging Focus is an optional screen that can use Android's built-in screen pinning. If you enable its reminder and allow notifications, Android shows a notification when a charger is connected; the app does not automatically open over other apps. The focus screen does not lock the entire phone, and you can leave it using Android's unpin controls. It does not require Accessibility, VPN or Device Admin access. The screen is opened by you; Nexus Life does not automatically launch over other apps.
 
 ## Google Play version analytics
 
