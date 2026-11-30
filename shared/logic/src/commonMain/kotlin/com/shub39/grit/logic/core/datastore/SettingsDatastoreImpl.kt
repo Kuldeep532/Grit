@@ -48,6 +48,10 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
         private val nextSessionNoteKey = stringPreferencesKey("nexus_next_session_note")
         private val sessionEnergyKey = stringPreferencesKey("nexus_session_energy")
         private val sessionDurationKey = androidx.datastore.preferences.core.intPreferencesKey("nexus_session_duration")
+        private val dailyResetActNowKey = stringPreferencesKey("daily_reset_act_now")
+        private val dailyResetPlanLaterKey = stringPreferencesKey("daily_reset_plan_later")
+        private val dailyResetReleaseKey = stringPreferencesKey("daily_reset_release")
+        private val dailyResetNextStepKey = stringPreferencesKey("daily_reset_next_step")
     }
 
     override fun getStartOfTheWeekPref(): Flow<DayOfWeek> =
@@ -133,4 +137,13 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
     override suspend fun setSessionEnergy(value: String) { datastore.edit { it[sessionEnergyKey] = value } }
     override fun getSessionDurationFlow(): Flow<Int> = datastore.data.map { it[sessionDurationKey] ?: 25 }
     override suspend fun setSessionDuration(value: Int) { datastore.edit { it[sessionDurationKey] = value.coerceIn(5, 90) } }
+
+    override fun getDailyResetActNowFlow(): Flow<String> = datastore.data.map { it[dailyResetActNowKey] ?: "" }
+    override suspend fun setDailyResetActNow(value: String) { datastore.edit { it[dailyResetActNowKey] = value } }
+    override fun getDailyResetPlanLaterFlow(): Flow<String> = datastore.data.map { it[dailyResetPlanLaterKey] ?: "" }
+    override suspend fun setDailyResetPlanLater(value: String) { datastore.edit { it[dailyResetPlanLaterKey] = value } }
+    override fun getDailyResetReleaseFlow(): Flow<String> = datastore.data.map { it[dailyResetReleaseKey] ?: "" }
+    override suspend fun setDailyResetRelease(value: String) { datastore.edit { it[dailyResetReleaseKey] = value } }
+    override fun getDailyResetNextStepFlow(): Flow<String> = datastore.data.map { it[dailyResetNextStepKey] ?: "" }
+    override suspend fun setDailyResetNextStep(value: String) { datastore.edit { it[dailyResetNextStepKey] = value } }
 }
