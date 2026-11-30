@@ -21,7 +21,7 @@ You are responsible for protecting your device and keeping copies of important e
 
 ## Notifications, Charging Focus and device compatibility
 
-Reminder delivery depends on Android settings, battery restrictions and notification permissions. Charging Focus can use Android screen pinning to keep its own screen in front, but it is voluntary and can be exited using Android controls. It does not lock the whole phone, block emergency functions or prevent every way of using the device. It does not require Accessibility, VPN or Device Admin access. Voice announcements depend on speech voices installed on your device.
+Reminder delivery depends on Android settings, battery restrictions and notification permission. Android may delay reminders slightly to save battery; Nexus Life does not request special exact-alarm access. Charging Focus can use Android screen pinning to keep its own screen in front, but it is voluntary and can be exited using Android controls. It does not lock the whole phone, block emergency functions or prevent every way of using the device. It does not require Accessibility, VPN or Device Admin access. Voice announcements depend on speech voices installed on your device.
 
 ## Open-source license
 
