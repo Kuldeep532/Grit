@@ -63,6 +63,7 @@ import com.shub39.grit.shared.ui.viewmodel.HabitViewModel
 import com.shub39.grit.shared.ui.viewmodel.MainViewModel
 import com.shub39.grit.shared.ui.viewmodel.SettingsViewModel
 import com.shub39.grit.shared.ui.viewmodel.TasksViewModel
+import com.shub39.grit.shared.ui.viewmodel.ToolsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -146,7 +147,21 @@ fun GritNavDisplay(
                                 }
 
                                 entry<Tools>(metadata = fadeTransitionMetadata()) {
-                                    ToolsPage(modifier = Modifier.background(colorScheme.background))
+                                    val toolsViewModel = koinViewModel<ToolsViewModel>()
+                                    val toolsState by toolsViewModel.state.collectAsStateWithLifecycle()
+
+                                    ToolsPage(
+                                        state = toolsState,
+                                        onAddActNow = toolsViewModel::addActNow,
+                                        onAddPlanLater = toolsViewModel::addPlanLater,
+                                        onAddRelease = toolsViewModel::addRelease,
+                                        onRemoveActNow = toolsViewModel::removeActNow,
+                                        onRemovePlanLater = toolsViewModel::removePlanLater,
+                                        onRemoveRelease = toolsViewModel::removeRelease,
+                                        onSaveNextStep = toolsViewModel::saveNextStep,
+                                        onOpenChargingFocus = onOpenChargingFocus,
+                                        modifier = Modifier.background(colorScheme.background),
+                                    )
                                 }
 
                                 habitsScreens(
