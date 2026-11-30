@@ -20,6 +20,7 @@ data class ToolsState(
     val planLater: String = "",
     val release: String = "",
     val nextStep: String = "",
+    val completed: String = "",
     val focusGoal: String = "",
     val focusStepOne: String = "",
     val focusStepTwo: String = "",
@@ -40,8 +41,9 @@ class ToolsViewModel(
                 datastore.getDailyResetPlanLaterFlow(),
                 datastore.getDailyResetReleaseFlow(),
                 datastore.getDailyResetNextStepFlow(),
-            ) { actNow, planLater, release, nextStep ->
-                listOf(actNow, planLater, release, nextStep)
+                datastore.getDailyResetCompletedFlow(),
+            ) { actNow, planLater, release, nextStep, completed ->
+                listOf(actNow, planLater, release, nextStep, completed)
             },
             combine(
                 datastore.getSessionGoalFlow(),
@@ -62,6 +64,7 @@ class ToolsViewModel(
                 planLater = daily[1],
                 release = daily[2],
                 nextStep = daily[3],
+                completed = daily[4],
                 focusGoal = focus[0],
                 focusStepOne = focus[1],
                 focusStepTwo = focus[2],
@@ -77,6 +80,28 @@ class ToolsViewModel(
     fun addRelease(value: String) = appendEntry(state.value.release, value, datastore::setDailyResetRelease)
 
     fun removeActNow(index: Int) = removeEntry(state.value.actNow, index, datastore::setDailyResetActNow)
+
+    fun completeActNow(index: Int) {
+        viewModelScope.launch {
+            val active = state.value.actNow.split('\n').filter { it.isNotBlank() }.toMutableList()
+            if (index !in active.indices) return@launch
+            val completedItem = active.removeAt(index)
+            val completed = state.value.completed.split('\n').filter { it.isNotBlank() }
+            datastore.setDailyResetActNow(active.joinToString("\n"))
+            datastore.setDailyResetCompleted((completed + completedItem).joinToString("\n"))
+        }
+    }
+
+    fun restoreCompleted(index: Int) {
+        viewModelScope.launch {
+            val completed = state.value.completed.split('\n').filter { it.isNotBlank() }.toMutableList()
+            if (index !in completed.indices) return@launch
+            val restored = completed.removeAt(index)
+            val active = state.value.actNow.split('\n').filter { it.isNotBlank() }
+            datastore.setDailyResetCompleted(completed.joinToString("\n"))
+            datastore.setDailyResetActNow((active + restored).joinToString("\n"))
+        }
+    }
     fun removePlanLater(index: Int) = removeEntry(state.value.planLater, index, datastore::setDailyResetPlanLater)
     fun removeRelease(index: Int) = removeEntry(state.value.release, index, datastore::setDailyResetRelease)
 
