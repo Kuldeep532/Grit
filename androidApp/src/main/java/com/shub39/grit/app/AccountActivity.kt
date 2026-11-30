@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.Bundle
 import io.github.jan.supabase.handleDeeplinks
 import androidx.activity.compose.setContent
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 import com.shub39.grit.shared.ui.theme.GritTheme
 
-class AccountActivity : FragmentActivity() {
+class AccountActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NexusSupabase.client.handleDeeplinks(intent)
