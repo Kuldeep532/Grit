@@ -100,6 +100,8 @@ class ToolsViewModel(
                     nextStep = daily[3],
                     planLater = daily[1],
                     focusGoal = focus[0],
+                    focusEnergy = preferences.first,
+                    focusDuration = preferences.second,
                     now = now,
                 ),
             )
