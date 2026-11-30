@@ -51,7 +51,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
     private val authController by lazy { AndroidAuthController() }
-    private val assistantController by lazy { AndroidAssistantController(applicationContext, authController::accessToken) }
+    private val assistantController by lazy { AndroidAssistantController(applicationContext) }
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
