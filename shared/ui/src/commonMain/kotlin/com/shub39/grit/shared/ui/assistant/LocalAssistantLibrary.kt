@@ -7,6 +7,7 @@ package com.shub39.grit.shared.ui.assistant
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
@@ -133,6 +134,7 @@ object LocalAssistantLibrary {
         val client = HttpClient(CIO)
         return try {
             val searchResponse = client.get("https://$language.wikipedia.org/w/api.php") {
+                header("User-Agent", "NexusLife/1.0 (https://github.com/Kuldeep532/Grit)")
                 parameter("action", "query")
                 parameter("list", "search")
                 parameter("srsearch", cleaned)
@@ -148,6 +150,7 @@ object LocalAssistantLibrary {
                 ?: return answer(question, variation)
 
             val articleResponse = client.get("https://$language.wikipedia.org/w/api.php") {
+                header("User-Agent", "NexusLife/1.0 (https://github.com/Kuldeep532/Grit)")
                 parameter("action", "query")
                 parameter("prop", "extracts")
                 parameter("exintro", "1")
@@ -175,9 +178,9 @@ object LocalAssistantLibrary {
                 "Here is the relevant introduction from Wikipedia:"
             }
             val note = if (language == "hi") {
-                "यह स्रोत से लिया गया परिचय है, किसी AI द्वारा बनाया गया निष्कर्ष नहीं। अधिक संदर्भ के लिए मूल लेख खोलें।"
+                "यह Wikipedia से लिया गया परिचय है, AI द्वारा बनाया गया निष्कर्ष नहीं। मूल लेख खोलें और CC BY-SA लाइसेंस व लेख के श्रेय की जानकारी देखें।"
             } else {
-                "This is source text, not an AI-generated conclusion. Open the original article for full context."
+                "This is Wikipedia source text, not an AI-generated conclusion. Open the article for full context, attribution and CC BY-SA licence details."
             }
             AssistantAnswer("$prefix\n\n$extract\n\n$note", true, listOf(articleTitle), pageUrl)
         } catch (_: Exception) {
