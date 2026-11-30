@@ -13,7 +13,7 @@ When you use Assistant, the question you submit is sent to the Nexus Life online
 
 To apply the free daily question limit, the online service keeps an anonymous installation reference and a daily question count. This limit does not require storing your question history. Do not submit passwords, payment details or highly sensitive personal information.
 
-Google processes prompts under the terms of the Gemini API plan used by the service. On Google's free Gemini API tier, submitted content may be used to improve Google products. Please review Google's current Gemini API terms and privacy information before submitting personal information.
+Google processes submitted questions under the terms of its Gemini service. Depending on the service plan, Google may use submitted content to improve its products. Please review Google's current privacy information before sharing personal details.
 
 ## Notifications and voice announcements
 
@@ -25,7 +25,7 @@ Charging Focus is an optional screen that can use Android's built-in screen pinn
 
 ## Google Play version analytics
 
-The Google Play version uses PostHog to record app usage events, app version, event time, subscription status and event-specific settings or action details to understand usage and improve the app. The FOSS version does not send these analytics events. PostHog may process technical information under its own privacy policy.
+The Google Play edition may collect app usage information, app version and subscription status to help improve the experience. The free and open-source edition does not send these analytics information. The analytics provider handles collected information under its own privacy policy.
 
 ## Subscriptions and payments
 
@@ -37,7 +37,7 @@ Nexus Life does not sell personal information. The service providers described a
 
 ## Your choices
 
-You can choose whether to use Assistant, reminders, voice announcements and Charging Focus. You can choose the FOSS distribution, avoid using analytics-enabled Play features, and decide whether to export or share backups. Uninstalling the app removes its local app data unless your device separately backs it up.
+You can choose whether to use Assistant, reminders, voice announcements and Charging Focus. You can choose the free and open-source edition, avoid analytics-enabled features, and decide whether to export or share backups. Uninstalling the app removes its local app data unless your device separately backs it up.
 
 ## Sensitive information and children
 
