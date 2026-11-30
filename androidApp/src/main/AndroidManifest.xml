@@ -3,8 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -34,24 +32,6 @@
         android:name=".app.GritApplication"
         tools:targetApi="31">
         <activity
-            android:name=".app.ContentProtectionActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Grit" />
-
-        <service
-            android:name=".core.data.ContentProtectionVpnService"
-            android:permission="android.permission.BIND_VPN_SERVICE"
-            android:exported="true"
-            android:foregroundServiceType="specialUse">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="On-device DNS filtering for user-requested content protection" />
-        </service>
-
-        <activity
             android:name=".app.ChargingFocusActivity"
             android:exported="false"
             android:theme="@style/Theme.Grit" />
@@ -68,16 +48,6 @@
         </activity>
 
         <receiver android:name=".core.data.GritIntentReceiver" />
-
-        <receiver
-            android:name=".core.data.ChargingFocusReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-            </intent-filter>
-        </receiver>
 
         <receiver android:name=".core.data.BootReceiver"
             android:exported="true">
