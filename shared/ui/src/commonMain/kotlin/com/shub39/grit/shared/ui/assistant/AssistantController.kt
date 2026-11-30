@@ -10,11 +10,12 @@ data class AssistantModelState(
     val ready: Boolean = false,
     val generating: Boolean = false,
     val reply: String = "",
-    val status: String = "Ready to answer in Hindi or English.",
+    val status: String = "Checking your offline knowledge files.",
     val error: String? = null,
-    val remainingQuestions: Int? = null,
-    val dailyLimit: Int = 5,
-    val resetsAt: String? = null,
+    val datasetFiles: Int = 0,
+    val datasetEntries: Int = 0,
+    val datasetFolderPath: String = "",
+    val ignoredFiles: Int = 0,
 )
 
 interface AssistantController {
