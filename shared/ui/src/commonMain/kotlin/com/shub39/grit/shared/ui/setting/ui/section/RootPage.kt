@@ -318,13 +318,13 @@ fun RootPage(
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Navigate",
+                                    contentDescription = null,
                                 )
                             },
                             leadingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.palette),
-                                    contentDescription = "Navigate",
+                                    contentDescription = null,
                                 )
                             },
                             colors = listItemColors(),
@@ -341,13 +341,13 @@ fun RootPage(
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Navigate",
+                                    contentDescription = null,
                                 )
                             },
                             leadingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.download),
-                                    contentDescription = "Backup",
+                                    contentDescription = null,
                                 )
                             },
                         )
@@ -383,7 +383,7 @@ fun RootPage(
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Navigate",
+                                    contentDescription = null,
                                 )
                             },
                             content = { Text(text = stringResource(Res.string.about)) },
@@ -420,7 +420,7 @@ fun RootPage(
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Navigate",
+                                    contentDescription = null,
                                 )
                             },
                             content = { Text(text = stringResource(Res.string.changelog)) },
