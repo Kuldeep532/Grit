@@ -3,6 +3,7 @@ package com.shub39.grit.app
 
 import android.content.Intent
 import android.os.Bundle
+import io.github.jan.supabase.handleDeeplinks
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 
