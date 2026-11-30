@@ -175,6 +175,8 @@ dependencies {
 
     implementation(libs.filekit.core)
     implementation(libs.filekit.dialogs)
+    implementation(libs.ktor.client.android)
+    implementation(libs.supabase.auth)
 
     implementation(libs.compose.material3)
     implementation(libs.compose.runtime)

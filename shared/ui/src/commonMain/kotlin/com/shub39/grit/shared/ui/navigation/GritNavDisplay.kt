@@ -36,6 +36,10 @@ import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.app.MainAppState
 import com.shub39.grit.shared.ui.assistant.AssistantController
+import com.shub39.grit.shared.ui.account.AccountPage
+import com.shub39.grit.shared.ui.account.AuthController
+import com.shub39.grit.shared.ui.account.MorePage
+import com.shub39.grit.shared.ui.account.ProfilePage
 import com.shub39.grit.shared.ui.assistant.LocalAssistantPage
 import com.shub39.grit.shared.ui.momentum.MomentumPage
 import com.shub39.grit.shared.ui.habit.HabitsAction
@@ -65,9 +69,11 @@ fun GritNavDisplay(
     onOpenChargingFocus: () -> Unit = {},
     onRequestNotificationPermission: () -> Unit = {},
     assistantController: AssistantController? = null,
+    authController: AuthController,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
+    val authState by authController.state.collectAsStateWithLifecycle()
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val topLevelBackStack =
@@ -153,6 +159,8 @@ fun GritNavDisplay(
                                     onOpenChargingFocus = onOpenChargingFocus,
                                     onRequestNotificationPermission = onRequestNotificationPermission,
                                     assistantController = assistantController,
+                                    authController = authController,
+                                    authState = authState,
                                 )
                             },
                     )
@@ -264,11 +272,46 @@ private fun EntryProviderScope<Routes>.habitsScreens(
 private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
+    authController: AuthController,
+    authState: com.shub39.grit.shared.ui.account.AccountState,
     onOpenChargingFocus: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     assistantController: AssistantController?,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
+        MorePage(
+            state = authState,
+            onNavigateToLogin = { topLevelBackStack.add(Login) },
+            onNavigateToProfile = { topLevelBackStack.add(Profile) },
+            onNavigateToSettings = { topLevelBackStack.add(AppSettings) },
+            onNavigateToPrivacy = { topLevelBackStack.add(PrivacyPolicy) },
+            onNavigateToTerms = { topLevelBackStack.add(TermsAndConditions) },
+            onNavigateToAbout = { topLevelBackStack.add(About) },
+            modifier = Modifier.background(colorScheme.background),
+        )
+    }
+
+    entry<Login>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
+        AccountPage(
+            state = authState,
+            authController = authController,
+            onNavigateBack = { topLevelBackStack.removeLast() },
+            onContinueAsGuest = { topLevelBackStack.add(SettingsHome) },
+            onAuthenticated = { topLevelBackStack.add(SettingsHome) },
+            modifier = Modifier.background(colorScheme.background),
+        )
+    }
+
+    entry<Profile>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
+        ProfilePage(
+            state = authState,
+            authController = authController,
+            onNavigateToLogin = { topLevelBackStack.add(Login) },
+            modifier = Modifier.background(colorScheme.background),
+        )
+    }
+
+    entry<AppSettings>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -285,7 +328,10 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToAppInfo = { topLevelBackStack.add(About) },
             onNavigateToChargingFocus = onOpenChargingFocus,
             onRequestNotificationPermission = onRequestNotificationPermission,
-            onNavigateToLocalAssistant = { topLevelBackStack.add(LocalAssistant) },
+            onNavigateToLocalAssistant = {
+                if (authState.isAuthenticated) topLevelBackStack.add(LocalAssistant)
+                else topLevelBackStack.add(Login)
+            },
         )
     }
 
@@ -344,7 +390,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateBack = { topLevelBackStack.removeLast() },
             sections = listOf(
                 "Who operates the app" to "Nexus Life is developed by Kuldeep Kumar Yadav and provided under the project name Kuldeep Digital Services.",
-                "Information stored on your device and AI Assistant" to "Tasks, habits, reminders, preferences and backups are stored on your device unless you choose to export them. When you use Nexus Assistant, the question you submit is sent to the Nexus Life server and then to Google Gemini to generate a response. Nexus Life does not require an account for the Assistant. A random installation identifier is stored on your device; the server stores only a one-way hash of that identifier and a daily request count to apply the free usage limit. Do not submit passwords, payment details or sensitive personal information. Google processes prompts under the terms of the Gemini API plan used by the service. On the free Gemini API tier, submitted content may be used to improve Google products. If you export a backup, the exported file is saved or shared only through the destination you choose.",
+                "Information stored on your device and AI Assistant" to "Tasks, habits, reminders, preferences and backups are stored on your device unless you choose to export them. When you are signed in and use Nexus Assistant, the question you submit is sent to the Nexus Life server and then to Google Gemini to generate a response. An email and password account is required for the Assistant. A random installation identifier is stored on your device; the server stores only a one-way hash of that identifier and a daily request count to apply the free usage limit. Do not submit passwords, payment details or sensitive personal information. Google processes prompts under the terms of the Gemini API plan used by the service. On the free Gemini API tier, submitted content may be used to improve Google products. If you export a backup, the exported file is saved or shared only through the destination you choose.",
                 "Notifications, voice reminders and Charging Focus" to "Reminders are scheduled by Android on your device. Voice Announcements use Android's installed text-to-speech service and do not need microphone access. If you enable its reminder and allow notifications, Android shows a notification when a charger is connected. Tapping it opens Charging Focus, where you can start Android's voluntary screen pinning. It does not lock the entire phone. It does not require Accessibility, VPN or Device Admin access, and the phone user can leave using Android's unpin controls. Voice processing is handled by the speech service configured on your phone.",
                 "Analytics in the Google Play version" to "The Google Play version uses PostHog to record app usage events, app version, event time, subscription status and event-specific settings or action details to understand app usage and improve the experience. The free and open-source FOSS version does not send these analytics events. PostHog may process technical information according to its own privacy policy.",
                 "Subscriptions and payments" to "If subscriptions are offered in the Google Play version, purchases are handled through Google Play and RevenueCat. Payment card and bank details are handled by the payment provider, not stored by Nexus Life. Purchase and entitlement information may be processed to verify subscription access.",

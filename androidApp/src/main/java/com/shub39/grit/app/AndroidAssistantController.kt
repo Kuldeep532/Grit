@@ -25,7 +25,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-class AndroidAssistantController(context: Context) : AssistantController {
+class AndroidAssistantController(
+    context: Context,
+    private val authAccessToken: () -> String?,
+) : AssistantController {
     private val appContext = context.applicationContext
     private val preferences =
         appContext.getSharedPreferences("nexus_assistant", Context.MODE_PRIVATE)
@@ -104,6 +107,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     }
 
     private fun requestAnswer(question: String): AssistantResponse {
+        val accessToken = authAccessToken() ?: throw AssistantRequestException("LOGIN_REQUIRED")
         val endpoint = BuildConfig.SUPABASE_URL.trimEnd('/') + "/functions/v1/nexus-ai-chat"
         val connection = URL(endpoint).openConnection() as HttpURLConnection
 
@@ -113,6 +117,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
             connection.readTimeout = 60_000
             connection.doOutput = true
             connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+            connection.setRequestProperty("Authorization", "Bearer $accessToken")
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("Cache-Control", "no-store")
@@ -197,6 +202,8 @@ class AndroidAssistantController(context: Context) : AssistantController {
     ) : Exception(code) {
         val userMessage: String =
             when (code) {
+                "LOGIN_REQUIRED" ->
+                    "Please sign in to your Nexus account before using Nexus Assistant."
                 "DAILY_LIMIT_REACHED" ->
                     "You have used all 5 free questions for today. Please try again after the daily reset."
                 "AI_TEMPORARILY_UNAVAILABLE" ->

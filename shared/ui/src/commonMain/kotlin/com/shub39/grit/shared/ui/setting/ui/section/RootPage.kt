@@ -164,7 +164,7 @@ fun RootPage(
                         ListItem(
                             content = { Text(text = "Nexus Assistant") },
                             supportingContent = {
-                                Text(text = "Ask everyday questions with Google Gemini in Hindi or English")
+                                Text(text = "Sign in to ask everyday questions with Google Gemini in Hindi or English")
                             },
                             trailingContent = {
                                 Icon(

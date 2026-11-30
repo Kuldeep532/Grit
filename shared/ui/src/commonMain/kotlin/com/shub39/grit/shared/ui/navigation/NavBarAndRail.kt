@@ -34,6 +34,7 @@ import grit.shared.ui.generated.resources.Res
 import grit.shared.ui.generated.resources.alarm
 import grit.shared.ui.generated.resources.check_list
 import grit.shared.ui.generated.resources.habits
+import grit.shared.ui.generated.resources.more
 import grit.shared.ui.generated.resources.settings
 import grit.shared.ui.generated.resources.tasks
 import org.jetbrains.compose.resources.DrawableResource
@@ -49,7 +50,7 @@ private val NAV_ITEMS =
         NavItem(Tasks, Res.string.tasks, Res.drawable.check_list),
         NavItem(Habits, Res.string.habits, Res.drawable.alarm),
         NavItem(Momentum, Res.string.momentum, Res.drawable.target),
-        NavItem(Settings, Res.string.settings, Res.drawable.settings),
+        NavItem(Settings, Res.string.more, Res.drawable.settings),
     )
 
 @Composable

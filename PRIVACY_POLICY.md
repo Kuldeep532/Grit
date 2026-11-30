@@ -9,7 +9,7 @@ Tasks, habits, reminders, preferences and related app content are stored locally
 
 ## Nexus Assistant
 
-When you use Nexus Assistant, the question you submit is sent to the Nexus Life service on Supabase and then to Google Gemini to generate a response. The app does not send the Gemini API key from your phone. You do not need to sign in.
+When you use Nexus Assistant, the question you submit is sent to the Nexus Life service on Supabase and then to Google Gemini to generate a response. The app does not send the Gemini API key from your phone. An email and password account is required to use Nexus Assistant. All other local planning features remain available in Guest Mode.
 
 To apply the free daily question limit, the app creates a random installation identifier. The server stores a one-way hash of this identifier and a daily request count; it does not need to store your question history for this limit. Do not submit passwords, payment details or highly sensitive personal information.
 
