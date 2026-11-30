@@ -25,6 +25,9 @@
     <string name="edit_categories">Edit Categories</string>
     <string name="delete_category">Delete this category? All tasks in it will also be deleted.</string>
     <string name="add_category">Add Category</string>
+    <string name="edit_habit_category_accessibility">Edit habit category %1$s</string>
+    <string name="delete_habit_category_accessibility">Delete habit category %1$s</string>
+    <string name="view_habit_analytics">View analytics for %1$s</string>
     <string name="category">Category</string>
     <string name="no_category">None</string>
     <string name="all">All</string>
@@ -32,6 +35,10 @@
     <string name="delete_habit_category">Delete this category? All habits in it will also be deleted.</string>
     <string name="add">Add Something</string>
     <string name="habit_map">Habit Heat Map</string>
+    <string name="reorder_habits">Reorder habits</string>
+    <string name="show_full_habit_cards">Show full habit cards</string>
+    <string name="show_compact_habit_cards">Show compact habit cards</string>
+    <string name="focus_timer_accessibility">%1$d minutes and %2$d seconds remaining</string>
     <string name="look_and_feel">Look and Feel</string>
     <string name="use_amoled">Amoled palette</string>
     <string name="use_amoled_desc">Best experienced on AMOLED displays</string>
