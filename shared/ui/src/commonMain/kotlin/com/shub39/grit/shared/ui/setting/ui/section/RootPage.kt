@@ -190,9 +190,27 @@ fun RootPage(
                                 )
                             },
                             colors = listItemColors(),
-                            modifier = Modifier.clip(endItemShape()).clickable {
+                            modifier = Modifier.clip(middleItemShape()).clickable {
                                 onNavigateToChargingFocus()
                             },
+                        )
+
+                        ListItem(
+                            content = { Text(text = "Remind me when charging") },
+                            supportingContent = {
+                                Text(text = "Show a notification when the charger is connected")
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.chargingFocus,
+                                    onCheckedChange = { enabled ->
+                                        onAction(SettingsAction.ChangeChargingFocus(enabled))
+                                        if (enabled) onRequestNotificationPermission()
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(endItemShape()),
                         )
 
                         ListItem(
