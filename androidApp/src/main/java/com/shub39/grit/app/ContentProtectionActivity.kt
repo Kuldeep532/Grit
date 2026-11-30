@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.shub39.grit.core.data.ContentFilterBlocklist
 import com.shub39.grit.core.data.ContentProtectionVpnService
-import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
@@ -47,6 +46,7 @@ class ContentProtectionActivity : ComponentActivity() {
             var commitmentEnd by commitmentEndState
             var remainingMillis by remember { mutableStateOf(0L) }
             var showEmergencyOverride by remember { mutableStateOf(false) }
+            var showCommitmentConfirmation by remember { mutableStateOf(false) }
             var emergencyPhrase by rememberSaveable { mutableStateOf("") }
             val commitmentActive = commitmentEnd > System.currentTimeMillis()
 
@@ -85,6 +85,12 @@ class ContentProtectionActivity : ComponentActivity() {
                     )
                     Button(onClick = { showEmergencyOverride = true }) {
                         Text("Emergency override")
+                    }
+                }
+                if (isActive && !commitmentActive) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { showCommitmentConfirmation = true }) {
+                        Text("Start 24-hour commitment")
                     }
                 }
                 if (downloadedCount > 0) {
@@ -128,6 +134,38 @@ class ContentProtectionActivity : ComponentActivity() {
                 Text("Important: this version filters IPv4 UDP DNS requests only. Some apps and websites can bypass domain filtering using encrypted DNS, their own network connection, or other methods. It does not inspect images or videos. Only one VPN can be active at a time.", style = MaterialTheme.typography.bodySmall)
             }
 
+            if (showCommitmentConfirmation) {
+                AlertDialog(
+                    onDismissRequest = { showCommitmentConfirmation = false },
+                    title = { Text("Start a 24-hour commitment?") },
+                    text = {
+                        Text("Content Protection will remain on for the next 24 hours. You can end it early only through the emergency override. This commitment is stored on this phone and does not require an account.")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showCommitmentConfirmation = false
+                                val preferences = getSharedPreferences(
+                                    ContentProtectionVpnService.PREFERENCES_NAME,
+                                    MODE_PRIVATE,
+                                )
+                                if (!preferences.getBoolean(ContentProtectionVpnService.PREFERENCE_ACTIVE, false)) {
+                                    message = "Turn on Content Protection before starting a commitment."
+                                } else {
+                                    val end = System.currentTimeMillis() + 24L * 60L * 60L * 1000L
+                                    preferences.edit().putLong("commitment_end_epoch_ms", end).apply()
+                                    commitmentEnd = end
+                                    message = "Your 24-hour commitment has started."
+                                }
+                            },
+                        ) { Text("Confirm and start") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCommitmentConfirmation = false }) { Text("Not now") }
+                    },
+                )
+            }
+
             if (showEmergencyOverride) {
                 AlertDialog(
                     onDismissRequest = { showEmergencyOverride = false },
@@ -154,23 +192,6 @@ class ContentProtectionActivity : ComponentActivity() {
                                 stopService(Intent(this@ContentProtectionActivity, ContentProtectionVpnService::class.java))
                                 isActive = false
                                 message = "The commitment has ended and Content Protection is off."
-                                scope.launch {
-                                    val session = NexusSupabase.client.auth.currentSessionOrNull()
-                                    if (session != null) {
-                                        runCatching {
-                                            NexusSupabase.client.from("nexus_life_commitments").update({
-                                                set("status", "emergency_ended")
-                                            }) {
-                                                filter {
-                                                    eq("owner_user_id", session.user.id)
-                                                    eq("status", "active")
-                                                }
-                                            }
-                                        }.onFailure {
-                                            message = "Protection is off on this phone. Your trusted person may see the previous status until your connection returns."
-                                        }
-                                    }
-                                }
                                 emergencyPhrase = ""
                                 showEmergencyOverride = false
                             },
