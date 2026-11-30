@@ -20,6 +20,13 @@ data class ToolsState(
     val planLater: String = "",
     val release: String = "",
     val nextStep: String = "",
+    val focusGoal: String = "",
+    val focusStepOne: String = "",
+    val focusStepTwo: String = "",
+    val focusStepThree: String = "",
+    val focusNextNote: String = "",
+    val focusEnergy: String = "Steady",
+    val focusDuration: Int = 25,
 )
 
 @KoinViewModel
@@ -32,8 +39,20 @@ class ToolsViewModel(
             datastore.getDailyResetPlanLaterFlow(),
             datastore.getDailyResetReleaseFlow(),
             datastore.getDailyResetNextStepFlow(),
-        ) { actNow, planLater, release, nextStep ->
-            ToolsState(actNow, planLater, release, nextStep)
+            datastore.getSessionGoalFlow(),
+            datastore.getSessionStepOneFlow(),
+            datastore.getSessionStepTwoFlow(),
+            datastore.getSessionStepThreeFlow(),
+            datastore.getNextSessionNoteFlow(),
+            datastore.getSessionEnergyFlow(),
+            datastore.getSessionDurationFlow(),
+        ) { values ->
+            ToolsState(
+                actNow = values[0], planLater = values[1], release = values[2], nextStep = values[3],
+                focusGoal = values[4], focusStepOne = values[5], focusStepTwo = values[6],
+                focusStepThree = values[7], focusNextNote = values[8], focusEnergy = values[9],
+                focusDuration = values[10],
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ToolsState())
 
     fun addActNow(value: String) = appendEntry(state.value.actNow, value, datastore::setDailyResetActNow)
@@ -47,6 +66,14 @@ class ToolsViewModel(
     fun saveNextStep(value: String) {
         viewModelScope.launch { datastore.setDailyResetNextStep(value) }
     }
+
+    fun saveFocusGoal(value: String) { viewModelScope.launch { datastore.setSessionGoal(value) } }
+    fun saveFocusStepOne(value: String) { viewModelScope.launch { datastore.setSessionStepOne(value) } }
+    fun saveFocusStepTwo(value: String) { viewModelScope.launch { datastore.setSessionStepTwo(value) } }
+    fun saveFocusStepThree(value: String) { viewModelScope.launch { datastore.setSessionStepThree(value) } }
+    fun saveFocusNextNote(value: String) { viewModelScope.launch { datastore.setNextSessionNote(value) } }
+    fun saveFocusEnergy(value: String) { viewModelScope.launch { datastore.setSessionEnergy(value) } }
+    fun saveFocusDuration(value: Int) { viewModelScope.launch { datastore.setSessionDuration(value) } }
 
     private fun appendEntry(current: String, value: String, save: suspend (String) -> Unit) {
         val cleaned = value.trim().replace("\n", " ")
