@@ -40,8 +40,6 @@ android {
         applicationId = "com.nexuslife"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        buildConfigField("String", "SUPABASE_URL", "\"https://cpbwiarqlvtlnwbkmpws.supabase.co\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3\"")
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -176,7 +174,6 @@ dependencies {
     implementation(libs.filekit.core)
     implementation(libs.filekit.dialogs)
     implementation(libs.ktor.client.android)
-    implementation(libs.supabase.auth)
 
     implementation(libs.compose.material3)
     implementation(libs.compose.runtime)
