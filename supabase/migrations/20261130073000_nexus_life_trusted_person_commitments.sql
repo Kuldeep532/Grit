@@ -77,6 +77,37 @@ create policy "Nexus Life trusted people can read accepted links"
         and trusted_user_id = (select auth.uid())
     );
 
+create or replace function public.nexus_life_guard_trusted_invite_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+    if new.owner_user_id is distinct from old.owner_user_id
+       or new.invited_email is distinct from old.invited_email
+       or new.invite_code is distinct from old.invite_code then
+        raise exception 'Trusted invitation identity fields cannot be changed';
+    end if;
+
+    if old.status = 'pending'
+       and new.status = 'accepted'
+       and new.trusted_user_id is distinct from auth.uid() then
+        raise exception 'Only the invited account can accept this invitation';
+    end if;
+
+    if old.status = 'accepted'
+       and new.status not in ('accepted', 'revoked') then
+        raise exception 'Accepted invitations cannot be reopened';
+    end if;
+
+    return new;
+end;
+$;
+
+create trigger nexus_life_guard_trusted_invite_update
+    before update on public.nexus_life_trusted_invites
+    for each row execute function public.nexus_life_guard_trusted_invite_update();
+
 create table if not exists public.nexus_life_commitments (
     id uuid primary key default gen_random_uuid(),
     owner_user_id uuid not null references auth.users(id) on delete cascade,
