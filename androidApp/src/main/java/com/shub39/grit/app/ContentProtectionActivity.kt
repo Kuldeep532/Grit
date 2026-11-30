@@ -44,7 +44,7 @@ class ContentProtectionActivity : ComponentActivity() {
                 Text(if (isActive) "Protection is active on this device." else message, style = MaterialTheme.typography.bodyMedium)
                 if (downloadedCount > 0) {
                     Spacer(Modifier.height(8.dp))
-                    Text("$" + "{downloadedCount} domains are ready on this device.")
+                    Text(downloadedCount.toString() + " domains are ready on this device.")
                 }
                 Spacer(Modifier.height(20.dp))
                 Button(enabled = !isUpdating, onClick = {
