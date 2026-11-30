@@ -61,7 +61,7 @@ class AndroidAssistantController(
                     generating = true,
                     reply = "",
                     error = null,
-                    status = "Getting your answer from Nexus Assistant.",
+                    status = "Preparing your answer.",
                 )
             }
 
@@ -203,7 +203,7 @@ class AndroidAssistantController(
         val userMessage: String =
             when (code) {
                 "LOGIN_REQUIRED" ->
-                    "Please sign in to your Nexus account before using Nexus Assistant."
+                    "Please sign in to use Assistant."
                 "DAILY_LIMIT_REACHED" ->
                     "You have used all 5 free questions for today. Please try again after the daily reset."
                 "AI_TEMPORARILY_UNAVAILABLE" ->
