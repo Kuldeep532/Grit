@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import com.shub39.grit.logic.recommendations.LifeGuideSuggestion
 import com.shub39.grit.shared.ui.viewmodel.ToolsState
 
 @Composable
@@ -55,6 +56,7 @@ fun ToolsPage(
     onSaveFocusEnergy: (String) -> Unit,
     onSaveFocusDuration: (Int) -> Unit,
     onOpenChargingFocus: () -> Unit,
+    onUseLifeGuideSuggestion: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var openTool by rememberSaveable { mutableStateOf("") }
@@ -74,6 +76,11 @@ fun ToolsPage(
         }
 
         when (openTool) {
+            "guide" -> LifeGuideContent(
+                suggestions = state.lifeGuideSuggestions,
+                onBack = { openTool = "" },
+                onUseSuggestion = { title -> onUseLifeGuideSuggestion(title); openTool = "focus" },
+            )
             "decision" -> DecisionLensContent(onBack = { openTool = "" })
             "focus" -> FocusEnvironmentContent(
                 state = state,
@@ -123,6 +130,14 @@ fun ToolsPage(
                     status = "Ready to use",
                     enabled = true,
                     onClick = { openTool = "focus" },
+                )
+                ToolCard(
+                    number = "04",
+                    title = "Life Guide",
+                    description = "Get a practical next-step suggestion using your open tasks, today's habits and plans. Suggestions stay on your device.",
+                    status = "Ready to use",
+                    enabled = true,
+                    onClick = { openTool = "guide" },
                 )
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -415,6 +430,71 @@ private fun CompletedResetCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LifeGuideContent(
+    suggestions: List<LifeGuideSuggestion>,
+    onBack: () -> Unit,
+    onUseSuggestion: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        OutlinedButton(onClick = onBack) { Text("Back to tools") }
+        Text("Life Guide", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(
+            "A practical guide to help you decide what may be useful next. It looks at your open tasks, habits planned for today and the plans you have already written.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Your next helpful steps", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "These are suggestions, not instructions. Choose what makes sense for your day.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (suggestions.isEmpty()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Let's make today easier", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Add a task, plan a habit for today, or write one small next step in Daily Reset. Life Guide will use that information to offer practical suggestions.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        } else {
+            suggestions.forEachIndexed { index, suggestion ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Suggestion ${index + 1} · ${suggestion.source}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(suggestion.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(suggestion.reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(
+                            onClick = { onUseSuggestion(suggestion.title) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Use as my focus goal") }
+                    }
+                }
+            }
+        }
+        Text(
+            "How suggestions are chosen: urgent reminders first, then the next step you chose, today's unfinished habits and open tasks. Life Guide does not mark anything complete or change your plans.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Suggestions are created on your device. No AI account, internet connection or external suggestion service is needed.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
