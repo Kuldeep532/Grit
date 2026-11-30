@@ -4,10 +4,13 @@
  */
 package com.shub39.grit.app
 
+import android.app.DownloadManager
 import android.content.Context
+import android.os.Environment
 import com.shub39.grit.BuildConfig
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.assistant.AssistantModelState
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -27,6 +30,10 @@ class AndroidAssistantController(context: Context) : AssistantController {
     private val preferences =
         appContext.getSharedPreferences("nexus_assistant", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        removeLegacyLocalModel()
+    }
 
     private val mutableState = MutableStateFlow(AssistantModelState())
     override val state: StateFlow<AssistantModelState> = mutableState.asStateFlow()
@@ -145,6 +152,27 @@ class AndroidAssistantController(context: Context) : AssistantController {
             )
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun removeLegacyLocalModel() {
+        try {
+            val oldPreferences =
+                appContext.getSharedPreferences("nexus_assistant_model", Context.MODE_PRIVATE)
+            val oldDownloadId = oldPreferences.getLong("model_download_id", -1L)
+            if (oldDownloadId >= 0L) {
+                val downloadManager =
+                    appContext.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+                downloadManager?.remove(oldDownloadId)
+            }
+
+            val oldDirectory =
+                appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                    ?: appContext.filesDir
+            File(oldDirectory, "nexus-qwen3-0.6b-int4.litertlm").delete()
+            oldPreferences.edit().clear().apply()
+        } catch (_: Exception) {
+            // Cleanup is best-effort; the online assistant does not depend on the old model.
         }
     }
 
