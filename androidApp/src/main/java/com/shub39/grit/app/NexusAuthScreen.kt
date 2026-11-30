@@ -27,11 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.jan.supabase.auth.providers.builtin.Email
+import android.content.Context
 import kotlinx.coroutines.launch
 
 @Composable
@@ -42,6 +44,7 @@ fun NexusAuthScreen(
 ) {
     val auth = remember { NexusSupabase.client.auth }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -190,6 +193,36 @@ fun NexusAuthScreen(
                             if (createAccount) "Already have an account? Sign in"
                             else "New to Nexus Life? Create an account"
                         )
+                    }
+                    if (!createAccount) {
+                        TextButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !busy,
+                            onClick = {
+                                val cleanEmail = email.trim().lowercase()
+                                if (!cleanEmail.contains("@")) {
+                                    message = "Enter your email address first."
+                                } else {
+                                    scope.launch {
+                                        busy = true
+                                        message = null
+                                        runCatching {
+                                            auth.resetPasswordForEmail(
+                                                email = cleanEmail,
+                                                redirectUrl = NexusSupabase.AUTH_REDIRECT_URL,
+                                            )
+                                        }.onSuccess {
+                                            context.getSharedPreferences("nexus_life_auth", Context.MODE_PRIVATE)
+                                                .edit().putBoolean("password_reset_pending", true).apply()
+                                            message = "If this email has a Nexus Life account, a reset link has been sent. Open that link on this phone."
+                                        }.onFailure {
+                                            message = "We could not send the reset link. Check your connection and try again."
+                                        }
+                                        busy = false
+                                    }
+                                }
+                            },
+                        ) { Text("Forgot password?") }
                     }
                     if (allowGuest) {
                         TextButton(
