@@ -4,48 +4,36 @@
  */
 package com.shub39.grit.shared.ui.assistant
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.parameter
-import io.ktor.client.statement.bodyAsText
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 data class AssistantSource(
     val name: String,
     val url: String,
     val description: String,
+    val searchDomain: String? = null,
 )
 
 data class AssistantAnswer(
     val text: String,
     val matched: Boolean,
     val sourceNames: List<String>,
-    val sourceUrl: String? = null,
 )
 
 object LocalAssistantLibrary {
     val sources = listOf(
-        AssistantSource("India.gov.in", "https://www.india.gov.in/", "Official Government of India information"),
-        AssistantSource("MyGov India", "https://www.mygov.in/", "Government initiatives and public information"),
-        AssistantSource("World Health Organization", "https://www.who.int/", "International public-health guidance"),
-        AssistantSource("NHS", "https://www.nhs.uk/", "Health information and practical guidance"),
-        AssistantSource("CDC", "https://www.cdc.gov/", "Public-health and prevention information"),
-        AssistantSource("MedlinePlus", "https://medlineplus.gov/", "Medical information from the US National Library of Medicine"),
-        AssistantSource("Mayo Clinic", "https://www.mayoclinic.org/", "Health topics and patient education"),
-        AssistantSource("Encyclopaedia Britannica", "https://www.britannica.com/", "General reference and factual background"),
-        AssistantSource("NASA", "https://www.nasa.gov/", "Space and science information"),
-        AssistantSource("Khan Academy", "https://www.khanacademy.org/", "Free educational lessons"),
-        AssistantSource("OpenStax", "https://openstax.org/", "Free, openly licensed textbooks"),
-        AssistantSource("MIT OpenCourseWare", "https://ocw.mit.edu/", "Open university course materials"),
-        AssistantSource("Stanford Encyclopedia of Philosophy", "https://plato.stanford.edu/", "Expert-written philosophy reference"),
-        AssistantSource("Reserve Bank of India", "https://www.rbi.org.in/", "Official banking and monetary information"),
-        AssistantSource("NITI Aayog", "https://www.niti.gov.in/", "Indian public policy and development information"),
+        AssistantSource("Wikipedia", "https://www.wikipedia.org/", "General encyclopedia with Hindi and English articles"),
+        AssistantSource("Encyclopaedia Britannica", "https://www.britannica.com/", "Expert-edited general encyclopedia", "britannica.com"),
+        AssistantSource("Encyclopedia.com", "https://www.encyclopedia.com/", "Reference articles and subject encyclopedias", "encyclopedia.com"),
+        AssistantSource("Stanford Encyclopedia of Philosophy", "https://plato.stanford.edu/", "Expert-written philosophy reference", "plato.stanford.edu"),
+        AssistantSource("NASA", "https://www.nasa.gov/", "Space and science information", "nasa.gov"),
+        AssistantSource("World Health Organization", "https://www.who.int/", "International public-health guidance", "who.int"),
+        AssistantSource("NHS", "https://www.nhs.uk/", "Health information and practical guidance", "nhs.uk"),
+        AssistantSource("MedlinePlus", "https://medlineplus.gov/", "Medical information from the US National Library of Medicine", "medlineplus.gov"),
+        AssistantSource("India.gov.in", "https://www.india.gov.in/", "Official Government of India information", "india.gov.in"),
+        AssistantSource("Reserve Bank of India", "https://www.rbi.org.in/", "Official banking and monetary information", "rbi.org.in"),
+        AssistantSource("Khan Academy", "https://www.khanacademy.org/", "Free educational lessons", "khanacademy.org"),
+        AssistantSource("OpenStax", "https://openstax.org/", "Free, openly licensed textbooks", "openstax.org"),
+        AssistantSource("MIT OpenCourseWare", "https://ocw.mit.edu/", "Open university course materials", "ocw.mit.edu"),
+        AssistantSource("NITI Aayog", "https://www.niti.gov.in/", "Indian public policy and development information", "niti.gov.in"),
     )
 
     private data class Entry(
@@ -102,9 +90,9 @@ object LocalAssistantLibrary {
         val match = ranked?.takeIf { it.second > 0 }?.first
         if (match == null) {
             val text = if (hindi) {
-                "इस सवाल का भरोसेमंद जवाब मेरी ऑफलाइन लाइब्रेरी में अभी उपलब्ध नहीं है। मैं अनुमान लगाकर गलत जानकारी नहीं देना चाहता। नीचे दिए गए विश्वसनीय संदर्भों में संबंधित विषय खोजें। इंटरनेट उपलब्ध होने पर वेबसाइट खोलकर जानकारी जाँच सकते हैं।"
+                "इस सवाल का भरोसेमंद जवाब मेरी छोटी ऑफलाइन लाइब्रेरी में नहीं मिला। मैं अनुमान लगाकर गलत जानकारी नहीं देना चाहता। नीचे दिए गए स्रोतों में सवाल खोजने के लिए किसी एक विकल्प को चुनें।"
             } else {
-                "I could not find a reliable answer for this question in the offline library yet. I will not invent facts. Use the trusted reference websites below to look up the topic and verify current information."
+                "I could not find a reliable answer in the small offline library. I will not invent facts. Choose a trusted source below to search for this question."
             }
             return AssistantAnswer(text, false, sources.take(8).map { it.name })
         }
@@ -121,73 +109,38 @@ object LocalAssistantLibrary {
         }
         return AssistantAnswer(answerText, true, match.sourceNames)
     }
+
     /**
-     * Looks up a short, source-linked explanation from Wikipedia.
-     * This is retrieval, not generative AI: the app shows the source text
-     * and never invents an answer when no relevant article is found.
+     * Builds a search link. The app sends no request automatically.
+     * The question is shared only after the user taps a source.
      */
-    suspend fun answerOnline(question: String, variation: Int = 0): AssistantAnswer {
+    fun searchUrl(source: AssistantSource, question: String): String {
         val cleaned = question.trim()
-        if (cleaned.isBlank()) return answer(question, variation)
-
-        val language = if (cleaned.any { it in '\u0900'..'\u097F' }) "hi" else "en"
-        val client = HttpClient(CIO)
-        return try {
-            val searchResponse = client.get("https://$language.wikipedia.org/w/api.php") {
-                header("User-Agent", "NexusLife/1.0 (https://github.com/Kuldeep532/Grit)")
-                parameter("action", "query")
-                parameter("list", "search")
-                parameter("srsearch", cleaned)
-                parameter("srlimit", "1")
-                parameter("format", "json")
-                parameter("utf8", "1")
-            }.bodyAsText()
-
-            val searchRoot = Json.parseToJsonElement(searchResponse).jsonObject
-            val firstResult = searchRoot["query"]?.jsonObject
-                ?.get("search")?.jsonArray?.firstOrNull()?.jsonObject
-            val title = firstResult?.get("title")?.jsonPrimitive?.contentOrNull
-                ?: return answer(question, variation)
-
-            val articleResponse = client.get("https://$language.wikipedia.org/w/api.php") {
-                header("User-Agent", "NexusLife/1.0 (https://github.com/Kuldeep532/Grit)")
-                parameter("action", "query")
-                parameter("prop", "extracts")
-                parameter("exintro", "1")
-                parameter("explaintext", "1")
-                parameter("exchars", "1800")
-                parameter("titles", title)
-                parameter("format", "json")
-                parameter("formatversion", "2")
-                parameter("utf8", "1")
-            }.bodyAsText()
-
-            val articleRoot = Json.parseToJsonElement(articleResponse).jsonObject
-            val article = articleRoot["query"]?.jsonObject
-                ?.get("pages")?.jsonArray?.firstOrNull()?.jsonObject
-            val extract = article?.get("extract")?.jsonPrimitive?.contentOrNull
-                ?.trim()?.takeIf { it.isNotBlank() }
-                ?: return answer(question, variation)
-
-            val articleTitle = article?.get("title")?.jsonPrimitive?.contentOrNull ?: title
-            val safeTitle = articleTitle.replace(" ", "_")
-            val pageUrl = "https://$language.wikipedia.org/wiki/$safeTitle"
-            val prefix = if (language == "hi") {
-                "Wikipedia पर मिले संबंधित लेख का परिचय:"
-            } else {
-                "Here is the relevant introduction from Wikipedia:"
-            }
-            val note = if (language == "hi") {
-                "यह Wikipedia से लिया गया परिचय है, AI द्वारा बनाया गया निष्कर्ष नहीं। मूल लेख खोलें और CC BY-SA लाइसेंस व लेख के श्रेय की जानकारी देखें।"
-            } else {
-                "This is Wikipedia source text, not an AI-generated conclusion. Open the article for full context, attribution and CC BY-SA licence details."
-            }
-            AssistantAnswer("$prefix\n\n$extract\n\n$note", true, listOf(articleTitle), pageUrl)
-        } catch (_: Exception) {
-            answer(question, variation)
-        } finally {
-            client.close()
+        val encoded = encodeQuery(cleaned)
+        if (source.name == "Wikipedia") {
+            val language = if (cleaned.any { it in '\u0900'..'\u097F' }) "hi" else "en"
+            return "https://$language.wikipedia.org/w/index.php?search=$encoded"
         }
+        val domain = source.searchDomain ?: return source.url
+        return "https://www.google.com/search?q=site%3A$domain%20$encoded"
     }
 
+    private fun encodeQuery(value: String): String {
+        val bytes = value.encodeToByteArray()
+        val hex = "0123456789ABCDEF"
+        return buildString(bytes.size * 3) {
+            bytes.forEach { byte ->
+                val code = byte.toInt() and 0xFF
+                if ((code in 48..57) || (code in 65..90) || (code in 97..122) ||
+                    code == 45 || code == 46 || code == 95 || code == 126
+                ) {
+                    append(code.toChar())
+                } else {
+                    append('%')
+                    append(hex[code shr 4])
+                    append(hex[code and 15])
+                }
+            }
+        }
+    }
 }
