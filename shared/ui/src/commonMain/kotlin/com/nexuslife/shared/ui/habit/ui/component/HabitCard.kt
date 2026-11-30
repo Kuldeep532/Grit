@@ -1,0 +1,353 @@
+/*
+ * Copyright (C) 2026  Shubham Gorai
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.nexuslife.shared.ui.habit.ui.component
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.kizitonwose.calendar.compose.WeekCalendar
+import com.kizitonwose.calendar.compose.weekcalendar.rememberWeekCalendarState
+import com.kizitonwose.calendar.core.minusDays
+import com.kizitonwose.calendar.core.plusDays
+import com.nexuslife.core.habits.Habit
+import com.nexuslife.core.habits.HabitWithAnalytics
+import com.nexuslife.core.now
+import com.nexuslife.core.toFormattedString
+import com.nexuslife.shared.ui.navigation.HabitTitleKey
+import com.nexuslife.shared.ui.navigation.gritSharedBounds
+import grit.shared.ui.generated.resources.*
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Habit Card for list */
+@Composable
+fun HabitCard(
+    habitWithAnalytics: HabitWithAnalytics,
+    completed: Boolean,
+    onInsertStatus: (Habit, LocalDate, Double) -> Unit,
+    onPrepareAnalytics: (Habit) -> Unit,
+    onNavigateToAnalytics: () -> Unit,
+    editState: Boolean,
+    compactView: Boolean,
+    startingDay: DayOfWeek,
+    reorderHandle: @Composable () -> Unit,
+    is24Hr: Boolean,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+) {
+    val today = LocalDate.now()
+    val canCompleteToday = today.dayOfWeek in habitWithAnalytics.habit.days
+
+    // animated colors
+    val cardContent by
+        animateColorAsState(
+            targetValue =
+                when (completed) {
+                    true -> colorScheme.onPrimaryContainer
+                    else -> colorScheme.onSurface.copy(alpha = if (canCompleteToday) 1f else 0.7f)
+                },
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "cardBackground",
+        )
+    val cardBackground by
+        animateColorAsState(
+            targetValue =
+                when (completed) {
+                    true -> colorScheme.primaryContainer
+                    else ->
+                        colorScheme.surfaceContainer.copy(
+                            alpha = if (canCompleteToday) 1f else 0.7f
+                        )
+                },
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "cardBackground",
+        )
+
+    val weekState =
+        rememberWeekCalendarState(
+            startDate = habitWithAnalytics.habit.time.date.minus(1, DateTimeUnit.YEAR),
+            endDate = today,
+            firstVisibleWeekDate = today,
+            firstDayOfWeek = startingDay,
+        )
+
+    Card(
+        colors =
+            CardDefaults.outlinedCardColors(
+                containerColor = cardBackground,
+                contentColor = cardContent,
+            ),
+        onClick = {
+            onInsertStatus(
+                habitWithAnalytics.habit,
+                today,
+                habitWithAnalytics.statuses.find { it.date == today }?.value ?: 0.0,
+            )
+        },
+        enabled = canCompleteToday,
+        shape = shape,
+        modifier = modifier.animateContentSize(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AnimatedContent(targetState = completed) { isDone ->
+                    Icon(
+                        imageVector = vectorResource(
+                            if (isDone) Res.drawable.check_circle else Res.drawable.circle_border
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                        tint = if (isDone) colorScheme.primary else cardContent,
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = habitWithAnalytics.habit.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        maxLines = 2,
+                        modifier = Modifier.gritSharedBounds(HabitTitleKey(habitWithAnalytics.habit.id)),
+                    )
+                    if (habitWithAnalytics.habit.reminder) {
+                        Text(
+                            text = habitWithAnalytics.habit.time.time.toFormattedString(is24Hr),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cardContent.copy(alpha = 0.78f),
+                        )
+                    } else {
+                        Text(
+                            text = if (canCompleteToday) "Tap to record today's progress" else "Scheduled on selected days",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cardContent.copy(alpha = 0.72f),
+                        )
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = habitWithAnalytics.currentStreak.toString(),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = cardContent,
+                    )
+                    Text(
+                        text = "day streak",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cardContent.copy(alpha = 0.72f),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = if (completed) "Completed today" else if (canCompleteToday) "Today's progress" else "Not scheduled today",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cardContent.copy(alpha = 0.8f),
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = {
+                            onPrepareAnalytics(habitWithAnalytics.habit)
+                            onNavigateToAnalytics()
+                        },
+                        modifier = Modifier.size(
+                            IconButtonDefaults.smallContainerSize(
+                                IconButtonDefaults.IconButtonWidthOption.Wide
+                            )
+                        ),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = colorScheme.primary,
+                            contentColor = colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.analytics),
+                            contentDescription = stringResource(Res.string.view_habit_analytics, habitWithAnalytics.habit.title)
+                        )
+                    }
+                    AnimatedVisibility(visible = editState) {
+                        Row {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            reorderHandle()
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!compactView) {
+            WeekCalendar(
+                contentPadding = PaddingValues(8.dp),
+                state = weekState,
+                dayContent = { weekDay ->
+                    val done = habitWithAnalytics.statuses.find { it.date == weekDay.date }
+                    val validDay =
+                        weekDay.date <= today &&
+                            weekDay.date.dayOfWeek in habitWithAnalytics.habit.days
+
+                    val backgroundColor =
+                        if (done != null) {
+                            colorScheme.primary.copy(
+                                alpha =
+                                    if (habitWithAnalytics.habit.isMeasurable) {
+                                        (done.value / habitWithAnalytics.habit.targetValue)
+                                            .toFloat()
+                                            .coerceIn(0f, 1f)
+                                    } else 1f
+                            )
+                        } else colorScheme.surface
+                    val contentColor =
+                        if (done != null) {
+                            if (!habitWithAnalytics.habit.isMeasurable) colorScheme.onPrimary
+                            else {
+                                val progress =
+                                    (done.value / habitWithAnalytics.habit.targetValue)
+                                        .toFloat()
+                                        .coerceIn(0f, 1f)
+                                if (progress >= 0.7f) colorScheme.onPrimary
+                                else colorScheme.onSurface
+                            }
+                        } else if (!validDay) cardContent.copy(alpha = 0.5f) else cardContent
+
+                    Box(
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .then(
+                                    if (done != null) {
+                                        val donePrevious =
+                                            habitWithAnalytics.statuses.any {
+                                                it.date == weekDay.date.minusDays(1)
+                                            }
+                                        val doneAfter =
+                                            habitWithAnalytics.statuses.any {
+                                                it.date == weekDay.date.plusDays(1)
+                                            }
+                                        val shape =
+                                            when {
+                                                donePrevious && doneAfter ->
+                                                    RoundedCornerShape(0.dp)
+
+                                                donePrevious ->
+                                                    RoundedCornerShape(
+                                                        topEnd = 20.dp,
+                                                        bottomEnd = 20.dp,
+                                                    )
+
+                                                doneAfter ->
+                                                    RoundedCornerShape(
+                                                        topStart = 20.dp,
+                                                        bottomStart = 20.dp,
+                                                    )
+
+                                                else -> RoundedCornerShape(20.dp)
+                                            }
+
+                                        Modifier.background(color = backgroundColor, shape = shape)
+                                    } else Modifier
+                                )
+                                .clip(shape = RoundedCornerShape(20.dp))
+                                .clickable(
+                                    role = Role.Button,
+                                    enabled = validDay,
+                                    onClick = {
+                                        onInsertStatus(
+                                            habitWithAnalytics.habit,
+                                            weekDay.date,
+                                            done?.value ?: 0.0,
+                                        )
+                                    },
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = weekDay.date.day.toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.basicMarquee(),
+                                color = contentColor,
+                            )
+
+                            Text(
+                                text = weekDay.date.dayOfWeek.toString().take(3),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                modifier = Modifier.basicMarquee(),
+                                color = contentColor,
+                            )
+                        }
+                    }
+                },
+            )
+        }
+    }
+}

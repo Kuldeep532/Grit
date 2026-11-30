@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD = "com.shub39.grit"
+OLD = "com.nexuslife"
 NEW = "com.nexuslife"
 SKIP_DIRS = {".git", ".gradle", ".idea", "build", ".kotlin"}
 

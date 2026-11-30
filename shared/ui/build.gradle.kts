@@ -42,14 +42,14 @@ kotlin {
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
-            binaryOption("bundleId", "com.shub39.grit.shared")
+            binaryOption("bundleId", "com.nexuslife.shared")
             export(projects.shared.core)
             export(projects.shared.logic)
         }
     }
 
     android {
-        namespace = "com.shub39.grit.shared.ui"
+        namespace = "com.nexuslife.shared.ui"
         compileSdk {
             version = release(libs.versions.targetSdk.get().toInt()) { minorApiLevel = 2 }
         }

@@ -64,4 +64,4 @@ kotlin {
     }
 }
 
-compose.desktop.application { mainClass = "com.shub39.grit.MainKt" }
+compose.desktop.application { mainClass = "com.nexuslife.MainKt" }

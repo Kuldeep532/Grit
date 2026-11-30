@@ -1,0 +1,159 @@
+/*
+ * Copyright (C) 2026  Shubham Gorai
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.nexuslife.logic.tasks.repository
+
+import com.nexuslife.core.interfaces.AppNotificationManager
+import com.nexuslife.core.ioDispatcher
+import com.nexuslife.core.tasks.Category
+import com.nexuslife.core.tasks.SubTask
+import com.nexuslife.core.tasks.Task
+import com.nexuslife.core.tasks.TaskRepo
+import com.nexuslife.core.tasks.TaskWithSubTasks
+import com.nexuslife.logic.tasks.database.CategoryDao
+import com.nexuslife.logic.tasks.database.SubTaskDao
+import com.nexuslife.logic.tasks.database.TasksDao
+import com.nexuslife.logic.tasks.toCategory
+import com.nexuslife.logic.tasks.toCategoryEntity
+import com.nexuslife.logic.tasks.toSubTask
+import com.nexuslife.logic.tasks.toSubTaskEntity
+import com.nexuslife.logic.tasks.toTask
+import com.nexuslife.logic.tasks.toTaskEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import org.koin.core.annotation.Single
+
+@Single(binds = [TaskRepo::class])
+class TasksRepository(
+    private val tasksDao: TasksDao,
+    private val categoryDao: CategoryDao,
+    private val subTaskDao: SubTaskDao,
+    private val notificationManager: AppNotificationManager,
+) : TaskRepo {
+
+    private val tasksFlow =
+        tasksDao
+            .getTasksFlow()
+            .map { entities -> entities.map { it.toTask() }.sortedBy { it.index } }
+            .flowOn(ioDispatcher)
+
+    val categoriesFlow =
+        categoryDao
+            .getCategoriesFlow()
+            .map { entities -> entities.map { it.toCategory() }.sortedBy { it.index } }
+            .flowOn(ioDispatcher)
+
+    val subTasksFlow =
+        subTaskDao
+            .getSubTasksFlow()
+            .map { entities -> entities.map { it.toSubTask() }.sortedBy { it.index } }
+            .flowOn(ioDispatcher)
+
+    override fun getTasksFlow(): Flow<Map<Category, List<TaskWithSubTasks>>> {
+        return combine(tasksFlow, categoriesFlow, subTasksFlow) { tasks, categories, subTasks ->
+            categories.associateWith {
+                tasks
+                    .filter { task -> task.categoryId == it.id }
+                    .map { task ->
+                        TaskWithSubTasks(
+                            task,
+                            subTasks.filter { subTask -> subTask.taskId == task.id },
+                        )
+                    }
+            }
+        }
+    }
+
+    override fun getCompletedTasksFlow(): Flow<List<Task>> {
+        return tasksFlow.map { tasks -> tasks.filter { it.status } }.flowOn(ioDispatcher)
+    }
+
+    override suspend fun getTasks(): List<Task> {
+        return tasksDao.getTasks().map { it.toTask() }
+    }
+
+    override suspend fun getSubTasks(): List<SubTask> {
+        return subTaskDao.getSubTasks().map { it.toSubTask() }
+    }
+
+    override suspend fun upsertSubTask(subTask: SubTask): Long {
+        return if (subTask.id == 0L) {
+            subTaskDao.upsertSubTask(subTask.toSubTaskEntity())
+        } else {
+            subTaskDao.upsertSubTask(subTask.toSubTaskEntity())
+            if (subTask.status) {
+                notificationManager.cancelNotification(subTask)
+            }
+
+            subTask.id
+        }
+    }
+
+    override suspend fun deleteSubTask(subTask: SubTask) {
+        subTaskDao.deleteSubTask(subTask.toSubTaskEntity())
+    }
+
+    override suspend fun getTaskById(id: Long): Task? {
+        return tasksDao.getTaskById(id)?.toTask()
+    }
+
+    override suspend fun getSubTaskById(id: Long): SubTask? {
+        return subTaskDao.getSubTaskById(id)?.toSubTask()
+    }
+
+    override suspend fun getCategories(): List<Category> {
+        return categoryDao.getCategories().map { it.toCategory() }
+    }
+
+    override suspend fun updateTaskIndexById(id: Long, index: Int) {
+        tasksDao.updateTaskIndexById(id, index)
+    }
+
+    override suspend fun upsertTask(task: Task): Long {
+        return if (task.id == 0L) {
+            tasksDao.upsertTask(task.toTaskEntity())
+        } else {
+            tasksDao.upsertTask(task.toTaskEntity())
+            if (task.status) {
+                notificationManager.cancelNotification(task)
+            }
+
+            task.id
+        }
+    }
+
+    override suspend fun deleteTask(task: Task) {
+        tasksDao.deleteTask(task.toTaskEntity())
+    }
+
+    override suspend fun deleteAllTasks() {
+        tasksDao.deleteAllTasks()
+    }
+
+    override suspend fun upsertCategory(category: Category) {
+        categoryDao.upsertCategory(category.toCategoryEntity())
+    }
+
+    override suspend fun deleteCategory(category: Category) {
+        categoryDao.deleteCategory(category.toCategoryEntity())
+    }
+
+    override suspend fun deleteAllCategories() {
+        categoryDao.deleteAllCategories()
+    }
+}

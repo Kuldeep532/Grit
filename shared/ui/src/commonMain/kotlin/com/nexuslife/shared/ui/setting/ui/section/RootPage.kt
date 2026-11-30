@@ -1,0 +1,462 @@
+/*
+ * Copyright (C) 2026  Shubham Gorai
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.nexuslife.shared.ui.setting.ui.section
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.dp
+import com.nexuslife.core.settings.Sections
+import com.nexuslife.shared.ui.ContentMaxWidth
+import com.nexuslife.shared.ui.GritPreviewWrapper
+import com.nexuslife.shared.ui.components.ExpressiveSwitch
+import com.nexuslife.shared.ui.components.ExpressiveTopBar
+import com.nexuslife.shared.ui.components.ExpressiveTopBarStyle
+import com.nexuslife.shared.ui.components.LazierColumn
+import com.nexuslife.shared.ui.components.PageFill
+import com.nexuslife.shared.ui.components.detachedItemShape
+import com.nexuslife.shared.ui.components.endItemShape
+import com.nexuslife.shared.ui.components.leadingItemShape
+import com.nexuslife.shared.ui.components.listItemColors
+import com.nexuslife.shared.ui.components.middleItemShape
+import com.nexuslife.shared.ui.setting.SettingsAction
+import com.nexuslife.shared.ui.setting.SettingsState
+import com.nexuslife.shared.ui.setting.ui.component.LocalePickerSheet
+import com.nexuslife.shared.ui.theme.flexFontEmphasis
+import grit.shared.ui.generated.resources.*
+import kotlinx.datetime.DayOfWeek
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
+
+/** Root settings page all roads start from here */
+@Composable
+fun RootPage(
+    modifier: Modifier = Modifier,
+    state: SettingsState,
+    onAction: (SettingsAction) -> Unit,
+    onNavigateToLookAndFeel: () -> Unit,
+    onNavigateToBackup: () -> Unit,
+    onNavigateToPaywall: () -> Unit,
+    onNavigateToChangelog: () -> Unit,
+    onNavigateToAppInfo: () -> Unit,
+    onNavigateToChargingFocus: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
+    onNavigateToLocalAssistant: () -> Unit,
+) {
+    var showLocalePicker by rememberSaveable { mutableStateOf(false) }
+
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            ExpressiveTopBar(
+                title = {
+                    Text(
+                        text = stringResource(Res.string.settings),
+                        fontFamily = flexFontEmphasis(),
+                    )
+                },
+                style = ExpressiveTopBarStyle.CenterAligned,
+                titleAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                scrollBehavior = scrollBehavior,
+                maxWidth = ContentMaxWidth,
+            )
+        },
+    ) { padding ->
+        PageFill {
+            LazierColumn(
+                modifier = Modifier.fillMaxHeight().widthIn(max = ContentMaxWidth),
+                contentPadding = padding,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // General settings
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "DAILY EXPERIENCE",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+                        )
+                        Column(
+                            modifier = Modifier.clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                        ListItem(
+                            content = { Text(text = "Task and habit reminders") },
+                            supportingContent = {
+                                Text(text = "Show notifications for your tasks and habits")
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = !state.pauseNotifications,
+                                    onCheckedChange = { enabled ->
+                                        onAction(SettingsAction.ChangePauseNotifications(!enabled))
+                                        if (enabled) onRequestNotificationPermission()
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(leadingItemShape()),
+                        )
+
+                        ListItem(
+                            content = {
+                                Text(text = stringResource(Res.string.voice_announcements))
+                            },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.voice_announcements_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.voiceAnnouncements,
+                                    onCheckedChange = {
+                                        onAction(SettingsAction.ChangeVoiceAnnouncements(it))
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
+
+                        ListItem(
+                            content = { Text(text = "Assistant") },
+                            supportingContent = {
+                                Text(text = "Ask everyday questions in Hindi or English")
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = "Open Assistant",
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()).clickable {
+                                onNavigateToLocalAssistant()
+                            },
+                        )
+
+                        ListItem(
+                            content = { Text(text = "Remind me when charging") },
+                            supportingContent = {
+                                Text(text = "Get a reminder when you connect your charger. Open Charging Focus from Tools.")
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.chargingFocus,
+                                    onCheckedChange = { enabled ->
+                                        onAction(SettingsAction.ChangeChargingFocus(enabled))
+                                        if (enabled) onRequestNotificationPermission()
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(endItemShape()),
+                        )
+
+                        ListItem(
+                            content = { Text(text = stringResource(Res.string.reorder_tasks)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.reorder_tasks_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.reorderTasks,
+                                    onCheckedChange = {
+                                        onAction(SettingsAction.ChangeReorderTasks(it))
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
+
+                        ListItem(
+                            content = { Text(text = stringResource(Res.string.show_habits)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.show_habits_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.startingPage == Sections.Habits,
+                                    onCheckedChange = {
+                                        onAction(
+                                            SettingsAction.ChangeStartingPage(
+                                                if (it) Sections.Habits else Sections.Tasks
+                                            )
+                                        )
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
+
+                        ListItem(
+                            content = { Text(text = stringResource(Res.string.staring_day)) },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.startOfTheWeek == DayOfWeek.SUNDAY,
+                                    onCheckedChange = {
+                                        onAction(
+                                            SettingsAction.ChangeStartOfTheWeek(
+                                                if (it) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
+                                            )
+                                        )
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
+
+                        if (state.isBiometricLockAvailable) {
+                            ListItem(
+                                content = {
+                                    Text(text = stringResource(Res.string.biometric_lock))
+                                },
+                                supportingContent = {
+                                    Text(text = stringResource(Res.string.biometric_lock_desc))
+                                },
+                                trailingContent = {
+                                    ExpressiveSwitch(
+                                        checked = state.isBiometricLockOn == true,
+                                        onCheckedChange = {
+                                            onAction(SettingsAction.ChangeBiometricLock(it))
+                                        },
+                                    )
+                                },
+                                colors = listItemColors(),
+                                modifier = Modifier.clip(middleItemShape()),
+                            )
+                        }
+
+                        ListItem(
+                            content = { Text(text = stringResource(Res.string.use_24Hr)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.use_24Hr_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.is24Hr,
+                                    onCheckedChange = { onAction(SettingsAction.ChangeIs24Hr(it)) },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(endItemShape()),
+                        )
+                    }
+                }
+
+
+                // look and feel customizations
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "PERSONALIZE",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+                        )
+                        Column(
+                            modifier = Modifier.clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                        ListItem(
+                            modifier =
+                                Modifier.clip(leadingItemShape()).clickable {
+                                    onNavigateToLookAndFeel()
+                                },
+                            content = { Text(text = stringResource(Res.string.look_and_feel)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.look_and_feel_desc))
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = null,
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.palette),
+                                    contentDescription = null,
+                                )
+                            },
+                            colors = listItemColors(),
+                        )
+
+                        ListItem(
+                            modifier =
+                                Modifier.clip(endItemShape()).clickable { onNavigateToBackup() },
+                            colors = listItemColors(),
+                            content = { Text(text = stringResource(Res.string.backup)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.backup_desc))
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = null,
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.download),
+                                    contentDescription = null,
+                                )
+                            },
+                        )
+                    }
+                }
+
+                // Changelogs
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "ABOUT NEXUS LIFE",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+                        )
+                        Column(
+                            modifier = Modifier.clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                        ListItem(
+                            colors = listItemColors(),
+                            leadingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.info),
+                                    contentDescription = null,
+                                )
+                            },
+                            supportingContent = {
+                                Text(text = "Nexus Life ${state.currentVersion ?: "x.x.x"}")
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = null,
+                                )
+                            },
+                            content = { Text(text = stringResource(Res.string.about)) },
+                            modifier =
+                                Modifier.clip(leadingItemShape()).clickable {
+                                    onNavigateToAppInfo()
+                                },
+                        )
+
+                        ListItem(
+                            colors = listItemColors(),
+                            leadingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.license),
+                                    contentDescription = null,
+                                )
+                            },
+                            content = { Text(text = "Open Source and Credits") },
+                            supportingContent = { Text(text = "View the open-source license and original project credits") },
+                            trailingContent = {
+                                Icon(imageVector = vectorResource(Res.drawable.arrow_forward), contentDescription = "Open")
+                            },
+                            modifier = Modifier.clip(middleItemShape()).clickable { onNavigateToAppInfo() },
+                        )
+
+                        ListItem(
+                            colors = listItemColors(),
+                            leadingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.check_list),
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.arrow_forward),
+                                    contentDescription = null,
+                                )
+                            },
+                            content = { Text(text = stringResource(Res.string.changelog)) },
+                            modifier =
+                                Modifier.clip(endItemShape()).clickable { onNavigateToChangelog() },
+                        )
+                    }
+                }
+
+                // language picker
+                languagePicker(onClick = { showLocalePicker = true })
+            }
+        }
+    }
+
+    if (showLocalePicker) {
+        LocalePickerSheet(onDismissRequest = { showLocalePicker = false })
+    }
+}
+
+expect fun LazyListScope.languagePicker(onClick: () -> Unit)
+
+@PreviewWrapper(GritPreviewWrapper::class)
+@PreviewLightDark
+@Composable
+private fun Preview() {
+    RootPage(
+        state = SettingsState(),
+        onAction = {},
+        onNavigateToLookAndFeel = {},
+        onNavigateToBackup = {},
+        onNavigateToPaywall = {},
+        onNavigateToChangelog = {},
+        onNavigateToAppInfo = {},
+        onNavigateToChargingFocus = {},
+        onRequestNotificationPermission = {},
+        onNavigateToLocalAssistant = {},
+    )
+}

@@ -1,0 +1,32 @@
+/*
+ * Copyright (C) 2026 Kuldeep Digital Services
+ * Licensed under the GNU General Public License v3.0.
+ */
+package com.nexuslife.shared.ui.assistant
+
+import kotlinx.coroutines.flow.StateFlow
+
+data class AssistantModelState(
+    val ready: Boolean = false,
+    val generating: Boolean = false,
+    val reply: String = "",
+    val status: String = "Checking your offline knowledge files.",
+    val error: String? = null,
+    val datasetFiles: Int = 0,
+    val datasetEntries: Int = 0,
+    val datasetFolderPath: String = "",
+    val answerSourceFile: String? = null,
+    val ignoredFiles: Int = 0,
+)
+
+interface AssistantController {
+    val state: StateFlow<AssistantModelState>
+
+    fun prepare()
+
+    fun ask(question: String)
+
+    fun clearReply()
+
+    fun importDatasetFiles(uris: List<String>) {}
+}

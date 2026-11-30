@@ -1,0 +1,303 @@
+/*
+ * Copyright (C) 2026  Shubham Gorai
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.nexuslife.shared.ui.setting.ui.section
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.unit.dp
+import com.nexuslife.shared.ui.components.ExpressiveTopBar
+import com.nexuslife.shared.ui.components.LazierColumn
+import com.nexuslife.shared.ui.components.detachedItemShape
+import com.nexuslife.shared.ui.components.endItemShape
+import com.nexuslife.shared.ui.components.leadingItemShape
+import com.nexuslife.shared.ui.components.listItemColors
+import com.nexuslife.shared.ui.components.middleItemShape
+import com.nexuslife.shared.ui.setting.ui.component.LicenseBottomSheet
+import com.nexuslife.shared.ui.theme.flexFontEmphasis
+import com.nexuslife.shared.ui.theme.flexFontRounded
+import grit.shared.ui.generated.resources.*
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
+
+@Composable
+fun About(
+    versionName: String,
+    onNavigateBack: () -> Unit,
+    onNavigateToPrivacy: () -> Unit,
+    onNavigateToTerms: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val uriHandler = LocalUriHandler.current
+
+    var showLicenseBottomSheet by rememberSaveable { mutableStateOf(false) }
+
+    if (showLicenseBottomSheet) {
+        LicenseBottomSheet(onDismissRequest = { showLicenseBottomSheet = false })
+    }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            ExpressiveTopBar(
+                title = {
+                    Text(text = stringResource(Res.string.about), fontFamily = flexFontEmphasis())
+                },
+                navigationIcon = {
+                    FilledTonalIconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.nav_arrow_back),
+                            contentDescription = "Navigate Back",
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        LazierColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = padding,
+        ) {
+            aboutApp(versionName = versionName, uriHandler = uriHandler)
+            item {
+                ListItem(
+                    colors = listItemColors(),
+                    content = { Text("Privacy Policy") },
+                    supportingContent = { Text("How Nexus Life handles your information") },
+                    modifier = Modifier.clip(detachedItemShape()).clickable(onClick = onNavigateToPrivacy),
+                )
+            }
+            item {
+                ListItem(
+                    colors = listItemColors(),
+                    content = { Text("Terms & Conditions") },
+                    supportingContent = { Text("Terms for using Nexus Life") },
+                    modifier = Modifier.clip(detachedItemShape()).clickable(onClick = onNavigateToTerms),
+                )
+            }
+            item {
+                ListItem(
+                    colors = listItemColors(),
+                    leadingContent = {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.license),
+                            contentDescription = null,
+                        )
+                    },
+                    content = { Text(text = "License") },
+                    supportingContent = { Text(text = "GPL-3.0 License") },
+                    modifier =
+                        Modifier.clip(detachedItemShape()).clickable {
+                            showLicenseBottomSheet = true
+                        },
+                )
+            }
+        }
+    }
+}
+
+private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) {
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // App card
+            Card(shape = leadingItemShape()) {
+                Row(
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier.size(64.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = MaterialShapes.Cookie12Sided.toShape(),
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.nexus_life_icon),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Nexus Life",
+                            style =
+                                MaterialTheme.typography.headlineMedium.copy(
+                                    fontFamily = flexFontRounded()
+                                ),
+                        )
+                        Text(
+                            text = versionName,
+                            style =
+                                MaterialTheme.typography.titleMedium.copy(
+                                    color = MaterialTheme.colorScheme.primary
+                                ),
+                        )
+                        Text(
+                            text = "Based on Grit by Shubham Gorai",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    Row {
+                        FilledTonalIconButton(
+                            onClick = { uriHandler.openUri("https://discord.gg/nxA2hgtEKf") }
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.discord),
+                                contentDescription = "Open the Nexus Life community on Discord",
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        FilledTonalIconButton(
+                            onClick = { uriHandler.openUri("https://github.com/Kuldeep532/Grit") }
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.github),
+                                contentDescription = "Open the Nexus Life GitHub repository",
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // dev card
+            Card(shape = endItemShape()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier =
+                                Modifier.size(64.dp)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                                        shape = MaterialShapes.Square.toShape(),
+                                    ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.dev_icon),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(48.dp),
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column {
+                            Text(
+                                text = "Kuldeep Kumar Yadav",
+                                style =
+                                    MaterialTheme.typography.headlineSmall.copy(
+                                        fontFamily = flexFontRounded()
+                                    ),
+                            )
+                            Text(
+                                text = "Developed by",
+                                style =
+                                    MaterialTheme.typography.titleSmall.copy(
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    ),
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Operated by: Kuldeep Digital Services",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 80.dp, top = 4.dp),
+                    )
+                    Text(
+                        text = "Nexus Life is developed by Kuldeep Kumar Yadav and operated under the name Kuldeep Digital Services. It is based on the open-source Grit project by Shubham Gorai and retains the GNU GPL v3 license.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+
+                    FlowRow(
+                        modifier = Modifier.padding(start = 80.dp, top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(
+                                Triple("https://github.com/Kuldeep532", Res.drawable.github, "Open Kuldeep's GitHub profile"),
+                                Triple("https://github.com/Kuldeep532/Grit", Res.drawable.language, "Open the Nexus Life project page"),
+                            )
+                            .forEach { link ->
+                                FilledTonalIconButton(
+                                    onClick = { uriHandler.openUri(link.first) },
+                                    modifier =
+                                        Modifier.size(
+                                            IconButtonDefaults.smallContainerSize(
+                                                widthOption =
+                                                    IconButtonDefaults.IconButtonWidthOption.Wide
+                                            )
+                                        ),
+                                ) {
+                                    Icon(
+                                        imageVector = vectorResource(link.second),
+                                        contentDescription = link.third,
+                                        modifier = Modifier.size(IconButtonDefaults.smallIconSize),
+                                    )
+                                }
+                            }
+                    }
+                }
+            }
+        }
+    }
+}

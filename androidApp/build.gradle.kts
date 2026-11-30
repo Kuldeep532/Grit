@@ -33,7 +33,7 @@ val appVersionName = "6.5.1"
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
 android {
-    namespace = "com.shub39.grit"
+    namespace = "com.nexuslife"
     compileSdk { version = release(libs.versions.targetSdk.get().toInt()) { minorApiLevel = 2 } }
 
     defaultConfig {

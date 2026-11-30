@@ -33,7 +33,7 @@ kotlin {
     iosSimulatorArm64()
 
     android {
-        namespace = "com.shub39.grit.shared.core"
+        namespace = "com.nexuslife.shared.core"
         compileSdk {
             version = release(libs.versions.targetSdk.get().toInt()) { minorApiLevel = 2 }
         }
