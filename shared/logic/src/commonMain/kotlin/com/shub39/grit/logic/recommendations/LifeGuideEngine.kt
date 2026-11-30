@@ -54,7 +54,7 @@ object LifeGuideEngine {
                     20 -> "This task has a future reminder. Keep it in view without letting it interrupt more immediate work."
                     else -> "This task is still open. Choose it if it matters most to you right now."
                 }
-                suggestions += LifeGuideSuggestion(task.title, reason, "Task")
+                suggestions += LifeGuideSuggestion(task.title, "$reason $paceGuidance", "Task")
             }
         }
 
