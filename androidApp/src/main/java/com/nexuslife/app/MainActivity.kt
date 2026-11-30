@@ -50,7 +50,6 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
-    private val authController by lazy { AndroidAuthController() }
     private val assistantController by lazy { AndroidAssistantController(applicationContext) }
 
     private val assistantDatasetPicker =
@@ -108,7 +107,6 @@ class MainActivity : FragmentActivity() {
                     onRequestNotificationPermission = ::requestNotificationPermission,
                     assistantController = assistantController,
                     onAddAssistantDatasetFiles = { assistantDatasetPicker.launch(arrayOf("*/*")) },
-                    authController = authController,
                 )
             } else {
                 GritTheme(theme = state.theme) { InitialLoading() }
@@ -119,7 +117,6 @@ class MainActivity : FragmentActivity() {
     override fun onDestroy() {
         if (isFinishing) {
             assistantController.release()
-            authController.release()
         }
         super.onDestroy()
     }
