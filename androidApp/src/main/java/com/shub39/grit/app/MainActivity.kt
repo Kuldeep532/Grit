@@ -48,6 +48,7 @@ import com.shub39.grit.shared.ui.viewmodel.MainViewModel
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
 import org.koin.android.ext.android.inject
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -70,6 +71,7 @@ class MainActivity : FragmentActivity() {
     @OptIn(ExperimentalComposeApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NexusSupabase.client.handleDeeplinks(intent)
         installSplashScreen()
         enableEdgeToEdge()
 
@@ -101,6 +103,26 @@ class MainActivity : FragmentActivity() {
         setContent {
             val state by mainViewModel.state.collectAsStateWithLifecycle()
 
+            var authReady by remember { mutableStateOf(false) }
+            var isAuthenticated by remember { mutableStateOf(false) }
+            var guestMode by remember { mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                NexusSupabase.client.auth.sessionStatus.collect { status ->
+                    when (status::class.simpleName) {
+                        "Authenticated" -> {
+                            authReady = true
+                            isAuthenticated = true
+                            guestMode = false
+                        }
+                        "NotAuthenticated", "NetworkError" -> {
+                            authReady = true
+                            isAuthenticated = false
+                        }
+                    }
+                }
+            }
+
             var showContent by remember { mutableStateOf(false) }
 
             LaunchedEffect(state.isAppUnlocked, state.isBiometricLockOn) {
@@ -124,7 +146,9 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
-            if (showContent) {
+            if (showContent && !authReady) {
+                GritTheme(theme = state.theme) { InitialLoading() }
+            } else if (showContent && (isAuthenticated || guestMode)) {
                 GritNavDisplay(
                     paywall = { isPlusUser, onDismissRequest ->
                         PaywallPage(isPlusUser = isPlusUser, onDismissRequest = onDismissRequest)
@@ -132,11 +156,31 @@ class MainActivity : FragmentActivity() {
                     onOpenContentProtection = {
                         startActivity(Intent(this@MainActivity, ContentProtectionActivity::class.java))
                     },
+                    onOpenAccount = {
+                        startActivity(Intent(this@MainActivity, AccountActivity::class.java))
+                    },
                 )
+            } else if (showContent) {
+                GritTheme(theme = state.theme) {
+                    NexusAuthScreen(
+                        allowGuest = true,
+                        onAuthenticated = {
+                            isAuthenticated = true
+                            guestMode = false
+                        },
+                        onGuest = { guestMode = true },
+                    )
+                }
             } else {
                 GritTheme(theme = state.theme) { InitialLoading() }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        NexusSupabase.client.handleDeeplinks(intent)
     }
 
     private fun showBiometricPrompt(onSuccess: () -> Unit, onError: (Int, CharSequence) -> Unit) {
