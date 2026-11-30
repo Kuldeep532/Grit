@@ -55,29 +55,56 @@ fun LocalAssistantPage(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             TextButton(onClick = onNavigateBack) { Text("Back") }
             Text(
-                text = "Assistant",
+                text = "Offline Solution Assistant",
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(start = 8.dp, top = 10.dp),
             )
         }
 
         Text(
-            text = "Ask your questions in Hindi or English. Answers are generated using Google Gemini. An internet connection and a signed-in account are required. Other app features remain available in Guest Mode.",
+            text = "Ask about a practical, everyday problem in Hindi or English. The assistant searches your local question-and-answer files and builds a clear response from the matching information. It is designed for useful solutions, not general conversation.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Your local knowledge files", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${assistantState.datasetFiles} dataset files and ${assistantState.datasetEntries} question-and-answer entries found.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text("Folder location", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    assistantState.datasetFolderPath.ifBlank { "Preparing your folder..." },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Add CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders. File names do not matter. The app checks the file contents and looks for question-and-answer fields.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (assistantState.ignoredFiles > 0) {
+                    Text(
+                        "${assistantState.ignoredFiles} files did not contain a supported question-and-answer structure and were skipped.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(
+                    onClick = { assistantController?.prepare() },
+                    enabled = !assistantState.generating,
+                ) { Text("Scan files again") }
+            }
+        }
+
         Text(
-            text = "Free access includes 5 questions per day. Do not enter passwords, payment details or other sensitive personal information.",
+            text = "Your question stays on this device. No Gemini, online AI service, account or internet connection is needed.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
-        assistantState.remainingQuestions?.let { remaining ->
-            Text(
-                text = "Free questions remaining today: $remaining of ${assistantState.dailyLimit}.",
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
 
         OutlinedTextField(
             value = question,
@@ -86,8 +113,8 @@ fun LocalAssistantPage(
                 assistantController?.clearReply()
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Your question") },
-            placeholder = { Text("Ask a question in Hindi or English") },
+            label = { Text("Describe what you need help with") },
+            placeholder = { Text("For example: How can I build a steady daily routine?") },
             minLines = 3,
             maxLines = 6,
             enabled = !assistantState.generating,
@@ -98,14 +125,17 @@ fun LocalAssistantPage(
             enabled = question.isNotBlank() && !assistantState.generating && assistantController != null,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (assistantState.generating) "Getting your answer..." else "Ask Assistant")
+            Text(if (assistantState.generating) "Finding a local solution..." else "Find a solution")
         }
 
+        Text(
+            text = assistantState.status,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
         if (assistantState.generating) {
-            Text(
-                text = "Please wait while your answer is prepared.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text("Please wait while your local files are checked.", style = MaterialTheme.typography.bodyMedium)
         }
 
         if (assistantState.reply.isNotBlank()) {
@@ -114,7 +144,7 @@ fun LocalAssistantPage(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Assistant", style = MaterialTheme.typography.titleMedium)
+                    Text("Suggested solution", style = MaterialTheme.typography.titleMedium)
                     Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -126,17 +156,12 @@ fun LocalAssistantPage(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Unable to get an answer", style = MaterialTheme.typography.titleMedium)
+                    Text("No local answer yet", style = MaterialTheme.typography.titleMedium)
                     Text(message, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "After sign-in, your question is sent securely to our online service and Google Gemini to prepare an answer.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
