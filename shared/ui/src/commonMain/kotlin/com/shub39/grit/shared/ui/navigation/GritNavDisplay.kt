@@ -158,6 +158,8 @@ fun GritNavDisplay(
                                         onRemoveActNow = toolsViewModel::removeActNow,
                                         onRemovePlanLater = toolsViewModel::removePlanLater,
                                         onRemoveRelease = toolsViewModel::removeRelease,
+                                        onCompleteActNow = toolsViewModel::completeActNow,
+                                        onRestoreCompleted = toolsViewModel::restoreCompleted,
                                         onSaveNextStep = toolsViewModel::saveNextStep,
                                         onSaveFocusGoal = toolsViewModel::saveFocusGoal,
                                         onSaveFocusStepOne = toolsViewModel::saveFocusStepOne,
