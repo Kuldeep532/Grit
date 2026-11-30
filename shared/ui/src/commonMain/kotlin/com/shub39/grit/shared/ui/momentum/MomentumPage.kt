@@ -57,7 +57,7 @@ fun MomentumPage(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Nexus Momentum", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text("Momentum", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text("A small daily ritual to turn intention into progress. Works offline and does not need an account.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Card(
