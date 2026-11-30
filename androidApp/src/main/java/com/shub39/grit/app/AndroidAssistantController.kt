@@ -275,7 +275,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     companion object {
         private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
         private const val MAX_FILE_COUNT = 500
-        private const val MAX_TOTAL_DATASET_BYTES = 100L * 1024L * 1024L
+        private const val MAX_TOTAL_DATASET_BYTES = 50L * 1024L * 1024L
         private const val MAX_TOTAL_EXTRACTED_BYTES = 50L * 1024L * 1024L
     }
 }
