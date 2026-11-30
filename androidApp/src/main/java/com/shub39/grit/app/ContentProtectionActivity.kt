@@ -23,8 +23,12 @@ class ContentProtectionActivity : ComponentActivity() {
 
     private val vpnPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK) startProtectionService()
-            refreshProtectionStatus()
+            if (result.resultCode == RESULT_OK) {
+                startProtectionService()
+                activeState.value = true
+            } else {
+                activeState.value = false
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
