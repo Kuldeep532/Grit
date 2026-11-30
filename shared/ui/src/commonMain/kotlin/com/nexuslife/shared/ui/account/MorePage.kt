@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) 2026 Kuldeep Digital Services
+ * Licensed under the GNU General Public License v3.0.
+ */
 package com.nexuslife.shared.ui.account
 
 import androidx.compose.foundation.clickable
@@ -18,27 +22,63 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun MorePage(state: AccountState, onNavigateToLogin: () -> Unit, onNavigateToProfile: () -> Unit, onNavigateToSettings: () -> Unit, onNavigateToPrivacy: () -> Unit, onNavigateToTerms: () -> Unit, onNavigateToAbout: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+fun MorePage(
+    onNavigateToProfile: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToPrivacy: () -> Unit,
+    onNavigateToTerms: () -> Unit,
+    onNavigateToAbout: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         Text("More", style = MaterialTheme.typography.headlineMedium)
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            if (state.isAuthenticated) {
-                ListItem(content = { Text("Your profile") }, supportingContent = { Text(state.email ?: "Signed in") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToProfile))
-            } else {
-                ListItem(content = { Text(if (state.initializing) "Getting your account ready..." else "You are using Guest Mode") }, supportingContent = { Text("You can use tasks, habits, Momentum and the Offline Solution Assistant without an account.") })
-                ListItem(content = { Text("Sign in or create an account") }, supportingContent = { Text("Sign in is optional for account features.") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToLogin))
-            }
+        Card(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onNavigateToProfile),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        ) {
+            ListItem(
+                content = { Text("My Space") },
+                supportingContent = { Text("Your local profile, privacy and personal data") },
+                trailingContent = { Text("Open") },
+            )
         }
         Text("APP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Card(modifier = Modifier.fillMaxWidth()) { ListItem(content = { Text("Settings") }, supportingContent = { Text("Theme, reminders, language and app preferences") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToSettings)) }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            ListItem(
+                content = { Text("Settings") },
+                supportingContent = { Text("Theme, reminders, language and app preferences") },
+                trailingContent = { Text("Open") },
+                modifier = Modifier.clickable(onClick = onNavigateToSettings),
+            )
+        }
         Text("INFORMATION", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column {
-                ListItem(content = { Text("Privacy Policy") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToPrivacy))
-                ListItem(content = { Text("Terms and Conditions") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToTerms))
-                ListItem(content = { Text("About Us") }, supportingContent = { Text("Version, credits and open-source acknowledgements") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToAbout))
+                ListItem(
+                    content = { Text("Privacy Policy") },
+                    trailingContent = { Text("Open") },
+                    modifier = Modifier.clickable(onClick = onNavigateToPrivacy),
+                )
+                ListItem(
+                    content = { Text("Terms and Conditions") },
+                    trailingContent = { Text("Open") },
+                    modifier = Modifier.clickable(onClick = onNavigateToTerms),
+                )
+                ListItem(
+                    content = { Text("About Nexus Life") },
+                    supportingContent = { Text("Version, credits and open-source acknowledgements") },
+                    trailingContent = { Text("Open") },
+                    modifier = Modifier.clickable(onClick = onNavigateToAbout),
+                )
             }
         }
-        Text("You can use Nexus Life without an account. Your tasks, habits, focus plan and Assistant questions stay on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "Nexus Life works without an account. Your tasks, habits, focus plans and assistant questions stay on this device.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
