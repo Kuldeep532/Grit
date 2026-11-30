@@ -60,6 +60,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
             uris.forEach { value ->
                 val count = runCatching {
                     val uri = Uri.parse(value)
+                    runCatching { appContext.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                     val displayName = appContext.contentResolver.query(
                         uri,
                         arrayOf(OpenableColumns.DISPLAY_NAME),
