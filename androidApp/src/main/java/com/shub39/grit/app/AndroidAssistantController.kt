@@ -6,6 +6,7 @@ package com.shub39.grit.app
 
 import android.content.Context
 import android.os.Environment
+import android.provider.OpenableColumns
 import com.shub39.grit.shared.ui.assistant.AssistantController
 import com.shub39.grit.shared.ui.assistant.AssistantModelState
 import com.shub39.grit.shared.ui.assistant.LocalDatasetFile
@@ -46,6 +47,52 @@ class AndroidAssistantController(context: Context) : AssistantController {
             )
         }
         scope.launch { refreshDatasets() }
+    }
+
+    override fun importDatasetFiles(uris: List<String>) {
+        if (uris.isEmpty()) return
+        scope.launch {
+            datasetDirectory.mkdirs()
+            var imported = 0
+            uris.forEach { value ->
+                runCatching {
+                    val uri = Uri.parse(value)
+                    val displayName = appContext.contentResolver.query(
+                        uri,
+                        arrayOf(OpenableColumns.DISPLAY_NAME),
+                        null,
+                        null,
+                        null,
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getString(0) else null
+                    } ?: "knowledge-file-${imported + 1}"
+                    val safeName = File(displayName).name.replace(Regex("[/\\\\\\\\\\\\]"), "_")
+                    var target = File(datasetDirectory, safeName.ifBlank { "knowledge-file-${imported + 1}" })
+                    if (target.exists()) {
+                        val base = target.nameWithoutExtension
+                        val extension = target.extension
+                        var suffix = 2
+                        do {
+                            val candidate = if (extension.isBlank()) "${base}_${suffix}" else "${base}_${suffix}.${extension}"
+                            target = File(datasetDirectory, candidate)
+                            suffix++
+                        } while (target.exists())
+                    }
+                    val input = appContext.contentResolver.openInputStream(uri) ?: error("File could not be opened")
+                    input.use { source ->
+                        target.outputStream().use { destination -> source.copyTo(destination) }
+                    }
+                    imported++
+                }
+            }
+            refreshDatasets()
+            mutableState.update {
+                it.copy(
+                    status = if (imported > 0) "${imported} dataset files added." else "No files were added.",
+                    error = if (imported > 0) null else "Please choose readable CSV, JSON, JSONL or text files.",
+                )
+            }
+        }
     }
 
     override fun ask(question: String) {
