@@ -8,7 +8,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -282,7 +281,7 @@ class LocalDatasetResponseGenerator {
         private val QUESTION_KEYS = setOf("question", "questions", "q", "prompt", "query", "input", "instruction", "प्रश्न")
         private val ANSWER_KEYS = setOf("answer", "answers", "a", "response", "output", "solution", "completion", "उत्तर")
         private val KEYWORD_KEYS = setOf("keywords", "keyword", "tags", "topic", "topics", "category")
-        private val HINDI_QUESTION_KEYS = setOf("questionhi", "hind iquestion".replace(" ", ""), "hindiprompt", "प्रश्नहिंदी")
+        private val HINDI_QUESTION_KEYS = setOf("questionhi", "hindiquestion", "hindiprompt", "प्रश्नहिंदी")
         private val HINDI_ANSWER_KEYS = setOf("answerhi", "hindianswer", "उत्तरहिंदी")
         private val QUESTION_LINE = Regex("(?i)^(?:q|question|प्रश्न)\\s*[:：]\\s*(.*)$")
         private val ANSWER_LINE = Regex("(?i)^(?:a|answer|उत्तर|समाधान)\\s*[:：]\\s*(.*)$")
