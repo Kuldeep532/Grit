@@ -117,6 +117,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
                         it.copy(
                             generating = false,
                             reply = result.text,
+                            answerSourceFile = result.sourceFile,
                             status = "A local answer is ready.",
                             error = null,
                         )
@@ -147,7 +148,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     }
 
     override fun clearReply() {
-        mutableState.update { it.copy(reply = "", error = null) }
+        mutableState.update { it.copy(reply = "", answerSourceFile = null, error = null) }
     }
 
     fun release() {
