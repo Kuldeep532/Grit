@@ -1,10 +1,7 @@
 name: Build and Release on Github
 
 on:
-  push:
-    branches:
-      - master
-  workflow_dispatch: { }
+  workflow_dispatch: {}
 
 permissions:
   contents: write
