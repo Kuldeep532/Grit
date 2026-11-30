@@ -59,8 +59,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun GritNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
-    onOpenContentProtection: () -> Unit,
-    onOpenAccount: () -> Unit,
+    onOpenContentProtection: () -> Unit = {},
+    onOpenAccount: () -> Unit = {},
 ) {
     val globalVM = koinViewModel<MainViewModel>()
     val globalState by globalVM.state.collectAsStateWithLifecycle()
