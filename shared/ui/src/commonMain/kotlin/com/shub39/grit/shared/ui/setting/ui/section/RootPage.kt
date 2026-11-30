@@ -162,9 +162,9 @@ fun RootPage(
                         )
 
                         ListItem(
-                            content = { Text(text = "Nexus Assistant") },
+                            content = { Text(text = "Assistant") },
                             supportingContent = {
-                                Text(text = "Sign in to ask everyday questions with Google Gemini in Hindi or English")
+                                Text(text = "Ask everyday questions in Hindi or English")
                             },
                             trailingContent = {
                                 Icon(
@@ -179,26 +179,9 @@ fun RootPage(
                         )
 
                         ListItem(
-                            content = { Text(text = "Charging Focus") },
-                            supportingContent = {
-                                Text(text = "Open a voluntary focus screen with Android screen pinning")
-                            },
-                            trailingContent = {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.arrow_forward),
-                                    contentDescription = "Open Charging Focus",
-                                )
-                            },
-                            colors = listItemColors(),
-                            modifier = Modifier.clip(middleItemShape()).clickable {
-                                onNavigateToChargingFocus()
-                            },
-                        )
-
-                        ListItem(
                             content = { Text(text = "Remind me when charging") },
                             supportingContent = {
-                                Text(text = "Show a notification when the charger is connected")
+                                Text(text = "Get a reminder when you connect your charger. Open Charging Focus from Tools.")
                             },
                             trailingContent = {
                                 ExpressiveSwitch(
