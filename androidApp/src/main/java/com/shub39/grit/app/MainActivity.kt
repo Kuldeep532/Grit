@@ -160,6 +160,9 @@ class MainActivity : FragmentActivity() {
                     onOpenAccount = {
                         startActivity(Intent(this@MainActivity, AccountActivity::class.java))
                     },
+                    onOpenTrustedCommitment = {
+                        startActivity(Intent(this@MainActivity, TrustedCommitmentActivity::class.java))
+                    },
                 )
             } else if (showContent) {
                 GritTheme(theme = state.theme) {
