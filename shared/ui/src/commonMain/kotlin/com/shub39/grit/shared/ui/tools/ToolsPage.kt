@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +43,13 @@ fun ToolsPage(
     onRemovePlanLater: (Int) -> Unit,
     onRemoveRelease: (Int) -> Unit,
     onSaveNextStep: (String) -> Unit,
+    onSaveFocusGoal: (String) -> Unit,
+    onSaveFocusStepOne: (String) -> Unit,
+    onSaveFocusStepTwo: (String) -> Unit,
+    onSaveFocusStepThree: (String) -> Unit,
+    onSaveFocusNextNote: (String) -> Unit,
+    onSaveFocusEnergy: (String) -> Unit,
+    onSaveFocusDuration: (Int) -> Unit,
     onOpenChargingFocus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -63,6 +71,17 @@ fun ToolsPage(
 
         when (openTool) {
             "decision" -> DecisionLensContent(onBack = { openTool = "" })
+            "focus" -> FocusEnvironmentContent(
+                state = state,
+                onBack = { openTool = "" },
+                onSaveGoal = onSaveFocusGoal,
+                onSaveStepOne = onSaveFocusStepOne,
+                onSaveStepTwo = onSaveFocusStepTwo,
+                onSaveStepThree = onSaveFocusStepThree,
+                onSaveNextNote = onSaveFocusNextNote,
+                onSaveEnergy = onSaveFocusEnergy,
+                onSaveDuration = onSaveFocusDuration,
+            )
             "reset" -> DailyResetContent(
                 state = state,
                 onBack = { openTool = "" },
@@ -95,9 +114,9 @@ fun ToolsPage(
                     number = "03",
                     title = "Focus Environment",
                     description = "Create a focus setup around your time, energy and work style.",
-                    status = "Coming soon",
-                    enabled = false,
-                    onClick = {},
+                    status = "Ready to use",
+                    enabled = true,
+                    onClick = { openTool = "focus" },
                 )
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -359,5 +378,90 @@ private fun ResetListCard(
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun FocusEnvironmentContent(
+    state: ToolsState,
+    onBack: () -> Unit,
+    onSaveGoal: (String) -> Unit,
+    onSaveStepOne: (String) -> Unit,
+    onSaveStepTwo: (String) -> Unit,
+    onSaveStepThree: (String) -> Unit,
+    onSaveNextNote: (String) -> Unit,
+    onSaveEnergy: (String) -> Unit,
+    onSaveDuration: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        OutlinedButton(onClick = onBack) { Text("Back to tools") }
+        Text("Focus Environment", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Prepare a simple, realistic work session. Choose one goal, break it into small steps and set a pace that suits your energy.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("What do you want to focus on?", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    value = state.focusGoal,
+                    onValueChange = onSaveGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("One main goal") },
+                    placeholder = { Text("For example: finish the first draft") },
+                    minLines = 2,
+                    maxLines = 3,
+                )
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Break it into small steps", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(value = state.focusStepOne, onValueChange = onSaveStepOne, modifier = Modifier.fillMaxWidth(), label = { Text("Step 1") }, singleLine = true)
+                OutlinedTextField(value = state.focusStepTwo, onValueChange = onSaveStepTwo, modifier = Modifier.fillMaxWidth(), label = { Text("Step 2") }, singleLine = true)
+                OutlinedTextField(value = state.focusStepThree, onValueChange = onSaveStepThree, modifier = Modifier.fillMaxWidth(), label = { Text("Step 3") }, singleLine = true)
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Choose your energy level", style = MaterialTheme.typography.titleMedium)
+                Text("Pick the pace that feels comfortable. You can change it at any time.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Low", "Steady", "High").forEach { level ->
+                        FilterChip(selected = state.focusEnergy == level, onClick = { onSaveEnergy(level) }, label = { Text(level) })
+                    }
+                }
+                Text("Suggested focus time", style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(15, 25, 45).forEach { minutes ->
+                        FilterChip(selected = state.focusDuration == minutes, onClick = { onSaveDuration(minutes) }, label = { Text("$minutes minutes") })
+                    }
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A note for later", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    value = state.focusNextNote,
+                    onValueChange = onSaveNextNote,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("What should you remember?") },
+                    minLines = 2,
+                    maxLines = 3,
+                )
+                Text("Your focus setup is saved automatically on this device. It works offline.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Text(
+            "Your plan is a guide, not a strict schedule. Start with the next small step and adjust when needed.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
