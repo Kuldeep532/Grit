@@ -25,8 +25,8 @@ fun MorePage(state: AccountState, onNavigateToLogin: () -> Unit, onNavigateToPro
             if (state.isAuthenticated) {
                 ListItem(content = { Text("Your profile") }, supportingContent = { Text(state.email ?: "Signed in") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToProfile))
             } else {
-                ListItem(content = { Text(if (state.initializing) "Getting your account ready..." else "You are using Guest Mode") }, supportingContent = { Text("You can use tasks, habits and Momentum without an account. Sign in only if you want to use Nexus Assistant.") })
-                ListItem(content = { Text("Sign in or create an account") }, supportingContent = { Text("Use your email address to access Nexus Assistant") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToLogin))
+                ListItem(content = { Text(if (state.initializing) "Getting your account ready..." else "You are using Guest Mode") }, supportingContent = { Text("You can use tasks, habits, Momentum and the Offline Solution Assistant without an account.") })
+                ListItem(content = { Text("Sign in or create an account") }, supportingContent = { Text("Sign in is optional for account features.") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToLogin))
             }
         }
         Text("APP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -39,6 +39,6 @@ fun MorePage(state: AccountState, onNavigateToLogin: () -> Unit, onNavigateToPro
                 ListItem(content = { Text("About Us") }, supportingContent = { Text("Version, credits and open-source acknowledgements") }, trailingContent = { Text("Open") }, modifier = Modifier.clickable(onClick = onNavigateToAbout))
             }
         }
-        Text("You can use Nexus Life without an account. Your tasks, habits and focus plan stay on this device. Sign in only to use Nexus Assistant.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("You can use Nexus Life without an account. Your tasks, habits, focus plan and Assistant questions stay on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
