@@ -365,8 +365,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToChargingFocus = onOpenChargingFocus,
             onRequestNotificationPermission = onRequestNotificationPermission,
             onNavigateToLocalAssistant = {
-                if (authState.isAuthenticated) topLevelBackStack.add(LocalAssistant)
-                else topLevelBackStack.add(Login)
+                topLevelBackStack.add(LocalAssistant)
             },
         )
     }
@@ -426,7 +425,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateBack = { topLevelBackStack.removeLast() },
             sections = listOf(
                 "Who operates the app" to "Nexus Life is developed by Kuldeep Kumar Yadav and provided under the project name Kuldeep Digital Services.",
-                "Your information and Assistant" to "Tasks, habits, reminders, preferences, Momentum plans and Daily Reset notes are stored on your device. If you use Assistant, your question is sent to the Nexus Life online service, which uses Supabase, and Google Gemini prepares the reply. An email and password account is required for Assistant. A random app installation reference and daily question count are used to apply the free limit. Google may process submitted prompts under the terms of its Gemini service. If you export a backup, it is saved or shared only through the destination you choose. Do not submit passwords, payment details or highly sensitive personal information.",
+                "Your information and Assistant" to "Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and Assistant questions are processed on your device. Assistant searches the local question-and-answer files you add; it does not send your questions to an online AI service. If you export a backup, it is saved or shared only through the destination you choose. Do not include passwords or payment details in your personal notes.",
                 "Reminders, voice announcements and Charging Focus" to "Reminders are scheduled on your phone. Voice Announcements use the speech service already installed on your device and do not need microphone access. You can open Charging Focus from Tools. If you turn on its reminder and allow notifications, your phone can show a reminder when the charger is connected. Charging Focus keeps its own screen in front only when you choose to start it; it does not lock the whole phone, and you can leave using your phone screen-pinning controls.",
                 "App usage information" to "The Google Play edition may collect app usage information, app version and subscription status to help improve the experience. The free and open-source edition does not send these analytics events. The analytics provider handles this information under its own privacy policy.",
                 "Subscriptions and payments" to "If subscriptions become available, purchases are handled through Google Play and its payment partners. Nexus Life does not store your payment card or bank details.",
@@ -446,7 +445,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
                 "Acceptance" to "By installing or using Nexus Life, you agree to these terms. If you do not agree, please stop using the app.",
                 "Who provides Nexus Life" to "Nexus Life is developed by Kuldeep Kumar Yadav and provided under the project name Kuldeep Digital Services.",
                 "Purpose of the app" to "Nexus Life provides tools for personal task planning, habit tracking, reminders, analytics and backup. You are responsible for the accuracy of the information you enter and for deciding how to use reminders and other features.",
-                "Assistant access" to "Assistant requires an email and password account. You can continue using tasks, habits, Tools, reminders and other local features without signing in. Questions sent to Assistant are processed by our online service and Google Gemini.",
+                "Assistant access" to "Assistant works offline and does not require an account. It uses the question-and-answer files stored in your selected local knowledge folder. Answers depend on the quality and coverage of those files.",
                 "No professional advice" to "Nexus Life is a personal organisation tool. It does not provide medical, mental health, legal, financial or emergency services. Do not rely on it as a substitute for professional advice or urgent assistance.",
                 "Your data and backups" to "You are responsible for keeping your device secure and maintaining copies of important exported backups. The app cannot guarantee that data will remain available after device loss, app removal, operating system changes or storage failure.",
                 "Reminders and Charging Focus" to "Reminder delivery depends on your phone settings and notification permission. Your phone may delay reminders to save battery. Charging Focus can keep its own screen in front when you choose to start it, but it does not lock the whole phone and can be left using your phone controls. Voice announcements depend on the speech voices installed on your device. Delivery cannot be guaranteed in every circumstance.",
