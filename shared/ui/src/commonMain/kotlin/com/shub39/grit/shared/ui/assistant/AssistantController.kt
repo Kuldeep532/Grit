@@ -16,6 +16,7 @@ data class AssistantModelState(
     val reply: String = "",
     val status: String = "The offline AI model will download over Wi-Fi.",
     val error: String? = null,
+    val retryAllowed: Boolean = true,
 )
 
 interface AssistantController {
