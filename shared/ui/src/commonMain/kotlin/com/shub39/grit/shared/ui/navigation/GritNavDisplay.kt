@@ -73,6 +73,7 @@ fun GritNavDisplay(
     onOpenChargingFocus: () -> Unit = {},
     onRequestNotificationPermission: () -> Unit = {},
     assistantController: AssistantController? = null,
+    onAddAssistantDatasetFiles: () -> Unit = {},
     authController: AuthController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
@@ -195,6 +196,7 @@ fun GritNavDisplay(
                                     onOpenChargingFocus = onOpenChargingFocus,
                                     onRequestNotificationPermission = onRequestNotificationPermission,
                                     assistantController = assistantController,
+                                    onAddAssistantDatasetFiles = onAddAssistantDatasetFiles,
                                     authController = authController,
                                     authState = authState,
                                 )
@@ -313,6 +315,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
     onOpenChargingFocus: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     assistantController: AssistantController?,
+    onAddAssistantDatasetFiles: () -> Unit,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         MorePage(
@@ -375,6 +378,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateBack = { topLevelBackStack.removeLast() },
             modifier = Modifier.background(colorScheme.background),
             assistantController = assistantController,
+            onAddDatasetFiles = onAddAssistantDatasetFiles,
         )
     }
 
