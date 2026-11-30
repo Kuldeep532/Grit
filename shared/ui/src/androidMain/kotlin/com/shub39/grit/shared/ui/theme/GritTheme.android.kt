@@ -59,7 +59,7 @@ actual fun GritTheme(theme: Theme, content: @Composable (() -> Unit)) {
 
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
+        motionScheme = MotionScheme.standard(),
         typography = provideTypography(theme.font.toFontRes()),
         content = content,
     )
