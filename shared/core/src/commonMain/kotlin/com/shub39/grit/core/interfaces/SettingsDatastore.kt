@@ -71,4 +71,13 @@ interface SettingsDatastore {
     suspend fun setSessionEnergy(value: String)
     fun getSessionDurationFlow(): Flow<Int>
     suspend fun setSessionDuration(value: Int)
+
+    fun getDailyResetActNowFlow(): Flow<String>
+    suspend fun setDailyResetActNow(value: String)
+    fun getDailyResetPlanLaterFlow(): Flow<String>
+    suspend fun setDailyResetPlanLater(value: String)
+    fun getDailyResetReleaseFlow(): Flow<String>
+    suspend fun setDailyResetRelease(value: String)
+    fun getDailyResetNextStepFlow(): Flow<String>
+    suspend fun setDailyResetNextStep(value: String)
 }
