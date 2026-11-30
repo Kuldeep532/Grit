@@ -81,7 +81,7 @@ create or replace function public.nexus_life_guard_trusted_invite_update()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $nexus_life$
 begin
     if new.owner_user_id is distinct from old.owner_user_id
        or new.invited_email is distinct from old.invited_email
@@ -102,7 +102,7 @@ begin
 
     return new;
 end;
-$;
+$nexus_life$;
 
 create trigger nexus_life_guard_trusted_invite_update
     before update on public.nexus_life_trusted_invites
