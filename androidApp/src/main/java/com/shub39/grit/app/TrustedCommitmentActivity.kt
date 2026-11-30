@@ -85,6 +85,7 @@ private data class CommitmentRecord(
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
     val status: String,
+    @SerialName("created_at") val createdAt: String,
 )
 
 @Serializable
@@ -237,7 +238,7 @@ private fun TrustedCommitmentScreen(onOpenAccount: () -> Unit) {
                                     type = "text/plain"
                                     putExtra(
                                         Intent.EXTRA_TEXT,
-                                        "Please join me as a trusted person in Nexus Life. Open the app, sign in with $userEmail, and enter this invitation code: $code",
+                                        "Please join me as a trusted person in Nexus Life. Open the app, sign in using $userEmail, open Settings, then Trusted Person and 24-hour Commitment. Accept the invitation shown there. Confirmation code: $code",
                                     )
                                 }
                                 context.startActivity(Intent.createChooser(share, "Share invitation"))
