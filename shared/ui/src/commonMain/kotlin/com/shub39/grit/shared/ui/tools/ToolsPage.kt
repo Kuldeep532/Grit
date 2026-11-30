@@ -536,6 +536,7 @@ private fun FocusEnvironmentContent(
         mutableStateOf(state.focusSessionRemainingSeconds.takeIf { it > 0 } ?: state.focusDuration * 60)
     }
     var isRunning by rememberSaveable { mutableStateOf(state.focusSessionEndAt > 0L) }
+    var activeEndAt by rememberSaveable { mutableStateOf(state.focusSessionEndAt) }
     var hasStarted by rememberSaveable {
         mutableStateOf(state.focusSessionEndAt > 0L || state.focusSessionRemainingSeconds > 0 || state.focusSessionCompleted)
     }
@@ -544,6 +545,7 @@ private fun FocusEnvironmentContent(
     LaunchedEffect(state.focusSessionEndAt, state.focusSessionRemainingSeconds, state.focusSessionCompleted, state.focusDuration) {
         sessionCompleted = state.focusSessionCompleted
         if (state.focusSessionEndAt > 0L) {
+            activeEndAt = state.focusSessionEndAt
             hasStarted = true
             isRunning = true
             while (true) {
@@ -561,6 +563,7 @@ private fun FocusEnvironmentContent(
                 delay(1_000)
             }
         } else {
+            activeEndAt = 0L
             isRunning = false
             remainingSeconds = state.focusSessionRemainingSeconds.takeIf { it > 0 }
                 ?: if (state.focusSessionCompleted) 0 else state.focusDuration * 60
@@ -675,12 +678,14 @@ private fun FocusEnvironmentContent(
                     Button(
                         onClick = {
                             val remaining = (
-                                (state.focusSessionEndAt - Clock.System.now().toEpochMilliseconds() + 999L) / 1_000L
+                                (activeEndAt - Clock.System.now().toEpochMilliseconds() + 999L) / 1_000L
                             ).coerceAtLeast(0L).toInt()
+                            activeEndAt = 0L
                             isRunning = false
                             hasStarted = remaining > 0
+                            sessionCompleted = remaining == 0
                             remainingSeconds = remaining
-                            onSaveTimer(0L, remaining, false)
+                            onSaveTimer(0L, remaining, remaining == 0)
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -688,7 +693,9 @@ private fun FocusEnvironmentContent(
                     }
                     OutlinedButton(
                         onClick = {
+                            activeEndAt = 0L
                             isRunning = false
+                            activeEndAt = 0L
                             hasStarted = false
                             sessionCompleted = false
                             remainingSeconds = state.focusDuration * 60
@@ -700,6 +707,7 @@ private fun FocusEnvironmentContent(
                     Button(
                         onClick = {
                             val endAt = Clock.System.now().toEpochMilliseconds() + remainingSeconds * 1_000L
+                            activeEndAt = endAt
                             isRunning = true
                             onSaveTimer(endAt, remainingSeconds, false)
                         },
@@ -724,6 +732,7 @@ private fun FocusEnvironmentContent(
                             sessionCompleted = false
                             isRunning = true
                             val endAt = Clock.System.now().toEpochMilliseconds() + remainingSeconds * 1_000L
+                            activeEndAt = endAt
                             onSaveTimer(endAt, remainingSeconds, false)
                         },
                         modifier = Modifier.fillMaxWidth(),
