@@ -78,6 +78,8 @@ fun ToolsPage(
         when (openTool) {
             "guide" -> LifeGuideContent(
                 suggestions = state.lifeGuideSuggestions,
+                focusEnergy = state.focusEnergy,
+                focusDuration = state.focusDuration,
                 onBack = { openTool = "" },
                 onUseSuggestion = { title -> onUseLifeGuideSuggestion(title); openTool = "focus" },
             )
@@ -436,6 +438,8 @@ private fun CompletedResetCard(
 @Composable
 private fun LifeGuideContent(
     suggestions: List<LifeGuideSuggestion>,
+    focusEnergy: String,
+    focusDuration: Int,
     onBack: () -> Unit,
     onUseSuggestion: (String) -> Unit,
 ) {
@@ -453,6 +457,7 @@ private fun LifeGuideContent(
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Your next helpful steps", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text("Your current pace: $focusEnergy energy · $focusDuration minutes", style = MaterialTheme.typography.labelLarge)
                 Text(
                     "These are suggestions, not instructions. Choose what makes sense for your day.",
                     style = MaterialTheme.typography.bodySmall,
