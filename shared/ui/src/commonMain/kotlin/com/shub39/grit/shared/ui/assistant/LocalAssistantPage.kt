@@ -56,16 +56,19 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask in Hindi or English. Nexus Assistant first checks its small built-in guidance. If it cannot answer, choose a trusted website to search your question. No AI account or API is needed.",
+            text = "Ask in Hindi or English. Answers appear here inside Nexus Life. The assistant checks its built-in offline guidance first. It does not open a website unless it cannot find a suitable answer and you choose a source.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
         OutlinedTextField(
             value = question,
-            onValueChange = { question = it },
+            onValueChange = {
+                question = it
+                answer = null
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Your question") },
-            placeholder = { Text("For example: How can I build a daily habit?") },
+            placeholder = { Text("Ask a question in Hindi or English") },
             minLines = 3,
             maxLines = 5,
         )
@@ -88,65 +91,44 @@ fun LocalAssistantPage(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = if (result.matched) "Answer from the built-in guidance" else "No built-in answer found",
+                        text = if (result.matched) "Answer" else "I could not find a reliable answer",
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(text = result.text, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = if (result.matched) "Related references" else "You can check these trusted websites",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    result.sourceNames.forEach { sourceName ->
-                        val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
-                        if (source != null) {
-                            TextButton(onClick = {
-                                uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question))
-                            }) {
-                                Text("Search ${source.name} for this question")
+
+                    if (result.matched) {
+                        if (result.sourceNames.isNotEmpty()) {
+                            Text(
+                                text = "Reference: ${result.sourceNames.joinToString()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "If you want, you can check a trusted source. Your question is shared only after you choose one.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        result.sourceNames.take(4).forEach { sourceName ->
+                            val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
+                            if (source != null) {
+                                TextButton(
+                                    onClick = {
+                                        uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question))
+                                    },
+                                ) {
+                                    Text("Search ${source.name}")
+                                }
                             }
                         }
                     }
-                    Text(
-                        text = "Your question is sent to the selected website or search provider only when you tap one of these links.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Trusted reference websites",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = "External search is optional. The app makes no automatic web request. When you tap a source, your question opens in that website's search page or a site-specific web search.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-
-        LocalAssistantLibrary.sources.forEach { source ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    TextButton(
-                        onClick = { uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question)) },
-                        enabled = question.isNotBlank(),
-                    ) {
-                        Text("Search ${source.name}")
-                    }
-                    Text(
-                        text = source.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
-                    )
-                }
-            }
-        }
-
-        Text(
-            text = "This assistant is not a generative AI. External search opens a website; it does not guarantee that the website will provide a direct answer. Check the source, date and reliability. For medical, legal, financial or time-sensitive questions, use qualified professionals or official sources.",
+            text = "Offline guidance is available without an account or AI service. A full generative AI model is not connected yet. The assistant will not guess when it cannot find a reliable answer.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
