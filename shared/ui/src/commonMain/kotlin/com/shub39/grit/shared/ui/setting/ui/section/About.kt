@@ -257,7 +257,7 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                         }
                     }
                     Text(
-                        text = "Project: Kuldeep Digital Services",
+                        text = "Operated by: Kuldeep Digital Services",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 80.dp, top = 4.dp),
