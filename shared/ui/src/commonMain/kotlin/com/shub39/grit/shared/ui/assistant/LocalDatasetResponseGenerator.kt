@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -171,7 +172,11 @@ class LocalDatasetResponseGenerator {
 
     private fun value(obj: JsonObject, keys: Set<String>): String? {
         val entry = obj.entries.firstOrNull { normalizeKey(it.key) in keys } ?: return null
-        return runCatching { entry.value.jsonPrimitive.contentOrNull }.getOrNull()
+        return when (val field = entry.value) {
+            is JsonPrimitive -> field.contentOrNull
+            is JsonArray -> field.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.joinToString(" ").takeIf { it.isNotBlank() }
+            else -> null
+        }
     }
 
     private fun parseCsv(text: String, source: String): List<LocalQuestionAnswer> {
@@ -278,8 +283,8 @@ class LocalDatasetResponseGenerator {
         private const val MINIMUM_MATCH = 0.25
         private val TOKEN_REGEX = Regex("[\\p{L}\\p{N}]+")
         private val STOP_WORDS = setOf("the", "and", "for", "with", "from", "that", "this", "what", "when", "where", "how", "can", "you", "your", "are", "was", "हो", "है", "का", "की", "के", "में", "और", "क्या", "कैसे")
-        private val QUESTION_KEYS = setOf("question", "questions", "q", "prompt", "query", "input", "instruction", "प्रश्न")
-        private val ANSWER_KEYS = setOf("answer", "answers", "a", "response", "output", "solution", "completion", "उत्तर")
+        private val QUESTION_KEYS = setOf("question", "questions", "questionen", "questionenglish", "q", "prompt", "query", "input", "instruction", "प्रश्न")
+        private val ANSWER_KEYS = setOf("answer", "answers", "answeren", "answerenglish", "a", "response", "output", "solution", "completion", "उत्तर")
         private val KEYWORD_KEYS = setOf("keywords", "keyword", "tags", "topic", "topics", "category")
         private val HINDI_QUESTION_KEYS = setOf("questionhi", "questionhindi", "hindiquestion", "hindiprompt", "प्रश्नहिंदी")
         private val HINDI_ANSWER_KEYS = setOf("answerhi", "answerhindi", "hindianswer", "उत्तरहिंदी")
