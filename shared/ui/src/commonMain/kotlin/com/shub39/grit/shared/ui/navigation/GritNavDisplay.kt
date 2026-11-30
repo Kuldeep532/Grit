@@ -62,6 +62,7 @@ fun GritNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
     onOpenChargingFocus: () -> Unit = {},
+    onRequestNotificationPermission: () -> Unit = {},
     assistantController: AssistantController? = null,
 ) {
     val globalVM = koinViewModel<MainViewModel>()
@@ -145,6 +146,7 @@ fun GritNavDisplay(
                                     topLevelBackStack = topLevelBackStack,
                                     globalState = globalState,
                                     onOpenChargingFocus = onOpenChargingFocus,
+                                    onRequestNotificationPermission = onRequestNotificationPermission,
                                     assistantController = assistantController,
                                 )
                             },
@@ -258,6 +260,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
     topLevelBackStack: TopLevelBackStack,
     globalState: MainAppState,
     onOpenChargingFocus: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     assistantController: AssistantController?,
 ) {
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
@@ -276,6 +279,7 @@ private fun EntryProviderScope<Routes>.settingsScreens(
             onNavigateToChangelog = { topLevelBackStack.add(Changelog) },
             onNavigateToAppInfo = { topLevelBackStack.add(About) },
             onNavigateToChargingFocus = onOpenChargingFocus,
+            onRequestNotificationPermission = onRequestNotificationPermission,
             onNavigateToLocalAssistant = { topLevelBackStack.add(LocalAssistant) },
         )
     }
