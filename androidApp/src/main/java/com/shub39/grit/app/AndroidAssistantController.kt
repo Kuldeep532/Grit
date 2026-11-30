@@ -84,6 +84,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
             if (previousId >= 0L) {
                 preferences.edit().remove(KEY_DOWNLOAD_ID).apply()
             }
+            if (modelFile.exists()) modelFile.delete()
             enqueueDownload()
         }
     }
@@ -116,10 +117,18 @@ class AndroidAssistantController(context: Context) : AssistantController {
 
             try {
                 val activeConversation = conversation ?: return@launch
+                val prompt = """
+                    You are Nexus Assistant. Reply in the same language as the user, Hindi or English.
+                    Be clear, accurate and concise. If you are unsure, say so instead of inventing facts.
+                    Do not claim to have searched the internet. For medical, legal or financial topics,
+                    provide general information and recommend checking a qualified professional or official source.
+                    User question: $cleaned
+                """.trimIndent()
                 activeConversation
                     .sendMessageAsync(
-                        cleaned,
+                        prompt,
                         extraContext = mapOf("enable_thinking" to false),
+                        maxOutputToken = 320,
                     )
                     .collect { message ->
                         if (message.role == Role.MODEL) {
