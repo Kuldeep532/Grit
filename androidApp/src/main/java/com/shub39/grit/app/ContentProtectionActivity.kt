@@ -8,6 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,7 +65,10 @@ class ContentProtectionActivity : ComponentActivity() {
                 }
             }
 
-            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text("Content Protection", style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(12.dp))
                 Text("Block many known adult website domains on this phone. Protection uses an on-device list and Android local VPN permission.", style = MaterialTheme.typography.bodyLarge)
