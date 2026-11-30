@@ -24,13 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -41,12 +39,9 @@ fun LocalAssistantPage(
     assistantController: AssistantController? = null,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
-    var localAnswer by remember { mutableStateOf<AssistantAnswer?>(null) }
-    var answerCount by rememberSaveable { mutableIntStateOf(0) }
     val fallbackState = remember { MutableStateFlow(AssistantModelState()) }
     val assistantStateFlow = assistantController?.state ?: fallbackState
     val assistantState by assistantStateFlow.collectAsState()
-    val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
 
     LaunchedEffect(assistantController) {
@@ -67,65 +62,50 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Ask in Hindi or English. When the offline AI model is ready, answers are generated on this phone. Your questions are not sent to an AI server.",
+            text = "Ask your questions in Hindi or English. Answers are generated using Google Gemini. An internet connection is required, and you do not need to sign in.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
-        if (assistantController != null) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text("Offline AI model", style = MaterialTheme.typography.titleMedium)
-                    Text(assistantState.status, style = MaterialTheme.typography.bodyMedium)
-                    if (assistantState.downloading) {
-                        Text(
-                            "Download progress: ${assistantState.progressPercent} percent",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    assistantState.error?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error)
-                        if (assistantState.retryAllowed) {
-                            TextButton(onClick = assistantController::ensureModelDownload) {
-                                Text("Try again")
-                            }
-                        }
-                    }
-                }
-            }
+        Text(
+            text = "Free access includes 5 questions per day. Do not enter passwords, payment details or other sensitive personal information.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        assistantState.remainingQuestions?.let { remaining ->
+            Text(
+                text = "Free questions remaining today: $remaining of ${assistantState.dailyLimit}.",
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
 
         OutlinedTextField(
             value = question,
             onValueChange = {
                 question = it
-                localAnswer = null
                 assistantController?.clearReply()
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Your question") },
             placeholder = { Text("Ask a question in Hindi or English") },
             minLines = 3,
-            maxLines = 5,
+            maxLines = 6,
+            enabled = !assistantState.generating,
         )
 
         Button(
-            onClick = {
-                if (assistantController != null && assistantState.modelDownloaded && assistantState.error == null) {
-                    localAnswer = null
-                    assistantController.ask(question)
-                } else {
-                    localAnswer = LocalAssistantLibrary.answer(question, answerCount)
-                    answerCount += 1
-                }
-            },
-            enabled = question.isNotBlank() && !assistantState.generating && !assistantState.preparing,
+            onClick = { assistantController?.ask(question) },
+            enabled = question.isNotBlank() && !assistantState.generating && assistantController != null,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (assistantState.modelDownloaded && assistantState.error == null) "Ask Nexus Assistant" else "Get offline answer")
+            Text(if (assistantState.generating) "Getting your answer..." else "Ask Nexus Assistant")
+        }
+
+        if (assistantState.generating) {
+            Text(
+                text = "Please wait while your answer is prepared.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
 
         if (assistantState.reply.isNotBlank()) {
@@ -136,54 +116,25 @@ fun LocalAssistantPage(
                 ) {
                     Text("Nexus Assistant", style = MaterialTheme.typography.titleMedium)
                     Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
-                    if (assistantState.generating) {
-                        Text("Preparing answer…", style = MaterialTheme.typography.bodySmall)
-                    }
                 }
             }
         }
 
-        localAnswer?.let { result ->
+        assistantState.error?.let { message ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = if (result.matched) "Offline answer" else "No matching offline answer",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(text = result.text, style = MaterialTheme.typography.bodyLarge)
-                    if (result.sourceNames.isNotEmpty()) {
-                        Text(
-                            text = if (result.matched) {
-                                "References: ${result.sourceNames.joinToString()}"
-                            } else {
-                                "If you need more detail, you can search a trusted source:"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (!result.matched) {
-                        result.sourceNames.take(4).forEach { sourceName ->
-                            val source = LocalAssistantLibrary.sources.firstOrNull { it.name == sourceName }
-                            if (source != null) {
-                                TextButton(onClick = {
-                                    uriHandler.openUri(LocalAssistantLibrary.searchUrl(source, question))
-                                }) {
-                                    Text("Search ${source.name}")
-                                }
-                            }
-                        }
-                    }
+                    Text("Unable to get an answer", style = MaterialTheme.typography.titleMedium)
+                    Text(message, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "The 328 MiB AI model downloads once over Wi-Fi. After that, answers are generated offline on this phone. The model needs enough memory; built-in offline answers remain available on phones that cannot run it.",
+            text = "Your question is sent to Nexus Life's secure server and then to Google Gemini to prepare the answer. The app does not send your Gemini API key from the phone.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
