@@ -13,7 +13,8 @@ Nexus Life uses Kotlin Multiplatform and Compose. Dependencies are selected by t
 ## Life Guide privacy and behaviour
 
 - Suggestions are evaluated on the device. No online AI service or account is required.
-- The guide explains why an item was suggested.
+- The guide explains why an item was suggested and adapts its suggested working pace to the energy level and session duration already selected in Focus Environment.
+- The selected duration is a suggested work block, not an estimate of how long a task will take.
 - It does not create, complete, delete or reschedule tasks and habits.
 - The user always chooses whether to follow a suggestion.
 - The rule set can be expanded later, and an optional on-device model can be evaluated separately if it provides a measurable improvement.
