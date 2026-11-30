@@ -64,6 +64,7 @@ class ContentProtectionVpnService : VpnService() {
             .addDnsServer(DNS_ADDRESS)
             .addRoute(DNS_ADDRESS, 32)
             .establish() ?: run {
+                setProtectionActive(false)
                 stopSelf()
                 return
             }
