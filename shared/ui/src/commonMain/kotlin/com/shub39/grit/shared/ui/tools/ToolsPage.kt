@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import com.shub39.grit.logic.recommendations.LifeGuideSuggestion
@@ -190,7 +192,7 @@ private fun ToolCard(
             Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(status, style = MaterialTheme.typography.labelLarge)
-                if (enabled) Button(onClick = onClick) { Text("Open tool") }
+                if (enabled) Button(onClick = onClick) { Text("Open $title") }
             }
         }
     }
@@ -301,11 +303,11 @@ private fun ScoreCard(
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text("Expected impact: ${impact.toInt()} out of 5")
-            Slider(value = impact, onValueChange = onImpact, valueRange = 1f..5f, steps = 3)
+            Slider(value = impact, onValueChange = onImpact, valueRange = 1f..5f, steps = 3, modifier = Modifier.semantics { contentDescription = "Expected impact, ${impact.toInt()} out of 5" })
             Text("Fits what matters to me: ${fit.toInt()} out of 5")
-            Slider(value = fit, onValueChange = onFit, valueRange = 1f..5f, steps = 3)
+            Slider(value = fit, onValueChange = onFit, valueRange = 1f..5f, steps = 3, modifier = Modifier.semantics { contentDescription = "Fit with personal priorities, ${fit.toInt()} out of 5" })
             Text("Ease of getting started: ${ease.toInt()} out of 5")
-            Slider(value = ease, onValueChange = onEase, valueRange = 1f..5f, steps = 3)
+            Slider(value = ease, onValueChange = onEase, valueRange = 1f..5f, steps = 3, modifier = Modifier.semantics { contentDescription = "Ease of getting started, ${ease.toInt()} out of 5" })
         }
     }
 }
@@ -405,8 +407,8 @@ private fun ResetListCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (onComplete != null) TextButton(onClick = { onComplete(index) }) { Text("Mark done") }
-                        TextButton(onClick = { onRemove(index) }) { Text(actionLabel) }
+                        if (onComplete != null) TextButton(onClick = { onComplete(index) }) { Text("Mark done: $entry") }
+                        TextButton(onClick = { onRemove(index) }) { Text("$actionLabel: $entry") }
                     }
                 }
             }
@@ -430,7 +432,7 @@ private fun CompletedResetCard(
                 entries.forEachIndexed { index, entry ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(entry, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { onRestore(index) }) { Text("Move back") }
+                        TextButton(onClick = { onRestore(index) }) { Text("Move back: $entry") }
                     }
                 }
             }
@@ -643,6 +645,9 @@ private fun FocusEnvironmentContent(
                 )
                 Text(
                     timeLabel,
+                    modifier = Modifier.semantics {
+                        contentDescription = "$minutes minutes and $seconds seconds remaining"
+                    },
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                 )
