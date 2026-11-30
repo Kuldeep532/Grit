@@ -6,17 +6,20 @@ import android.os.Bundle
 import io.github.jan.supabase.handleDeeplinks
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
+import com.shub39.grit.shared.ui.theme.GritTheme
 
 class AccountActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NexusSupabase.client.handleDeeplinks(intent)
         setContent {
-            NexusAuthScreen(
+            GritTheme {
+                NexusAuthScreen(
                 allowGuest = false,
                 onAuthenticated = { finish() },
-                onGuest = { finish() },
-            )
+                    onGuest = { finish() },
+                )
+            }
         }
     }
 
