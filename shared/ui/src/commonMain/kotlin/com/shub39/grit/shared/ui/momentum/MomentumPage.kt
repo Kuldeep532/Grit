@@ -46,6 +46,8 @@ fun MomentumPage(modifier: Modifier = Modifier) {
     var isRunning by rememberSaveable { mutableStateOf(false) }
     var completed by rememberSaveable { mutableStateOf(false) }
 
+    val timerDescription = stringResource(Res.string.focus_timer_accessibility, secondsRemaining / 60, secondsRemaining % 60)
+
     LaunchedEffect(isRunning, secondsRemaining) {
         if (isRunning && secondsRemaining > 0) {
             delay(1_000)
@@ -112,7 +114,7 @@ fun MomentumPage(modifier: Modifier = Modifier) {
                 Text(
                     "${secondsRemaining / 60}:${(secondsRemaining % 60).toString().padStart(2, '0')}",
                     modifier = Modifier.semantics {
-                        contentDescription = stringResource(Res.string.focus_timer_accessibility, secondsRemaining / 60, secondsRemaining % 60)
+                        contentDescription = timerDescription
                     },
                     style = MaterialTheme.typography.displayLarge,
                     fontWeight = FontWeight.Medium,
