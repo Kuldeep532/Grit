@@ -8,6 +8,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.provider.OpenableColumns
+import com.nexuslife.shared.ui.assistant.AssistantChatMessage
 import com.nexuslife.shared.ui.assistant.AssistantController
 import com.nexuslife.shared.ui.assistant.AssistantModelState
 import com.nexuslife.shared.ui.assistant.LocalDatasetFile
@@ -31,6 +32,7 @@ class AndroidAssistantController(context: Context) : AssistantController {
     private val generator = LocalDatasetResponseGenerator()
     private val datasetLock = Any()
     private var variation = 0
+    private var nextMessageId = 1L
 
     private val datasetDirectory: File by lazy {
         val documents = appContext.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
@@ -193,23 +195,35 @@ class AndroidAssistantController(context: Context) : AssistantController {
         val cleanedQuestion = question.trim()
         if (cleanedQuestion.isEmpty() || mutableState.value.generating) return
 
-        scope.launch {
-            mutableState.update {
-                it.copy(
-                    generating = true,
-                    reply = "",
-                    answerSourceFile = null,
-                    error = null,
-                    status = "Looking through your offline knowledge files.",
-                )
-            }
+        val userMessage = AssistantChatMessage(
+            id = nextMessageId++,
+            text = cleanedQuestion,
+            fromAssistant = false,
+        )
+        mutableState.update {
+            it.copy(
+                generating = true,
+                reply = "",
+                answerSourceFile = null,
+                error = null,
+                status = "Looking through your offline knowledge files.",
+                chatMessages = it.chatMessages + userMessage,
+            )
+        }
 
+        scope.launch {
             try {
                 val result = synchronized(datasetLock) {
                     refreshDatasets()
                     generator.answer(cleanedQuestion, variation++)
                 }
                 if (result.matched) {
+                    val assistantMessage = AssistantChatMessage(
+                        id = nextMessageId++,
+                        text = result.text,
+                        fromAssistant = true,
+                        sourceFile = result.sourceFile,
+                    )
                     mutableState.update {
                         it.copy(
                             generating = false,
@@ -217,27 +231,40 @@ class AndroidAssistantController(context: Context) : AssistantController {
                             answerSourceFile = result.sourceFile,
                             status = "A local answer is ready.",
                             error = null,
+                            chatMessages = it.chatMessages + assistantMessage,
                         )
                     }
                 } else {
+                    val fallback = if (mutableState.value.datasetEntries == 0) {
+                        "I don't have any question-and-answer files to search yet. Add a supported knowledge file, then ask me again."
+                    } else {
+                        "I couldn't find a reliable match in the files stored on this phone, so I won't make up an answer. Try asking in a different way or add a matching question and answer to your knowledge files."
+                    }
                     mutableState.update {
                         it.copy(
                             generating = false,
                             status = "No matching local solution was found.",
-                            error = if (it.datasetEntries == 0) {
-                                "No Q&A datasets have been added yet. Add your files to the folder shown below, then try again."
-                            } else {
-                                "I could not find a close enough answer in your local datasets. I will not guess. Add a matching question and answer to your files, then try again."
-                            },
+                            error = fallback,
+                            chatMessages = it.chatMessages + AssistantChatMessage(
+                                id = nextMessageId++,
+                                text = fallback,
+                                fromAssistant = true,
+                            ),
                         )
                     }
                 }
             } catch (_: Exception) {
+                val message = "I couldn't read the local knowledge files. Please check the files and try again."
                 mutableState.update {
                     it.copy(
                         generating = false,
                         status = "Your local files could not be read.",
-                        error = "Please check that the knowledge files are readable and try again.",
+                        error = message,
+                        chatMessages = it.chatMessages + AssistantChatMessage(
+                            id = nextMessageId++,
+                            text = message,
+                            fromAssistant = true,
+                        ),
                     )
                 }
             }
@@ -246,6 +273,18 @@ class AndroidAssistantController(context: Context) : AssistantController {
 
     override fun clearReply() {
         mutableState.update { it.copy(reply = "", answerSourceFile = null, error = null) }
+    }
+
+    override fun clearConversation() {
+        mutableState.update {
+            it.copy(
+                chatMessages = emptyList(),
+                reply = "",
+                answerSourceFile = null,
+                error = null,
+                status = "Conversation cleared. Your offline knowledge files are unchanged.",
+            )
+        }
     }
 
     fun release() {
