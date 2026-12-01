@@ -23,16 +23,7 @@ The three CSV parts are a planned split of the 22.7 MB source file. Each part mu
 
 ## Other files in the archive
 
-These six files are not Q&A knowledge files:
-
-- `Lifestyle_Habit_Dataset.csv`
-- `daily_logs.csv`
-- `weekly_summaries.csv`
-- `Daily_Habit_Tracker.csv`
-- `users.csv`
-- `interventions.csv`
-
-They contain user-linked activity, lifestyle, sleep, stress, mood, or health measurements. They may be useful for a separately designed, carefully reviewed statistical feature, but they should not be mixed into the assistant's factual Q&A library or turned directly into health recommendations. Do not publish raw user-level records in the public repository unless their synthetic/de-identified status and redistribution rights are independently confirmed.
+The original lifestyle and habit archive also contained user-level activity and profile files. Those raw files are not part of the current public branch because their provenance, licence, and de-identification status were not established. Do not re-add them or use them as factual Q&A without a separate privacy and licence review.
 
 ## Source and attribution
 
