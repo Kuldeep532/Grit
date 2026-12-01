@@ -39,6 +39,11 @@ private val assistantSuggestions = listOf(
     "I am feeling unmotivated. What should I do?",
     "How can I improve my productivity?",
     "Analyse my sleep and daily habits.",
+    "मुझे अपना काम समय पर पूरा करने में मदद करें।",
+    "मैं नियमित कैसे बन सकता हूँ?",
+    "आज का दिन कैसे व्यवस्थित करूँ?",
+    "मेरा मन काम में नहीं लग रहा, क्या करूँ?",
+    "मेरी नींद और रोज़ की आदतों का विश्लेषण करें।",
 )
 
 @Composable
@@ -81,7 +86,7 @@ fun LocalAssistantPage(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("A small reminder for today", style = MaterialTheme.typography.titleMedium)
+                Text("A small reminder", style = MaterialTheme.typography.titleMedium)
                 Text(
                     "You don't need to finish everything today. Just take the next meaningful step.",
                     style = MaterialTheme.typography.bodyLarge,
