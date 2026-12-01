@@ -5,6 +5,7 @@
 package com.nexuslife.app
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.OpenableColumns
@@ -14,6 +15,14 @@ import com.nexuslife.shared.ui.assistant.AssistantController
 import com.nexuslife.shared.ui.assistant.AssistantModelState
 import com.nexuslife.shared.ui.assistant.LocalDatasetFile
 import com.nexuslife.shared.ui.assistant.LocalDatasetResponseGenerator
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import java.net.URLEncoder
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipInputStream
@@ -27,6 +36,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlin.math.roundToInt
 
 class AndroidAssistantController(
@@ -37,6 +51,17 @@ class AndroidAssistantController(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val generator = LocalDatasetResponseGenerator()
     private val datasetLock = Any()
+    private val json = Json { ignoreUnknownKeys = true }
+    private val httpClient by lazy {
+        HttpClient(Android) {
+            expectSuccess = false
+            install(HttpTimeout) {
+                requestTimeoutMillis = 8_000
+                connectTimeoutMillis = 5_000
+                socketTimeoutMillis = 8_000
+            }
+        }
+    }
     private var variation = 0
     private var nextMessageId = 1L
 
@@ -61,6 +86,7 @@ class AndroidAssistantController(
         scope.launch {
             installStarterDataset()
             refreshDatasets()
+            refreshDailyQuote()
         }
     }
 
@@ -242,7 +268,7 @@ class AndroidAssistantController(
                     return@launch
                 }
 
-                val result = synchronized(datasetLock) {
+                val localResult = synchronized(datasetLock) {
                     refreshDatasets()
                     val direct = generator.answer(cleanedQuestion, variation++)
                     if (direct.matched) {
@@ -260,19 +286,28 @@ class AndroidAssistantController(
                         }
                     }
                 }
-                if (result.matched) {
+                val webResult = if (!localResult.matched && isSuitableForWikipedia(cleanedQuestion)) {
+                    fetchWikipediaAnswer(cleanedQuestion)
+                } else {
+                    null
+                }
+                val result = localResult
+                if (result.matched || webResult != null) {
+                    val answerText = webResult?.first ?: result.text
                     val assistantMessage = AssistantChatMessage(
                         id = nextMessageId++,
-                        text = result.text,
+                        text = answerText,
                         fromAssistant = true,
                         sourceFile = result.sourceFile,
+                        sourceLabel = if (webResult != null) "Wikipedia" else null,
+                        sourceUrl = webResult?.second,
                     )
                     mutableState.update {
                         it.copy(
                             generating = false,
-                            reply = result.text,
+                            reply = answerText,
                             answerSourceFile = result.sourceFile,
-                            status = "A local answer is ready.",
+                            status = if (webResult != null) "A reference answer is ready." else "A local answer is ready.",
                             error = null,
                             chatMessages = it.chatMessages + assistantMessage,
                         )
@@ -369,6 +404,104 @@ class AndroidAssistantController(
         }
     }
 
+    override fun openSource(url: String) {
+        runCatching {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            appContext.startActivity(intent)
+        }
+    }
+
+    private fun isSuitableForWikipedia(question: String): Boolean {
+        val text = question.lowercase().trim()
+        val personalOrSensitive = listOf(
+            "my ", "me ", "i ", "our ", "we ", "मेरा", "मेरी", "मुझे", "मैं", "हमारा",
+            "health", "medical", "medicine", "symptom", "diagnosis", "treatment", "दवा",
+            "बीमारी", "इलाज", "लक्षण", "नींद", "sleep", "habit", "routine", "आदत",
+            "password", "bank", "account", "private", "personal",
+        )
+        if (personalOrSensitive.any { it in text }) return false
+        val factualStarts = listOf(
+            "what is ", "who is ", "where is ", "when was ", "when did ", "why is ",
+            "explain ", "define ", "meaning of ", "कौन है", "क्या है", "कहाँ है",
+            "कब हुआ", "समझाइए", "समझाएं", "का अर्थ",
+        )
+        return factualStarts.any { text.startsWith(it) } && text.split(Regex("\\s+")).size >= 2
+    }
+
+    private suspend fun fetchWikipediaAnswer(question: String): Pair<String, String>? =
+        runCatching {
+            val languageHost = if (question.any { it in '\\u0900'..'\\u097F' }) "hi" else "en"
+            val query = URLEncoder.encode(question, "UTF-8")
+            val searchUrl = "https://$languageHost.wikipedia.org/w/api.php?action=opensearch&search=$query&limit=1&namespace=0&format=json"
+            val searchResponse = httpClient.get(searchUrl) {
+                header(HttpHeaders.UserAgent, USER_AGENT)
+            }
+            if (searchResponse.status.value !in 200..299) return@runCatching null
+            val search = json.parseToJsonElement(searchResponse.bodyAsText()).jsonArray
+            val title = search.getOrNull(1)?.jsonArray?.firstOrNull()?.jsonPrimitive?.contentOrNull
+                ?: return@runCatching null
+            val encodedTitle = URLEncoder.encode(title.replace(' ', '_'), "UTF-8")
+            val summaryUrl = "https://$languageHost.wikipedia.org/api/rest_v1/page/summary/$encodedTitle"
+            val summaryResponse = httpClient.get(summaryUrl) {
+                header(HttpHeaders.UserAgent, USER_AGENT)
+            }
+            if (summaryResponse.status.value !in 200..299) return@runCatching null
+            val article = json.parseToJsonElement(summaryResponse.bodyAsText()).jsonObject
+            val extract = article["extract"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            if (extract.length < 80) return@runCatching null
+            val articleTitle = article["title"]?.jsonPrimitive?.contentOrNull ?: title
+            val articleUrl = article["content_urls"]?.jsonObject
+                ?.get("desktop")?.jsonObject?.get("page")?.jsonPrimitive?.contentOrNull
+                ?: "https://$languageHost.wikipedia.org/wiki/$encodedTitle"
+            val concise = extract.take(900).let { text ->
+                if (text.length < extract.length) text.substringBeforeLast(' ').plus("…") else text
+            }
+            "Here is a short reference summary about $articleTitle:\\n\\n$concise" to articleUrl
+        }.getOrNull()
+
+    private fun refreshDailyQuote() {
+        scope.launch {
+            val today = java.time.LocalDate.now().toString()
+            val cacheFile = File(appContext.filesDir, "assistant-cache/quote-$today.txt")
+            val cached = runCatching { cacheFile.readLines(Charsets.UTF_8) }.getOrNull()
+            if (cached != null && cached.size >= 2 && cached[0].isNotBlank()) {
+                mutableState.update {
+                    it.copy(
+                        quoteText = cached[0],
+                        quoteAuthor = cached[1],
+                        quoteSourceUrl = "https://zenquotes.io/",
+                        quoteAttribution = "Inspirational quote provided by ZenQuotes.",
+                    )
+                }
+                return@launch
+            }
+
+            runCatching {
+                val response = httpClient.get("https://zenquotes.io/api/today") {
+                    header(HttpHeaders.UserAgent, USER_AGENT)
+                }
+                if (response.status.value !in 200..299) return@runCatching
+                val quote = json.parseToJsonElement(response.bodyAsText()).jsonArray.firstOrNull()?.jsonObject
+                    ?: return@runCatching
+                val text = quote["q"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                val author = quote["a"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                if (text.isBlank() || author.isBlank()) return@runCatching
+                cacheFile.parentFile?.mkdirs()
+                cacheFile.writeText("$text\\n$author", Charsets.UTF_8)
+                mutableState.update {
+                    it.copy(
+                        quoteText = text,
+                        quoteAuthor = author,
+                        quoteSourceUrl = "https://zenquotes.io/",
+                        quoteAttribution = "Inspirational quote provided by ZenQuotes.",
+                    )
+                }
+            }
+        }
+    }
+
     override fun clearReply() {
         mutableState.update { it.copy(reply = "", answerSourceFile = null, error = null) }
     }
@@ -387,6 +520,7 @@ class AndroidAssistantController(
 
     fun release() {
         scope.cancel()
+        runCatching { httpClient.close() }
     }
 
     private fun refreshDatasets() = synchronized(datasetLock) {
@@ -424,6 +558,7 @@ class AndroidAssistantController(
     }
 
     companion object {
+        private const val USER_AGENT = "NexusLife/6.5 (Android; https://github.com/Kuldeep532/Grit)"
         private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
         private const val MAX_FILE_COUNT = 500
         private const val MAX_TOTAL_DATASET_BYTES = 50L * 1024L * 1024L
