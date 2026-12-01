@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 33 curated bilingual question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or a remote AI model. This is a local retrieval and response-formatting engine, not a large language model. The latest 80 chat messages are saved in the app's private on-device storage so the conversation can continue after reopening the app. Clearing the conversation deletes this local history. It is not uploaded.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 33 curated bilingual question-and-answer entries and the available MedQuAD medical reference part into the local knowledge folder. It then searches those entries together with any files you add. Only `medical_qa_part_02.csv` is currently available; the other planned parts are not included. It does not send prompts to Gemini, Supabase AI functions, or a remote AI model. This is a local retrieval and response-formatting engine, not a large language model. The latest 80 chat messages are saved in the app's private on-device storage so the conversation can continue after reopening the app. Clearing the conversation deletes this local history. It is not uploaded.
 
 ## Where files are stored
 
@@ -8,7 +8,7 @@ Nexus Life creates a folder named:
 
 `NexusLife/KnowledgeBase`
 
-The exact location is shown inside the Assistant. The built-in starter collection is added automatically on first use. Use **Add dataset files** to select one or more additional files from the phone. The app copies them into this folder. You do not need to rename them. You can also add files to the folder with a file manager when the folder is accessible.
+The exact location is shown inside the Assistant. The built-in starter collection and the available medical reference file are added automatically on first use. Use **Add dataset files** to select one or more additional files from the phone. The app copies them into this folder. You do not need to rename them. You can also add files to the folder with a file manager when the folder is accessible.
 
 The Assistant scans the folder when it opens, when **Scan files again** is selected, and before each question. Files in subfolders are scanned too.
 
