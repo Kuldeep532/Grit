@@ -75,21 +75,32 @@ class LocalDatasetResponseGenerator {
 
         val queryTokens = tokens(cleaned)
         if (queryTokens.isEmpty()) return LocalDatasetReply("", false)
+        val expandedQuery = expandConcepts(queryTokens).toSet()
 
         val ranked = entries.map { entry ->
-            val searchable = tokens(
-                listOf(entry.question, entry.hindiQuestion.orEmpty(), entry.keywords.joinToString(" "))
-                    .joinToString(" ")
+            val questionTokens = tokens(
+                listOf(entry.question, entry.hindiQuestion.orEmpty()).joinToString(" ")
             ).toSet()
-            val overlap = queryTokens.count { it in searchable }
-            val phraseBonus = if (normalize(entry.question).contains(normalize(cleaned))) 2 else 0
-            val score = overlap.toDouble() / queryTokens.size + phraseBonus
-            Triple(entry, score, overlap)
+            val searchable = expandConcepts(
+                tokens(
+                    listOf(
+                        entry.question,
+                        entry.hindiQuestion.orEmpty(),
+                        entry.keywords.joinToString(" "),
+                    ).joinToString(" ")
+                )
+            ).toSet()
+            val overlap = expandedQuery.count { it in searchable }
+            val questionOverlap = queryTokens.count { it in questionTokens }
+            val coverage = overlap.toDouble() / expandedQuery.size.coerceAtLeast(1)
+            val exactPhraseBonus = if (normalize(entry.question).contains(normalize(cleaned))) 0.45 else 0.0
+            val questionFocusBonus = questionOverlap.toDouble() / queryTokens.size.coerceAtLeast(1) * 0.25
+            val score = coverage + exactPhraseBonus + questionFocusBonus
+            Triple(entry, score, coverage)
         }.maxByOrNull { it.second } ?: return LocalDatasetReply("", false)
 
-        val (match, _, overlap) = ranked
-        val confidence = (overlap.toDouble() / queryTokens.size).coerceIn(0.0, 1.0)
-        if (overlap == 0 || confidence < MINIMUM_MATCH) return LocalDatasetReply("", false)
+        val (match, _, confidence) = ranked
+        if (confidence < MINIMUM_MATCH) return LocalDatasetReply("", false)
 
         val hindi = cleaned.any { it in '\u0900'..'\u097F' }
         val sourceAnswer = if (hindi) match.hindiAnswer?.takeIf { it.isNotBlank() } ?: match.answer else match.answer
@@ -276,14 +287,56 @@ class LocalDatasetResponseGenerator {
     private fun tokens(value: String): List<String> =
         TOKEN_REGEX.findAll(normalize(value)).map { it.value }.filter { it !in STOP_WORDS && it.length > 1 }.toList()
 
+    private fun expandConcepts(source: List<String>): List<String> =
+        source.flatMap { token -> listOf(token) + CONCEPT_SYNONYMS[token].orEmpty() }.distinct()
+
     private fun normalize(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     private fun normalizeKey(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
 
     companion object {
-        private const val MINIMUM_MATCH = 0.25
+        private const val MINIMUM_MATCH = 0.30
         private val TOKEN_REGEX = Regex("[\\p{L}\\p{N}]+")
-        private val STOP_WORDS = setOf("the", "and", "for", "with", "from", "that", "this", "what", "when", "where", "how", "can", "you", "your", "are", "was", "हो", "है", "का", "की", "के", "में", "और", "क्या", "कैसे")
+        private val STOP_WORDS = setOf(
+            "the", "and", "for", "with", "from", "that", "this", "what", "when", "where",
+            "how", "can", "you", "your", "are", "was", "were", "have", "has", "had", "do",
+            "does", "did", "not", "but", "about", "into", "then", "than", "want", "need",
+            "मुझे", "मेरा", "मेरी", "मेरे", "आप", "आपका", "आपकी", "हो", "है", "का", "की",
+            "के", "में", "और", "क्या", "कैसे", "क्यों", "कब", "कहाँ", "करूँ", "करें",
+        )
+        private val CONCEPT_SYNONYMS = mapOf(
+            "consistent" to listOf("consistency", "habit", "routine", "regular"),
+            "consistency" to listOf("consistent", "habit", "routine", "regular"),
+            "regular" to listOf("consistent", "consistency", "routine"),
+            "routine" to listOf("habit", "daily", "regular", "दिनचर्या", "आदत"),
+            "habit" to listOf("routine", "consistency", "आदत", "नियमितता"),
+            "procrastinating" to listOf("procrastination", "delay", "start", "टालना"),
+            "procrastination" to listOf("delay", "start", "motivation", "टालना"),
+            "lazy" to listOf("motivation", "procrastination", "start", "आलस"),
+            "unmotivated" to listOf("motivation", "start", "आलस", "मन"),
+            "motivation" to listOf("inspired", "start", "energy", "प्रेरणा"),
+            "focus" to listOf("concentration", "attention", "ध्यान", "एकाग्रता"),
+            "concentration" to listOf("focus", "attention", "एकाग्रता"),
+            "productivity" to listOf("productive", "work", "efficiency", "काम"),
+            "productive" to listOf("productivity", "focus", "काम"),
+            "schedule" to listOf("timetable", "plan", "routine", "समय", "योजना"),
+            "timetable" to listOf("schedule", "plan", "समय सारणी"),
+            "plan" to listOf("planning", "schedule", "योजना"),
+            "planning" to listOf("plan", "schedule", "योजना"),
+            "stress" to listOf("pressure", "overwhelmed", "तनाव"),
+            "overwhelmed" to listOf("stress", "pressure", "घबराहट"),
+            "आदत" to listOf("habit", "routine", "नियमितता"),
+            "नियमित" to listOf("regular", "consistent", "consistency"),
+            "नियमितता" to listOf("consistency", "consistent", "habit"),
+            "दिनचर्या" to listOf("routine", "habit", "schedule"),
+            "टालना" to listOf("procrastination", "delay", "procrastinating"),
+            "आलस" to listOf("lazy", "motivation", "unmotivated"),
+            "एकाग्रता" to listOf("focus", "concentration"),
+            "ध्यान" to listOf("focus", "concentration"),
+            "प्रेरणा" to listOf("motivation", "inspired"),
+            "योजना" to listOf("plan", "planning", "schedule"),
+            "तनाव" to listOf("stress", "pressure"),
+        )
         private val QUESTION_KEYS = setOf("question", "questions", "questionen", "questionenglish", "q", "prompt", "query", "input", "instruction", "प्रश्न")
         private val ANSWER_KEYS = setOf("answer", "answers", "answeren", "answerenglish", "a", "response", "output", "solution", "completion", "उत्तर")
         private val KEYWORD_KEYS = setOf("keywords", "keyword", "tags", "topic", "topics", "category")
