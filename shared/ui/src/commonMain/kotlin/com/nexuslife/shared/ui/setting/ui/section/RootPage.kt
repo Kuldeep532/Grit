@@ -353,6 +353,7 @@ fun RootPage(
                         )
                     }
                 }
+            }
 
                 // Changelogs
                 item {
@@ -429,6 +430,7 @@ fun RootPage(
                         )
                     }
                 }
+            }
 
                 // language picker
                 languagePicker(onClick = { showLocalePicker = true })
