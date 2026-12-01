@@ -10,7 +10,7 @@ Nexus Life creates a folder named:
 
 The exact location is shown inside the Assistant. The built-in starter collection and the available medical reference file are added automatically on first use. Use **Add dataset files** to select one or more additional files from the phone. The app copies them into this folder. You do not need to rename them. You can also add files to the folder with a file manager when the folder is accessible.
 
-The Assistant scans the folder when it opens, when **Scan files again** is selected, and before each question. Files in subfolders are scanned too.
+The Assistant scans the folder when it opens and whenever **Scan files again** is selected. Files in subfolders are scanned too. Newly added files are available after you scan again or reopen the Assistant.
 
 ## Supported file contents
 
