@@ -332,7 +332,8 @@ class AndroidAssistantController(
                     }
                     persistConversation()
                 } else {
-                    val fallback = personalConversationFallback(cleanedQuestion) ?: if (mutableState.value.datasetEntries == 0) {
+                    val conversationalReply = personalConversationFallback(cleanedQuestion)
+                    val fallback = conversationalReply ?: if (mutableState.value.datasetEntries == 0) {
                         "I don't have a reliable answer for that yet. You can add a knowledge file, or tell me a little more so I can help you think through the next step."
                     } else {
                         "I couldn't find a reliable match in the files stored on this phone, so I won't make up an answer. Try asking in a different way or tell me a little more about what you need."
@@ -340,8 +341,8 @@ class AndroidAssistantController(
                     mutableState.update {
                         it.copy(
                             generating = false,
-                            status = "No matching local solution was found.",
-                            error = fallback,
+                            status = if (conversationalReply != null) "Ready to continue the conversation." else "No reliable local answer was found.",
+                            error = if (conversationalReply == null) fallback else null,
                             chatMessages = it.chatMessages + AssistantChatMessage(
                                 id = nextMessageId++,
                                 text = fallback,
