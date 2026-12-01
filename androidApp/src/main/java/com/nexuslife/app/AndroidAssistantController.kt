@@ -640,6 +640,7 @@ class AndroidAssistantController(
                     Regex("(?i)^(what is|who is|where is|when was|when did|why is|explain|define|meaning of)\\s+"),
                     "",
                 )
+                .replace(Regex("^(क्या है|कौन है|कहाँ है|कब हुआ|समझाइए|समझाएं)\\s+"), "")
                 .replace(Regex("[?？.!]+$"), "")
                 .replace(Regex("\\s+(क्या है|कौन है|कहाँ है|कब हुआ|का अर्थ)$"), "")
                 .trim()
