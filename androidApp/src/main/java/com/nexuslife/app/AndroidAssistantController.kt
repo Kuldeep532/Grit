@@ -614,6 +614,7 @@ class AndroidAssistantController(
                     )
                 }
             }
+            quoteRefreshStarted = false
         }
     }
 
