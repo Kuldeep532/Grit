@@ -196,5 +196,40 @@
       "answer_hi": "जिस परिणाम तक पहुँचना चाहते हैं, उसे एक वाक्य में लिखें। फिर ऐसा सबसे छोटा स्पष्ट काम चुनें जो आपको उसकी ओर बढ़ाए। अगर फिर भी शुरुआत समझ न आए, तो पहले कदम के लिए ज़रूरी सामग्री या जानकारी तैयार करें। छोटी शुरुआत भी पर्याप्त है।",
       "keywords": "stuck, start, first step, confused, अटकना, शुरुआत, पहला कदम"
     }
-  ]
+  ],
+  {
+    "question": "How can I create a better sleep routine?",
+    "question_hi": "मैं सोने और जागने की बेहतर दिनचर्या कैसे बनाऊँ?",
+    "answer": "Keep your sleep and wake times as consistent as your daily life allows. Create a calm wind-down period, reduce bright screens before bed and avoid planning demanding work for the last few minutes of the day. If sleep problems continue, speak with a healthcare professional.",
+    "answer_hi": "जहाँ तक संभव हो, सोने और जागने का समय नियमित रखें। सोने से पहले शांत होने के लिए थोड़ा समय रखें, तेज़ स्क्रीन की रोशनी कम करें और दिन के आखिरी समय में कठिन काम न रखें। अगर नींद की परेशानी बनी रहे तो स्वास्थ्य विशेषज्ञ से बात करें।",
+    "keywords": "sleep routine, bedtime, wake up, rest, नींद, सोने का समय, जागना"
+  },
+  {
+    "question": "How can I manage my time better?",
+    "question_hi": "मैं अपने समय का बेहतर उपयोग कैसे करूँ?",
+    "answer": "Choose a few priorities instead of filling every hour. Estimate how long each task will take, add a little buffer, and group similar small tasks together. Review your plan once during the day and adjust it when circumstances change.",
+    "answer_hi": "हर घंटे को काम से भरने के बजाय कुछ प्राथमिकताएँ चुनें। हर काम में लगने वाला समय सोच-समझकर तय करें, थोड़ा अतिरिक्त समय रखें और मिलते-जुलते छोटे काम साथ करें। दिन में एक बार योजना देखें और परिस्थिति बदलने पर उसमें बदलाव करें।",
+    "keywords": "time management, schedule, priorities, productivity, समय प्रबंधन, प्राथमिकता"
+  },
+  {
+    "question": "How can I deal with distractions while studying?",
+    "question_hi": "पढ़ाई करते समय ध्यान भटकने से कैसे बचूँ?",
+    "answer": "Decide what you will study before starting. Keep only the required material open, silence non-essential notifications and study in a short focused session. Write unrelated thoughts on a note and return to them after the session.",
+    "answer_hi": "पढ़ाई शुरू करने से पहले तय करें कि क्या पढ़ना है। केवल ज़रूरी सामग्री खुली रखें, गैर-ज़रूरी सूचनाएँ शांत करें और थोड़े समय तक एकाग्र होकर पढ़ें। दूसरे विचार आएँ तो उन्हें नोट कर लें और सत्र के बाद देखें।",
+    "keywords": "study distraction, concentration, focus, learning, पढ़ाई, ध्यान भटकना, एकाग्रता"
+  },
+  {
+    "question": "How do I set a realistic goal?",
+    "question_hi": "मैं वास्तविक और पूरा किया जा सकने वाला लक्ष्य कैसे तय करूँ?",
+    "answer": "Describe the result clearly and give it a time frame. Break it into actions you can control, check whether the time and resources are available, and define a smaller version for difficult days. Review progress regularly rather than expecting a perfect run.",
+    "answer_hi": "लक्ष्य का परिणाम स्पष्ट लिखें और उसके लिए समय तय करें। उसे ऐसे कामों में बाँटें जो आपके नियंत्रण में हों। देखें कि समय और साधन उपलब्ध हैं या नहीं, और कठिन दिनों के लिए लक्ष्य का छोटा रूप तय करें। नियमित रूप से प्रगति देखें, पूर्णता की उम्मीद न रखें।",
+    "keywords": "goal setting, realistic goals, planning, progress, लक्ष्य, योजना, प्रगति"
+  },
+  {
+    "question": "How can I recover after a difficult day?",
+    "question_hi": "कठिन दिन के बाद खुद को फिर से कैसे संभालूँ?",
+    "answer": "Give yourself a little time to pause. Note one thing that went well and one thing you learned, then choose a simple priority for tomorrow. Rest is part of a sustainable routine; you do not need to solve every problem tonight.",
+    "answer_hi": "खुद को थोड़ा रुकने का समय दें। एक बात लिखें जो अच्छी रही और एक बात जो आपने सीखी। फिर कल के लिए एक आसान प्राथमिकता चुनें। आराम भी संतुलित दिनचर्या का हिस्सा है; हर समस्या आज रात ही हल करना ज़रूरी नहीं।",
+    "keywords": "difficult day, recovery, reflection, rest, कठिन दिन, आराम, फिर शुरुआत"
+  }
 ]
