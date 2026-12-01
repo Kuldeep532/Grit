@@ -34,7 +34,6 @@ import grit.shared.ui.generated.resources.Res
 import grit.shared.ui.generated.resources.alarm
 import grit.shared.ui.generated.resources.check_list
 import grit.shared.ui.generated.resources.habits
-import grit.shared.ui.generated.resources.more
 import grit.shared.ui.generated.resources.tools
 import grit.shared.ui.generated.resources.momentum
 import grit.shared.ui.generated.resources.settings
