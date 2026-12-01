@@ -224,7 +224,11 @@ fun LocalAssistantPage(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Button(onClick = onAddDatasetFiles, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onAddDatasetFiles,
+                    enabled = !assistantState.generating,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Text("Add knowledge files")
                 }
                 TextButton(
