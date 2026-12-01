@@ -223,7 +223,7 @@ fun LocalAssistantPage(
         }
 
         Text(
-            "Your messages and knowledge files stay on this phone. No account, paid AI service or internet connection is needed.",
+            "Your conversation history, knowledge files and personal habit records stay on this phone. Only suitable factual reference questions may be sent to Wikipedia when you are online. Chat and personal habit analysis work offline; no account or paid AI service is required.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
