@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 33 reviewed bilingual question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 33 curated bilingual question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or a remote AI model. This is a local retrieval and response-formatting engine, not a large language model. The latest 80 chat messages are saved in the app's private on-device storage so the conversation can continue after reopening the app. Clearing the conversation deletes this local history. It is not uploaded.
 
 ## Where files are stored
 
@@ -72,7 +72,7 @@ The welcome screen includes a built-in offline reminder immediately. When intern
 
 ## Optional factual reference lookup
 
-Local knowledge is always checked first. If there is no reliable local answer, the Assistant may look up a narrowly defined factual question such as "What is photosynthesis?" or "Who is Aryabhata?" through Wikipedia. Personal questions, habit questions and medical questions are excluded from this lookup. The feature requires internet access and sends only the eligible factual question to Wikimedia. The answer is a short article summary, not a newly reasoned response, and it includes a link to the source article. If the lookup fails or no suitable article is found, the Assistant says it could not find a reliable answer.
+Local knowledge is always checked first. If there is no reliable local answer, the Assistant may look up a narrowly defined factual question such as "What is photosynthesis?" or "Who is Aryabhata?" through Wikipedia. Personal and habit questions are excluded, and common medical or sensitive terms are filtered out of this lookup. The feature requires internet access and sends only the eligible factual question to Wikimedia. The answer is a short article summary, not a newly reasoned response, and it includes a link to the source article. If the lookup fails or no suitable article is found, the Assistant says it could not find a reliable answer.
 
 The implementation uses Wikimedia's public search endpoint and page-summary REST endpoint. Wikipedia content is reused under the applicable article licence; users can open the linked source to read the article and its full attribution details. See [Wikimedia REST API documentation](https://www.mediawiki.org/wiki/Wikimedia_REST_API/en) and [API reuse policy](https://www.mediawiki.org/wiki/API:REST_API/Policies).
 
