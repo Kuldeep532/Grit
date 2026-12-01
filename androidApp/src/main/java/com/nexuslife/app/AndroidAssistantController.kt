@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -68,6 +70,10 @@ class AndroidAssistantController(
     @Volatile private var quoteRefreshStarted = false
     private val wikiRequestTimes = mutableListOf<Long>()
 
+    private val conversationFile: File by lazy {
+        File(appContext.filesDir, "assistant-cache/conversation.json")
+    }
+
     private val datasetDirectory: File by lazy {
         val documents = appContext.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
             ?: appContext.filesDir
@@ -88,6 +94,7 @@ class AndroidAssistantController(
         }
         scope.launch {
             installStarterDataset()
+            restoreConversation()
             refreshDatasets()
             refreshDailyQuote()
         }
@@ -248,6 +255,7 @@ class AndroidAssistantController(
 
         scope.launch {
             try {
+                persistConversation()
                 val habitInsight = if (isHabitQuestion(cleanedQuestion)) {
                     runCatching { createHabitInsight(cleanedQuestion) }.getOrNull()
                 } else {
@@ -268,6 +276,7 @@ class AndroidAssistantController(
                             ),
                         )
                     }
+                    persistConversation()
                     return@launch
                 }
 
@@ -321,6 +330,7 @@ class AndroidAssistantController(
                             chatMessages = it.chatMessages + assistantMessage,
                         )
                     }
+                    persistConversation()
                 } else {
                     val fallback = personalConversationFallback(cleanedQuestion) ?: if (mutableState.value.datasetEntries == 0) {
                         "I don't have a reliable answer for that yet. You can add a knowledge file, or tell me a little more so I can help you think through the next step."
@@ -339,6 +349,7 @@ class AndroidAssistantController(
                             ),
                         )
                     }
+                    persistConversation()
                 }
             } catch (_: Exception) {
                 val message = "I couldn't read the local knowledge files. Please check the files and try again."
@@ -354,7 +365,54 @@ class AndroidAssistantController(
                         ),
                     )
                 }
+                persistConversation()
             }
+        }
+    }
+
+    private fun restoreConversation() {
+        runCatching {
+            if (!conversationFile.exists()) return
+            val stored = JSONArray(conversationFile.readText(Charsets.UTF_8))
+            val messages = buildList {
+                for (index in 0 until stored.length()) {
+                    val item = stored.optJSONObject(index) ?: continue
+                    val text = item.optString("text").takeIf { it.isNotBlank() } ?: continue
+                    add(
+                        AssistantChatMessage(
+                            id = item.optLong("id", index.toLong() + 1L),
+                            text = text,
+                            fromAssistant = item.optBoolean("fromAssistant"),
+                            sourceFile = item.optString("sourceFile").takeIf { it.isNotBlank() },
+                            sourceLabel = item.optString("sourceLabel").takeIf { it.isNotBlank() },
+                            sourceUrl = item.optString("sourceUrl").takeIf { it.isNotBlank() },
+                        )
+                    )
+                }
+            }.takeLast(MAX_SAVED_MESSAGES)
+            nextMessageId = (messages.maxOfOrNull { it.id } ?: 0L) + 1L
+            mutableState.update { it.copy(chatMessages = messages) }
+        }
+    }
+
+    private fun persistConversation() {
+        runCatching {
+            val messages = mutableState.value.chatMessages.takeLast(MAX_SAVED_MESSAGES)
+            val stored = JSONArray()
+            messages.forEach { message ->
+                stored.put(
+                    JSONObject().apply {
+                        put("id", message.id)
+                        put("text", message.text.take(MAX_SAVED_MESSAGE_LENGTH))
+                        put("fromAssistant", message.fromAssistant)
+                        message.sourceFile?.let { put("sourceFile", it) }
+                        message.sourceLabel?.let { put("sourceLabel", it) }
+                        message.sourceUrl?.let { put("sourceUrl", it) }
+                    }
+                )
+            }
+            conversationFile.parentFile?.mkdirs()
+            conversationFile.writeText(stored.toString(), Charsets.UTF_8)
         }
     }
 
@@ -573,6 +631,7 @@ class AndroidAssistantController(
                 status = "Conversation cleared. Your offline knowledge files are unchanged.",
             )
         }
+        scope.launch { runCatching { conversationFile.delete() } }
     }
 
     fun release() {
@@ -616,6 +675,8 @@ class AndroidAssistantController(
 
     companion object {
         private const val USER_AGENT = "NexusLife/6.5 (Android; https://github.com/Kuldeep532/Grit)"
+        private const val MAX_SAVED_MESSAGES = 80
+        private const val MAX_SAVED_MESSAGE_LENGTH = 4_000
         private const val MAX_FILE_BYTES = 10L * 1024L * 1024L
         private const val MAX_FILE_COUNT = 500
         private const val MAX_TOTAL_DATASET_BYTES = 50L * 1024L * 1024L
