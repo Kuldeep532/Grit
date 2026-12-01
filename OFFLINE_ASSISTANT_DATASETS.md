@@ -56,7 +56,7 @@ Excel workbooks, PDFs, images, and raw numeric tables without question-and-answe
 ## How an answer is prepared
 
 1. The question is matched against the question and keyword fields in the local files.
-2. A simple word-overlap score selects the closest record. This is keyword matching, not semantic understanding.
+2. A weighted word and concept matcher compares English and Hindi terms, including a small curated synonym map, to select the closest record. This improves paraphrase matching but is still retrieval, not human-level language understanding.
 3. A sentence-level Markov process selects a readable sequence from the matched answer. It only uses sentences already present in that answer.
 4. Hindi or English phrasing templates change the presentation. The answer's factual content is not rewritten into new claims.
 5. A readability check rejects empty, unusually short, excessively long, or symbol-heavy output.
@@ -67,7 +67,18 @@ If there is no close match, the Assistant says that it could not find a reliable
 
 Questions about habits, routines, consistency, streaks, sleep routines, and daily progress can use the habit records already saved in Nexus Life. The Assistant reads the app's own local habit analytics and reports each habit's recorded consistency and current/best streak. This is based on the user's own tracker records, not on the public sample CSV files. No raw habit tracker data is uploaded or bundled as a public training dataset. A sleep-related insight is only available when the user has actually tracked a relevant habit; the Assistant does not infer sleep quality from unrelated records.
 
-The welcome screen also includes a short, built-in offline motivational reminder. It does not currently fetch quotes from an online quote service.
+The welcome screen includes a built-in offline reminder immediately. When internet access is available, the app may fetch the daily quote from the free ZenQuotes endpoint and cache it on the device for that day. The free API requires visible attribution and has a default limit of five requests per 30 seconds; Nexus Life makes at most one daily request and displays a source link. If the request fails, the offline reminder remains available. See [ZenQuotes API documentation](https://docs.zenquotes.io/zenquotes-documentation/).
+
+
+## Optional factual reference lookup
+
+Local knowledge is always checked first. If there is no reliable local answer, the Assistant may look up a narrowly defined factual question such as "What is photosynthesis?" or "Who is Aryabhata?" through Wikipedia. Personal questions, habit questions and medical questions are excluded from this lookup. The feature requires internet access and sends only the eligible factual question to Wikimedia. The answer is a short article summary, not a newly reasoned response, and it includes a link to the source article. If the lookup fails or no suitable article is found, the Assistant says it could not find a reliable answer.
+
+The implementation uses Wikimedia's public search endpoint and page-summary REST endpoint. Wikipedia content is reused under the applicable article licence; users can open the linked source to read the article and its full attribution details. See [Wikimedia REST API documentation](https://www.mediawiki.org/wiki/Wikimedia_REST_API/en) and [API reuse policy](https://www.mediawiki.org/wiki/API:REST_API/Policies).
+
+## What this assistant is not
+
+This feature is not a locally trained neural language model and does not generate unlimited original knowledge. It combines local retrieval, carefully written answer records, a small bilingual concept map, personal habit analytics and optional factual source lookup. It should say when it does not know. Do not use it as a substitute for professional medical, legal or financial advice.
 
 ## Important dataset guidance
 
