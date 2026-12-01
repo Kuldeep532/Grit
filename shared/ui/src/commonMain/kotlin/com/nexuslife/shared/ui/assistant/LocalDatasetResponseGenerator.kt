@@ -20,6 +20,8 @@ data class LocalQuestionAnswer(
     val hindiQuestion: String? = null,
     val hindiAnswer: String? = null,
     val sourceFile: String = "",
+    val sourceLabel: String? = null,
+    val sourceUrl: String? = null,
 )
 
 data class DatasetLoadSummary(
@@ -34,6 +36,8 @@ data class LocalDatasetReply(
     val matched: Boolean,
     val sourceFile: String? = null,
     val confidence: Double = 0.0,
+    val sourceLabel: String? = null,
+    val sourceUrl: String? = null,
 )
 
 class LocalDatasetResponseGenerator {
@@ -125,6 +129,8 @@ class LocalDatasetResponseGenerator {
             matched = true,
             sourceFile = match.sourceFile,
             confidence = confidence,
+            sourceLabel = match.sourceLabel,
+            sourceUrl = match.sourceUrl,
         )
     }
 
@@ -169,6 +175,8 @@ class LocalDatasetResponseGenerator {
                             hindiQuestion = value(element, HINDI_QUESTION_KEYS),
                             hindiAnswer = value(element, HINDI_ANSWER_KEYS),
                             sourceFile = source,
+                            sourceLabel = value(element, SOURCE_KEYS),
+                            sourceUrl = safeHttpUrl(value(element, SOURCE_URL_KEYS)),
                         )
                     )
                 } else {
@@ -201,6 +209,8 @@ class LocalDatasetResponseGenerator {
         val keywordIndex = headers.indexOfFirst { it in KEYWORD_KEYS }
         val hindiQuestionIndex = headers.indexOfFirst { it in HINDI_QUESTION_KEYS }
         val hindiAnswerIndex = headers.indexOfFirst { it in HINDI_ANSWER_KEYS }
+        val sourceIndex = headers.indexOfFirst { it in SOURCE_KEYS }
+        val sourceUrlIndex = headers.indexOfFirst { it in SOURCE_URL_KEYS }
 
         return rows.drop(1).mapNotNull { row ->
             val question = row.getOrNull(questionIndex)?.trim().orEmpty()
@@ -213,9 +223,14 @@ class LocalDatasetResponseGenerator {
                 hindiQuestion = row.getOrNull(hindiQuestionIndex)?.trim()?.takeIf { it.isNotBlank() },
                 hindiAnswer = row.getOrNull(hindiAnswerIndex)?.trim()?.takeIf { it.isNotBlank() },
                 sourceFile = source,
+                sourceLabel = row.getOrNull(sourceIndex)?.trim()?.takeIf { it.isNotBlank() },
+                sourceUrl = safeHttpUrl(row.getOrNull(sourceUrlIndex)),
             )
         }
     }
+
+    private fun safeHttpUrl(value: String?): String? =
+        value?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
 
     private fun readCsv(text: String): List<List<String>> {
         val rows = mutableListOf<List<String>>()
@@ -342,6 +357,8 @@ class LocalDatasetResponseGenerator {
         private val KEYWORD_KEYS = setOf("keywords", "keyword", "tags", "topic", "topics", "category")
         private val HINDI_QUESTION_KEYS = setOf("questionhi", "questionhindi", "hindiquestion", "hindiprompt", "प्रश्नहिंदी")
         private val HINDI_ANSWER_KEYS = setOf("answerhi", "answerhindi", "hindianswer", "उत्तरहिंदी")
+        private val SOURCE_KEYS = setOf("source", "sourcename", "publisher", "organization")
+        private val SOURCE_URL_KEYS = setOf("sourceurl", "url", "referenceurl", "citationurl")
         private val QUESTION_LINE = Regex("(?i)^(?:q|question|प्रश्न)\\s*[:：]\\s*(.*)$")
         private val ANSWER_LINE = Regex("(?i)^(?:a|answer|उत्तर|समाधान)\\s*[:：]\\s*(.*)$")
     }
