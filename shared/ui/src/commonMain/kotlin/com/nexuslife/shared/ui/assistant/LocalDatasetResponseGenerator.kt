@@ -113,7 +113,7 @@ class LocalDatasetResponseGenerator {
 
         val selectedVariation = variation ?: variationCounter++
         val pattern = ResponseTemplateSelector.choose(selectedVariation, hindi)
-        val body = SentenceSequenceSelector.select(safeAnswer)
+        val body = safeAnswer
         val result = buildString {
             append(pattern.opening)
             append("\n\n")
@@ -382,40 +382,8 @@ private object ResponseTemplateSelector {
 
     fun choose(seed: Int, isHindi: Boolean): ResponsePattern {
         val patterns = if (isHindi) hindi else english
-        val transitions = patterns.indices.map { index ->
-            listOf((index + 1) % patterns.size, (index + 2) % patterns.size)
-        }
-        val first = (seed.toLong().and(0x7fffffffL) % patterns.size).toInt()
-        val next = transitions[first][(seed ushr 1) and 1]
-        return patterns[next]
-    }
-}
-
-private object SentenceSequenceSelector {
-    fun select(answer: String): String {
-        val sentences = mutableListOf<String>()
-        val current = StringBuilder()
-        answer.forEach { character ->
-            current.append(character)
-            if (character == '.' || character == '!' || character == '?' || character == '।') {
-                current.toString().trim().takeIf { it.isNotBlank() }?.let(sentences::add)
-                current.clear()
-            }
-        }
-        current.toString().trim().takeIf { it.isNotBlank() }?.let(sentences::add)
-        if (sentences.size <= 2) return answer
-        // The chain follows only observed sentence-to-sentence transitions from this answer.
-        // It never invents words or joins unrelated records.
-        val selected = mutableListOf<String>()
-        var state = 0
-        while (state < sentences.size) {
-            selected += sentences[state]
-            val observedNext = state + 1
-            if (observedNext >= sentences.size) break
-            state = observedNext
-        }
-        val candidate = selected.joinToString(" ")
-        return if (ReadabilityFilter.isReadable(candidate)) candidate else answer
+        val index = (seed.toLong().and(0x7fffffffL) % patterns.size).toInt()
+        return patterns[index]
     }
 }
 
