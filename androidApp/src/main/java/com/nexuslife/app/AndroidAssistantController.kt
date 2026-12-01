@@ -544,19 +544,48 @@ class AndroidAssistantController(
         }
 
         val weakestFirst = relevantRecords.sortedBy { it.consistency }.take(5)
+        val overallConsistency = (relevantRecords.map { it.consistency.coerceIn(0f, 1f) }.average() * 100).roundToInt()
+        val strongest = relevantRecords.maxByOrNull { it.consistency }
         val details = weakestFirst.joinToString(separator = "\n") { item ->
             val percentage = (item.consistency.coerceIn(0f, 1f) * 100).roundToInt()
-            if (isHindi) {
-                "• ${item.habit.title}: नियमितता ${percentage}%, वर्तमान क्रम ${item.currentStreak} दिन, सबसे लंबा क्रम ${item.bestStreak} दिन।"
+            val mostLoggedDays = item.weekDayFrequencyData.entries
+                .filter { it.value > 0 }
+                .sortedByDescending { it.value }
+                .take(2)
+                .joinToString(", ") { day ->
+                    val name = if (isHindi) {
+                        mapOf(
+                            "Mon" to "सोमवार", "Tue" to "मंगलवार", "Wed" to "बुधवार",
+                            "Thu" to "गुरुवार", "Fri" to "शुक्रवार", "Sat" to "शनिवार",
+                            "Sun" to "रविवार",
+                        )[day.key] ?: day.key
+                    } else {
+                        day.key
+                    }
+                    "$name (${day.value})"
+                }
+            val scheduledTime = item.habit.time.toString().substringAfter('T', "").take(5)
+            val reminderState = if (item.habit.reminder) {
+                if (isHindi) "रिमाइंडर चालू" else "reminder on"
             } else {
-                "• ${item.habit.title}: ${percentage}% consistency, current streak ${item.currentStreak} days, best streak ${item.bestStreak} days."
+                if (isHindi) "रिमाइंडर बंद" else "reminder off"
+            }
+            if (isHindi) {
+                "• ${item.habit.title}: नियमितता ${percentage}%, वर्तमान क्रम ${item.currentStreak} दिन, सबसे लंबा क्रम ${item.bestStreak} दिन, तय समय ${scheduledTime.ifBlank { "उपलब्ध नहीं" }}, $reminderState, सबसे अधिक दर्ज दिन: ${mostLoggedDays.ifBlank { "अभी पर्याप्त रिकॉर्ड नहीं" }}।"
+            } else {
+                "• ${item.habit.title}: ${percentage}% consistency, current streak ${item.currentStreak} days, best streak ${item.bestStreak} days, scheduled time ${scheduledTime.ifBlank { "not available" }}, $reminderState, most recorded weekdays: ${mostLoggedDays.ifBlank { "not enough records yet" }}."
             }
         }
+        val strongestLine = strongest?.let { item ->
+            val percentage = (item.consistency.coerceIn(0f, 1f) * 100).roundToInt()
+            if (isHindi) "सबसे नियमित आदत: ${item.habit.title} (${percentage}%)।"
+            else "Your most consistent habit: ${item.habit.title} (${percentage}%)."
+        }.orEmpty()
 
         return if (isHindi) {
-            "मैंने इस फोन में सेव की गई आपकी आदतों का विश्लेषण किया है। जिन आदतों पर थोड़ा अधिक ध्यान दिया जा सकता है, उनका सार यह है:\n\n$details\n\nयह आपकी दर्ज की गई प्रगति का सार है, कोई निर्णय नहीं। इस सप्ताह एक आदत चुनें और उसे निभाना थोड़ा आसान बनाएं।"
+            "मैंने इस फोन में सेव की गई आपकी आदतों का विश्लेषण किया है। कुल नियमितता ${overallConsistency}% है। जिन आदतों पर थोड़ा अधिक ध्यान दिया जा सकता है, उनका सार यह है:\n\n$details\n\n$strongestLine\nयह आपकी दर्ज की गई प्रगति का सार है, कोई निर्णय नहीं। इस सप्ताह एक आदत चुनें और उसे निभाना थोड़ा आसान बनाएं।"
         } else {
-            "I analysed the habit records saved in Nexus Life on this phone. These are the habits that may benefit from a little more attention:\n\n$details\n\nThis is a summary of your recorded progress, not a judgement. Choose one habit this week and make it a little easier to follow."
+            "I analysed the habit records saved in Nexus Life on this phone. Your overall consistency is ${overallConsistency}%. These are the habits that may benefit from a little more attention:\n\n$details\n\n$strongestLine\nThis is a summary of your recorded progress, not a judgement. Choose one habit this week and make it a little easier to follow."
         }
     }
 
