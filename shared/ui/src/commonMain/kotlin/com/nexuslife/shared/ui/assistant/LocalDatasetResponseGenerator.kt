@@ -318,6 +318,7 @@ class LocalDatasetResponseGenerator {
             "does", "did", "not", "but", "about", "into", "then", "than", "want", "need",
             "मुझे", "मेरा", "मेरी", "मेरे", "आप", "आपका", "आपकी", "हो", "है", "का", "की",
             "के", "में", "और", "क्या", "कैसे", "क्यों", "कब", "कहाँ", "करूँ", "करें",
+            "मैं", "बढ़ाऊँ", "बढ़ाऊं", "बढ़ाना", "बढ़ाएं", "बढ़ाने",
         )
         private val CONCEPT_SYNONYMS = mapOf(
             "consistent" to listOf("consistency", "habit", "routine", "regular"),

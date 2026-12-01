@@ -176,8 +176,8 @@ class LocalDatasetResponseGeneratorTest {
         generator.load(
             listOf(
                 LocalDatasetFile(
-                    "unsafe-reference.csv",
-                    "question,answer,source_url\\nWhat is photosynthesis?,Plants use light to make sugars.,javascript:alert(1)",
+                    "unsafe-reference.json",
+                    """[{"question":"What is photosynthesis?","answer":"Plants use light to make sugars.","source_url":"javascript:alert(1)"}]""",
                 )
             )
         )
