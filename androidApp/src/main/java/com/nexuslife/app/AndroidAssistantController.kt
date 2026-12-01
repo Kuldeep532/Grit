@@ -570,10 +570,19 @@ class AndroidAssistantController(
             } else {
                 if (isHindi) "रिमाइंडर बंद" else "reminder off"
             }
-            if (isHindi) {
-                "• ${item.habit.title}: नियमितता ${percentage}%, वर्तमान क्रम ${item.currentStreak} दिन, सबसे लंबा क्रम ${item.bestStreak} दिन, तय समय ${scheduledTime.ifBlank { "उपलब्ध नहीं" }}, $reminderState, सबसे अधिक दर्ज दिन: ${mostLoggedDays.ifBlank { "अभी पर्याप्त रिकॉर्ड नहीं" }}।"
+            val weeklyTarget = item.measurableTargets.weeklyTarget
+            val weeklyTargetLine = if (item.habit.isMeasurable && weeklyTarget.target > 0.0) {
+                val progress = weeklyTarget.progress.roundToInt()
+                val target = weeklyTarget.target.roundToInt()
+                if (isHindi) "साप्ताहिक लक्ष्य: $progress/$target ${item.habit.targetUnit}"
+                else "weekly target: $progress/$target ${item.habit.targetUnit}"
             } else {
-                "• ${item.habit.title}: ${percentage}% consistency, current streak ${item.currentStreak} days, best streak ${item.bestStreak} days, scheduled time ${scheduledTime.ifBlank { "not available" }}, $reminderState, most recorded weekdays: ${mostLoggedDays.ifBlank { "not enough records yet" }}."
+                ""
+            }
+            if (isHindi) {
+                "• ${item.habit.title}: नियमितता ${percentage}%, वर्तमान क्रम ${item.currentStreak} दिन, सबसे लंबा क्रम ${item.bestStreak} दिन, तय समय ${scheduledTime.ifBlank { "उपलब्ध नहीं" }}, $reminderState, सबसे अधिक दर्ज दिन: ${mostLoggedDays.ifBlank { "अभी पर्याप्त रिकॉर्ड नहीं" }}. $weeklyTargetLine"
+            } else {
+                "• ${item.habit.title}: ${percentage}% consistency, current streak ${item.currentStreak} days, best streak ${item.bestStreak} days, scheduled time ${scheduledTime.ifBlank { "not available" }}, $reminderState, most recorded weekdays: ${mostLoggedDays.ifBlank { "not enough records yet" }}. $weeklyTargetLine"
             }
         }
         val strongestLine = strongest?.let { item ->
