@@ -34,4 +34,4 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run assistant tests and Android compilation
-        run: ./gradlew :shared:ui:jvmTest :androidApp:compileFossDebugKotlin
+        run: ./gradlew :shared:ui:jvmTest :androidApp:assembleFossDebug --stacktrace
