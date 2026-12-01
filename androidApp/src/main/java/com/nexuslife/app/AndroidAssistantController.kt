@@ -360,7 +360,7 @@ class AndroidAssistantController(
 
     private fun personalConversationFallback(question: String): String? {
         val text = question.lowercase()
-        val isHindi = question.any { it in '\\u0900'..'\\u097F' }
+        val isHindi = question.any { it in '\u0900'..'\u097F' }
         return when {
             listOf("my work", "मेरा काम", "मेरे काम").any { it in text } ->
                 if (isHindi) {
@@ -475,7 +475,7 @@ class AndroidAssistantController(
     private suspend fun fetchWikipediaAnswer(question: String): Pair<String, String>? {
         if (!canRequestWikipedia()) return null
         return runCatching {
-            val languageHost = if (question.any { it in '\\u0900'..'\\u097F' }) "hi" else "en"
+            val languageHost = if (question.any { it in '\u0900'..'\u097F' }) "hi" else "en"
             val query = URLEncoder.encode(question, "UTF-8")
             val searchUrl = "https://$languageHost.wikipedia.org/w/api.php?action=opensearch&search=$query&limit=1&namespace=0&format=json"
             val searchResponse = httpClient.get(searchUrl) {
