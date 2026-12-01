@@ -9,7 +9,7 @@ Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and loc
 
 ## Offline Solution Assistant
 
-The Assistant searches question-and-answer information stored in the app's local knowledge folder. A starter collection is included with the app, and you may add your own supported files. Your questions and local knowledge files are processed on your device. When you ask about habits or routines, the Assistant may also read the habit names, recorded progress, consistency and streak summaries already stored in the app's local habit tracker. These details are analysed on your device and are not uploaded. They are not sent to Supabase, Google Gemini or another online AI service. The current Assistant uses local text matching and response formatting; it is not a large language model and may not understand every phrasing or question. If it cannot find a close, reliable match, it will say so rather than invent an answer.
+The Assistant searches question-and-answer information stored in the app's local knowledge folder. A starter collection is included with the app, and you may add your own supported files. Your questions and local knowledge files are processed on your device. When you ask about habits or routines, the Assistant may also read the habit names, recorded progress, consistency and streak summaries already stored in the app's local habit tracker. These details are analysed on your device and are not uploaded. They are not sent to Supabase, Google Gemini or another online AI model. If you are connected to the internet and ask a suitable factual reference question that is not answered locally, the Assistant may send that question to Wikipedia to retrieve a short article summary. Personal, habit-related and medical questions are excluded from this Wikipedia lookup. The resulting answer includes a link to the Wikipedia article. If the lookup is unavailable, the Assistant falls back to its local knowledge and does not invent an answer. The Assistant may also request one daily motivational quote from ZenQuotes. The quote is cached on the device for that day, and its source is credited in the app. These optional online features are not required for local chat or personal habit analysis.
 
 ## Notifications and voice announcements
 
@@ -29,7 +29,7 @@ Where subscriptions are available in the Google Play version, Google Play and Re
 
 ## Sharing and service providers
 
-Nexus Life does not sell personal information. Local planning and Assistant features do not need an online account or remote AI service. Android and your installed text-to-speech provider process information needed for their system services. Google Play and applicable payment providers process purchases in the Play edition.
+Nexus Life does not sell personal information. Local planning and personal habit analysis do not need an online account or remote AI service. Optional Wikipedia lookups and the daily quote request use their respective public services when internet access is available. Android and your installed text-to-speech provider process information needed for their system services. Google Play and applicable payment providers process purchases in the Play edition.
 
 ## Your choices
 
