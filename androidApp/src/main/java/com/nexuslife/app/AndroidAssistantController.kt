@@ -539,9 +539,12 @@ class AndroidAssistantController(
         val text = question.lowercase().trim()
         val personalOrSensitive = listOf(
             "my ", "me ", "i ", "our ", "we ", "मेरा", "मेरी", "मुझे", "मैं", "हमारा",
-            "health", "medical", "medicine", "symptom", "diagnosis", "treatment", "दवा",
-            "बीमारी", "इलाज", "लक्षण", "नींद", "sleep", "habit", "routine", "आदत",
-            "password", "bank", "account", "private", "personal",
+            "health", "medical", "medicine", "medication", "symptom", "diagnosis", "treatment",
+            "disease", "illness", "infection", "diabetes", "cancer", "blood pressure",
+            "heart disease", "pregnan", "doctor", "hospital", "fever", "pain",
+            "दवा", "बीमारी", "इलाज", "लक्षण", "मधुमेह", "कैंसर", "ब्लड प्रेशर",
+            "डॉक्टर", "अस्पताल", "बुखार", "दर्द", "स्वास्थ्य", "नींद", "sleep",
+            "habit", "routine", "आदत", "password", "bank", "account", "private", "personal",
         )
         if (personalOrSensitive.any { it in text }) return false
         val factualStarts = listOf(
