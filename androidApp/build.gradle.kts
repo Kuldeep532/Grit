@@ -33,7 +33,7 @@ val appVersionName = "6.5.1"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
-val copyAssistantMedicalDataset by tasks.registering(Copy::class) {
+val copyAssistantMedicalDataset = tasks.register<Copy>("copyAssistantMedicalDataset") {
     from(rootProject.file("datasets/medical/medical_qa_part_02.csv"))
     into(layout.buildDirectory.dir("generated/assistant-assets"))
 }
@@ -147,7 +147,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            assets.srcDir(layout.buildDirectory.dir("generated/assistant-assets"))
+            assets.srcDir(layout.buildDirectory.dir("generated/assistant-assets").get().asFile)
             res.directories.addAll(
                 listOf(
                     "src/main/res",
