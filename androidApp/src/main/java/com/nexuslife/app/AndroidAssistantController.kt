@@ -482,7 +482,7 @@ class AndroidAssistantController(
                 } else {
                     "I can help you work it out, but I don't know what happened from this message alone. What were you trying to finish?"
                 }
-            listOf("unmotivated", "no motivation", "मन नहीं", "मन नहीं लग", "आलस").any { it in text } ->
+            listOf("unmotivated", "no motivation", "lazy", "can't start", "cannot start", "मन नहीं", "मन नहीं लग", "आलस").any { it in text } ->
                 if (isHindi) {
                     "ऐसा कभी-कभी हो सकता है। अभी पूरे दिन का दबाव न लें। कौन-सा एक छोटा काम है जिसे आप आगे बढ़ाना चाहते हैं?"
                 } else {
