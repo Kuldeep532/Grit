@@ -215,7 +215,21 @@ class AndroidAssistantController(context: Context) : AssistantController {
             try {
                 val result = synchronized(datasetLock) {
                     refreshDatasets()
-                    generator.answer(cleanedQuestion, variation++)
+                    val direct = generator.answer(cleanedQuestion, variation++)
+                    if (direct.matched) {
+                        direct
+                    } else {
+                        val previousQuestion = mutableState.value.chatMessages
+                            .dropLast(1)
+                            .lastOrNull { !it.fromAssistant }
+                            ?.text
+                        if (previousQuestion.isNullOrBlank()) {
+                            direct
+                        } else {
+                            generator.answer("$previousQuestion $cleanedQuestion", variation++)
+                                .takeIf { it.matched } ?: direct
+                        }
+                    }
                 }
                 if (result.matched) {
                     val assistantMessage = AssistantChatMessage(
