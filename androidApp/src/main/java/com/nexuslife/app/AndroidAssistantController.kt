@@ -317,8 +317,8 @@ class AndroidAssistantController(
                         text = answerText,
                         fromAssistant = true,
                         sourceFile = result.sourceFile,
-                        sourceLabel = if (webResult != null) "Wikipedia" else null,
-                        sourceUrl = webResult?.second,
+                        sourceLabel = if (webResult != null) "Wikipedia" else result.sourceLabel,
+                        sourceUrl = webResult?.second ?: result.sourceUrl,
                     )
                     mutableState.update {
                         it.copy(
