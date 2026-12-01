@@ -38,6 +38,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexuslife.billing.PaywallPage
+import com.nexuslife.core.habits.HabitRepo
 import com.nexuslife.core.interfaces.BiometricUtils
 import com.nexuslife.shared.ui.components.InitialLoading
 import com.nexuslife.shared.ui.navigation.GritNavDisplay
@@ -50,7 +51,8 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
-    private val assistantController by lazy { AndroidAssistantController(applicationContext) }
+    private val habitRepo: HabitRepo by inject()
+    private val assistantController by lazy { AndroidAssistantController(applicationContext, habitRepo) }
 
     private val assistantDatasetPicker =
         registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
