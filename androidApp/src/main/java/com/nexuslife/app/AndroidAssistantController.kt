@@ -8,6 +8,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.provider.OpenableColumns
+import com.nexuslife.core.habits.HabitRepo
 import com.nexuslife.shared.ui.assistant.AssistantChatMessage
 import com.nexuslife.shared.ui.assistant.AssistantController
 import com.nexuslife.shared.ui.assistant.AssistantModelState
@@ -21,12 +22,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-class AndroidAssistantController(context: Context) : AssistantController {
+class AndroidAssistantController(
+    context: Context,
+    private val habitRepo: HabitRepo,
+) : AssistantController {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val generator = LocalDatasetResponseGenerator()
@@ -213,6 +219,29 @@ class AndroidAssistantController(context: Context) : AssistantController {
 
         scope.launch {
             try {
+                val habitInsight = if (isHabitQuestion(cleanedQuestion)) {
+                    runCatching { createHabitInsight(cleanedQuestion) }.getOrNull()
+                } else {
+                    null
+                }
+                if (habitInsight != null) {
+                    mutableState.update {
+                        it.copy(
+                            generating = false,
+                            reply = habitInsight,
+                            answerSourceFile = null,
+                            status = "Your saved habit records have been analysed on this phone.",
+                            error = null,
+                            chatMessages = it.chatMessages + AssistantChatMessage(
+                                id = nextMessageId++,
+                                text = habitInsight,
+                                fromAssistant = true,
+                            ),
+                        )
+                    }
+                    return@launch
+                }
+
                 val result = synchronized(datasetLock) {
                     refreshDatasets()
                     val direct = generator.answer(cleanedQuestion, variation++)
@@ -282,6 +311,44 @@ class AndroidAssistantController(context: Context) : AssistantController {
                     )
                 }
             }
+        }
+    }
+
+    private fun isHabitQuestion(question: String): Boolean {
+        val text = question.lowercase()
+        val keywords = listOf(
+            "habit", "routine", "consistency", "consistent", "streak", "daily progress",
+            "sleep", "wake up", "नींद", "सोना", "जागना", "आदत", "नियमित", "दिनचर्या",
+            "आदतों", "प्रगति", "रूटीन",
+        )
+        return keywords.any { it in text }
+    }
+
+    private suspend fun createHabitInsight(question: String): String {
+        val records = habitRepo.getHabitsWithAnalytics().first()
+        val isHindi = question.any { it in '\u0900'..'\u097F' }
+        if (records.isEmpty()) {
+            return if (isHindi) {
+                "अभी Nexus Life में आपकी कोई आदत दर्ज नहीं है। पहले Habit Tracker में अपनी एक-दो आदतें जोड़ें और कुछ दिनों तक उनकी प्रगति दर्ज करें। उसके बाद मैं आपके रिकॉर्ड का सार बता सकूँगा।"
+            } else {
+                "You haven't added any habits to Nexus Life yet. Add one or two habits in Habit Tracker and record your progress for a few days. Then I can analyse the records saved on this phone."
+            }
+        }
+
+        val weakestFirst = records.sortedBy { it.consistency }.take(5)
+        val details = weakestFirst.joinToString(separator = "\n") { item ->
+            val percentage = (item.consistency.coerceIn(0f, 1f) * 100).roundToInt()
+            if (isHindi) {
+                "• ${item.habit.title}: नियमितता ${percentage}%, वर्तमान क्रम ${item.currentStreak} दिन, सबसे लंबा क्रम ${item.bestStreak} दिन।"
+            } else {
+                "• ${item.habit.title}: ${percentage}% consistency, current streak ${item.currentStreak} days, best streak ${item.bestStreak} days."
+            }
+        }
+
+        return if (isHindi) {
+            "मैंने इस फोन में सेव की गई आपकी आदतों का विश्लेषण किया है। जिन आदतों पर थोड़ा अधिक ध्यान दिया जा सकता है, उनका सार यह है:\n\n$details\n\nयह आपकी दर्ज की गई प्रगति का सार है, कोई निर्णय नहीं। इस सप्ताह एक आदत चुनें और उसे निभाना थोड़ा आसान बनाएं।"
+        } else {
+            "I analysed the habit records saved in Nexus Life on this phone. These are the habits that may benefit from a little more attention:\n\n$details\n\nThis is a summary of your recorded progress, not a judgement. Choose one habit this week and make it a little easier to follow."
         }
     }
 
