@@ -592,7 +592,7 @@ class AndroidAssistantController(
     private fun canRequestWikipedia(): Boolean = synchronized(wikiRequestTimes) {
         val now = System.currentTimeMillis()
         wikiRequestTimes.removeAll { now - it > 30_000 }
-        if (wikiRequestTimes.size >= 4) {
+        if (wikiRequestTimes.size >= 2) {
             false
         } else {
             wikiRequestTimes += now
