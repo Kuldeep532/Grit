@@ -305,13 +305,13 @@ class LocalDatasetResponseGenerator {
     private fun expandConcepts(source: List<String>): List<String> =
         source.flatMap { token -> listOf(token) + CONCEPT_SYNONYMS[token].orEmpty() }.distinct()
 
-    private fun normalize(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+    private fun normalize(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
 
-    private fun normalizeKey(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+    private fun normalizeKey(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{M}\\p{N}]"), "")
 
     companion object {
         private const val MINIMUM_MATCH = 0.30
-        private val TOKEN_REGEX = Regex("[\\p{L}\\p{N}]+")
+        private val TOKEN_REGEX = Regex("[\\p{L}\\p{M}\\p{N}]+")
         private val STOP_WORDS = setOf(
             "the", "and", "for", "with", "from", "that", "this", "what", "when", "where",
             "how", "can", "you", "your", "are", "was", "were", "have", "has", "had", "do",

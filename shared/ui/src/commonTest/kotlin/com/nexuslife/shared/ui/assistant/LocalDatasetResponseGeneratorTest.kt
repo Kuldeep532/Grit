@@ -112,7 +112,7 @@ class LocalDatasetResponseGeneratorTest {
             listOf(
                 LocalDatasetFile(
                     "habits.csv",
-                    "question,answer,keywords\\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
+                    "question,answer,keywords\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
                 )
             )
         )
@@ -129,7 +129,7 @@ class LocalDatasetResponseGeneratorTest {
             listOf(
                 LocalDatasetFile(
                     "habits.csv",
-                    "question,answer,keywords\\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
+                    "question,answer,keywords\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
                 )
             )
         )
@@ -144,7 +144,7 @@ class LocalDatasetResponseGeneratorTest {
             listOf(
                 LocalDatasetFile(
                     "focus.csv",
-                    "question,answer\\nHow can I improve focus?,Choose one task and remove distractions.",
+                    "question,answer\nHow can I improve focus?,Choose one task and remove distractions.",
                 )
             )
         )
@@ -159,7 +159,7 @@ class LocalDatasetResponseGeneratorTest {
             listOf(
                 LocalDatasetFile(
                     "reference.csv",
-                    "question,answer,source,source_url\\nWhat is photosynthesis?,Plants use light to make sugars.,Botany Reference,https://example.org/photosynthesis",
+                    "question,answer,source,source_url\nWhat is photosynthesis?,Plants use light to make sugars.,Botany Reference,https://example.org/photosynthesis",
                 )
             )
         )
