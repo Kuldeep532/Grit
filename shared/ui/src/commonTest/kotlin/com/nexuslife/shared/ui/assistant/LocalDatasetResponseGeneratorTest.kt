@@ -151,4 +151,39 @@ class LocalDatasetResponseGeneratorTest {
 
         assertFalse(generator.answer("What is the capital of Japan?").matched)
     }
+
+    @Test
+    fun preservesSafeSourceLinksFromKnowledgeFiles() {
+        val generator = LocalDatasetResponseGenerator()
+        generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "reference.csv",
+                    "question,answer,source,source_url\\nWhat is photosynthesis?,Plants use light to make sugars.,Botany Reference,https://example.org/photosynthesis",
+                )
+            )
+        )
+
+        val result = generator.answer("What is photosynthesis?", variation = 0)
+        assertTrue(result.matched)
+        assertEquals("Botany Reference", result.sourceLabel)
+        assertEquals("https://example.org/photosynthesis", result.sourceUrl)
+    }
+
+    @Test
+    fun rejectsNonWebSourceLinks() {
+        val generator = LocalDatasetResponseGenerator()
+        generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "unsafe-reference.csv",
+                    "question,answer,source_url\\nWhat is photosynthesis?,Plants use light to make sugars.,javascript:alert(1)",
+                )
+            )
+        )
+
+        val result = generator.answer("What is photosynthesis?", variation = 0)
+        assertTrue(result.matched)
+        assertEquals(null, result.sourceUrl)
+    }
 }
