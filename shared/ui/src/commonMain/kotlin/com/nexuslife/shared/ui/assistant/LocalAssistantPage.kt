@@ -38,12 +38,12 @@ private val assistantSuggestions = listOf(
     "Help me plan my day.",
     "I am feeling unmotivated. What should I do?",
     "How can I improve my productivity?",
-    "Analyse my sleep and daily habits.",
+    "Analyse my habits and consistency.",
     "मुझे अपना काम समय पर पूरा करने में मदद करें।",
     "मैं नियमित कैसे बन सकता हूँ?",
     "आज का दिन कैसे व्यवस्थित करूँ?",
     "मेरा मन काम में नहीं लग रहा, क्या करूँ?",
-    "मेरी नींद और रोज़ की आदतों का विश्लेषण करें।",
+    "मेरी आदतों की प्रगति और नियमितता बताएं।",
 )
 
 @Composable
