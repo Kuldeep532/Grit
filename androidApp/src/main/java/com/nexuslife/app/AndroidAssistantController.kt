@@ -293,7 +293,13 @@ class AndroidAssistantController(
                 }
                 val result = localResult
                 if (result.matched || webResult != null) {
-                    val answerText = webResult?.first ?: result.text
+                    val localAnswer = result.text
+                    val answerText = when {
+                        webResult != null -> webResult.first
+                        result.matched && result.sourceFile.orEmpty().contains("medical", ignoreCase = true) ->
+                            "$localAnswer\\n\\nThis is general educational information, not a diagnosis or treatment plan. Please consult a qualified healthcare professional for personal medical advice. For an emergency, contact local emergency services."
+                        else -> localAnswer
+                    }
                     val assistantMessage = AssistantChatMessage(
                         id = nextMessageId++,
                         text = answerText,
@@ -351,19 +357,20 @@ class AndroidAssistantController(
 
     private fun isHabitQuestion(question: String): Boolean {
         val text = question.lowercase()
-        val keywords = listOf(
-            "habit", "routine", "consistency", "consistent", "streak", "daily progress",
-            "sleep", "wake up", "नींद", "सोना", "जागना", "आदत", "नियमित", "दिनचर्या",
-            "आदतों", "प्रगति", "रूटीन",
+        val personalPatterns = listOf(
+            "my habit", "my habits", "my routine", "my consistency", "my streak",
+            "my daily progress", "my sleep", "analyse my habit", "analyze my habit",
+            "analyse my sleep", "analyze my sleep", "मेरी आदत", "मेरी दिनचर्या",
+            "मेरी नियमितता", "मेरी प्रगति", "मेरी नींद", "मेरे स्ट्रीक", "मेरी streak",
         )
-        return keywords.any { it in text }
+        return personalPatterns.any { it in text }
     }
 
     private suspend fun createHabitInsight(question: String): String {
         val records = habitRepo.getHabitsWithAnalytics().first()
         val isHindi = question.any { it in '\u0900'..'\u097F' }
         val lowerQuestion = question.lowercase()
-        val isSleepQuestion = listOf("sleep", "नींद", "सोना").any { it in lowerQuestion }
+        val isSleepQuestion = listOf("my sleep", "analyse my sleep", "analyze my sleep", "मेरी नींद").any { it in lowerQuestion }
         val relevantRecords = if (isSleepQuestion) {
             records.filter { habit ->
                 val details = "${habit.habit.title} ${habit.habit.description}".lowercase()
