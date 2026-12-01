@@ -74,7 +74,7 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-        alarmManager.setAndAllowWhileIdle
+        alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
             pendingIntent,
@@ -109,7 +109,7 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-        alarmManager.setAndAllowWhileIdle
+        alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
             pendingIntent,
@@ -144,7 +144,7 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-        alarmManager.setAndAllowWhileIdle
+        alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
             pendingIntent,
