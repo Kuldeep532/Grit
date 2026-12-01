@@ -9,7 +9,7 @@ Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and loc
 
 ## Offline Solution Assistant
 
-The Assistant searches question-and-answer information stored in the app's local knowledge folder. A starter collection is included with the app, and you may add your own supported files. Your questions and local knowledge files are processed on your device. They are not sent to Supabase, Google Gemini or another online AI service. The current Assistant uses local text matching and response formatting; it is not a large language model and may not understand every phrasing or question. If it cannot find a close, reliable match, it will say so rather than invent an answer.
+The Assistant searches question-and-answer information stored in the app's local knowledge folder. A starter collection is included with the app, and you may add your own supported files. Your questions and local knowledge files are processed on your device. When you ask about habits or routines, the Assistant may also read the habit names, recorded progress, consistency and streak summaries already stored in the app's local habit tracker. These details are analysed on your device and are not uploaded. They are not sent to Supabase, Google Gemini or another online AI service. The current Assistant uses local text matching and response formatting; it is not a large language model and may not understand every phrasing or question. If it cannot find a close, reliable match, it will say so rather than invent an answer.
 
 ## Notifications and voice announcements
 
