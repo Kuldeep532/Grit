@@ -6,6 +6,13 @@ package com.nexuslife.shared.ui.assistant
 
 import kotlinx.coroutines.flow.StateFlow
 
+data class AssistantChatMessage(
+    val id: Long,
+    val text: String,
+    val fromAssistant: Boolean,
+    val sourceFile: String? = null,
+)
+
 data class AssistantModelState(
     val ready: Boolean = false,
     val generating: Boolean = false,
@@ -17,6 +24,7 @@ data class AssistantModelState(
     val datasetFolderPath: String = "",
     val answerSourceFile: String? = null,
     val ignoredFiles: Int = 0,
+    val chatMessages: List<AssistantChatMessage> = emptyList(),
 )
 
 interface AssistantController {
@@ -27,6 +35,8 @@ interface AssistantController {
     fun ask(question: String)
 
     fun clearReply()
+
+    fun clearConversation() {}
 
     fun importDatasetFiles(uris: List<String>) {}
 }
