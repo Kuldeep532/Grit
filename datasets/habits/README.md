@@ -1,26 +1,22 @@
-# Sleep and Habit Pattern Data
+# Personal Habit and Reminder Data
 
 ## Intended use
-These files are candidates for a future reminder engine that learns recurring routines and suggests helpful reminder windows. They are not part of the medical factual Q&A collection.
+Habit information is used by Nexus Life to analyse the current user's own routine and progress on that device. The app should learn from the user's own tracker history and suggest optional, editable reminder windows. This is separate from factual Q&A and is not a medical feature.
 
-## Candidate source files
-- `Lifestyle_Habit_Dataset.csv`
-- `daily_logs.csv`
-- `weekly_summaries.csv`
-- `Daily_Habit_Tracker.csv`
-- `interventions.csv`
+## Public repository policy
+Raw user-level sample files are not included in this public repository. Earlier copies of `users.csv`, `Daily_Habit_Tracker.csv`, `interventions.csv`, and `weekly_summaries.csv` have been removed from the current branch because their provenance, licence, and de-identification status were not established. Their earlier versions may remain in Git history; removing a file from the latest version does not erase previous commits.
 
-## Excluded source file
-- `users.csv` — do not publish or bundle. It is not required for general pattern extraction and may link activity records to individuals.
+Do not re-add these files unless their source, licence, and synthetic or irreversible de-identification status are verified. Never publish direct identifiers or sensitive records such as mental-health history, body measurements, sleep logs, or personal activity histories.
 
-## Privacy and publication gate
-Do not upload raw daily or weekly records to a public repository until the owner confirms that the records are synthetic or irreversibly de-identified and that redistribution is allowed by the dataset licence. If they are real user records, keep them private and do not use them as a public training corpus.
+## App-side pattern analysis
+The Assistant uses the user's own Habit Tracker records stored in the app database. It can report recorded consistency and streak summaries. Personal records remain on the device and are not uploaded to train a public model.
 
-Preferred pipeline:
-1. Review each file's licence, source, and data dictionary.
-2. Remove user IDs and direct or indirect identifiers.
-3. Aggregate recurring patterns by time window and habit category.
-4. Export a small, non-identifying pattern catalogue for the app.
-5. Keep each user's actual routine, reminder history, and preferences local to that user.
+For future reminder suggestions:
+1. Use only the current user's own locally recorded routine.
+2. Prefer aggregated time windows and repeated patterns rather than raw logs.
+3. Do not infer medical conditions or prescribe treatment.
+4. Make suggestions optional, editable, and easy to dismiss.
+5. Never treat sample correlations as guaranteed outcomes.
 
-The pattern catalogue should describe tendencies, not prescribe health treatment. Reminders must be optional, editable, and based on the user's own observed routine.
+## Future dataset requirements
+Any future public pattern catalogue must contain only non-identifying aggregate rules, with a documented source, author or organization, retrieval date, licence, and transformation steps. It must not contain user IDs or individual-level records.
