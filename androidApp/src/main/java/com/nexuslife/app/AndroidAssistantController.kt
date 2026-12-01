@@ -101,12 +101,24 @@ class AndroidAssistantController(
     }
 
     private fun installStarterDataset() {
+        datasetDirectory.mkdirs()
+
         val starterFile = File(datasetDirectory, "nexus-life-basics.json")
-        if (starterFile.exists()) return
-        runCatching {
-            datasetDirectory.mkdirs()
-            appContext.assets.open("nexus-life-basics.json").use { source ->
-                starterFile.outputStream().use { destination -> source.copyTo(destination) }
+        if (!starterFile.exists()) {
+            runCatching {
+                appContext.assets.open("nexus-life-basics.json").use { source ->
+                    starterFile.outputStream().use { destination -> source.copyTo(destination) }
+                }
+            }
+        }
+
+        val medicalDirectory = File(datasetDirectory, "medical").apply { mkdirs() }
+        val medicalFile = File(medicalDirectory, "medical_qa_part_02.csv")
+        if (!medicalFile.exists()) {
+            runCatching {
+                appContext.assets.open("medical_qa_part_02.csv").use { source ->
+                    medicalFile.outputStream().use { destination -> source.copyTo(destination) }
+                }
             }
         }
     }
