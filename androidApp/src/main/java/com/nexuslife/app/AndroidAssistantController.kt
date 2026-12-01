@@ -635,7 +635,16 @@ class AndroidAssistantController(
         if (!canRequestWikipedia()) return null
         return runCatching {
             val languageHost = if (question.any { it in '\u0900'..'\u097F' }) "hi" else "en"
-            val query = URLEncoder.encode(question, "UTF-8")
+            val searchTerms = question.trim()
+                .replace(
+                    Regex("(?i)^(what is|who is|where is|when was|when did|why is|explain|define|meaning of)\\s+"),
+                    "",
+                )
+                .replace(Regex("[?？.!]+$"), "")
+                .replace(Regex("\\s+(क्या है|कौन है|कहाँ है|कब हुआ|का अर्थ)$"), "")
+                .trim()
+                .ifBlank { question.trim() }
+            val query = URLEncoder.encode(searchTerms, "UTF-8")
             val searchUrl = "https://$languageHost.wikipedia.org/w/api.php?action=opensearch&search=$query&limit=1&namespace=0&format=json"
             val searchResponse = httpClient.get(searchUrl) {
                 header(HttpHeaders.UserAgent, USER_AGENT)
