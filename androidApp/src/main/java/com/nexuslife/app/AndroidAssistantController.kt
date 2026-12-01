@@ -543,7 +543,11 @@ class AndroidAssistantController(
             "health", "medical", "medicine", "medication", "symptom", "diagnosis", "treatment",
             "disease", "illness", "infection", "diabetes", "cancer", "blood pressure",
             "heart disease", "pregnan", "doctor", "hospital", "fever", "pain",
-            "दवा", "बीमारी", "इलाज", "लक्षण", "मधुमेह", "कैंसर", "ब्लड प्रेशर",
+            "depression", "anxiety", "mental", "psychological", "therapy", "prescription",
+            "blood sugar", "cholesterol", "obesity",
+            "दवा", "औषधि", "बीमारी", "रोग", "चिकित्सा", "चिकित्सक", "इलाज", "उपचार",
+            "लक्षण", "मधुमेह", "कैंसर", "ब्लड प्रेशर", "अवसाद", "चिंता", "मानसिक",
+            "थेरेपी", "शुगर", "कोलेस्ट्रॉल", "मोटापा", "गर्भावस्था",
             "डॉक्टर", "अस्पताल", "बुखार", "दर्द", "स्वास्थ्य", "नींद", "sleep",
             "habit", "routine", "आदत", "password", "bank", "account", "private", "personal",
         )
