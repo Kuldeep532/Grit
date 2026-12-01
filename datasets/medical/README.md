@@ -43,6 +43,7 @@ The Q&A collection matches the MedQuAD medical question-answer corpus. The origi
 - Paper: Asma Ben Abacha and Dina Demner-Fushman, “A Question-Entailment Approach to Question Answering,” BMC Bioinformatics, 2019, 20:511.
 - Dataset use must retain attribution, link to the license, and indicate that the data was split or otherwise modified for this app.
 - The original authors and source institutions do not endorse Nexus Life.
+- License metadata can differ between mirrors or repackaged copies. Retain the licence file and attribution that came with the exact downloaded copy; do not infer a mirror's licence from the upstream project's licence alone.
 
 ## Format for future datasets
 
