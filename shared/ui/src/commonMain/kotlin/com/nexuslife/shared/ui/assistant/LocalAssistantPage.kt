@@ -32,6 +32,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 
+private val assistantSuggestions = listOf(
+    "Tell me what happened to my work.",
+    "How can I become more consistent?",
+    "Help me plan my day.",
+    "I am feeling unmotivated. What should I do?",
+    "How can I improve my productivity?",
+    "Analyse my sleep and daily habits.",
+)
+
 @Composable
 fun LocalAssistantPage(
     onNavigateBack: () -> Unit,
@@ -56,14 +65,14 @@ fun LocalAssistantPage(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             TextButton(onClick = onNavigateBack) { Text("Back") }
             Text(
-                text = "Offline Solution Assistant",
+                text = "Nexus Life Assistant",
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(start = 8.dp, top = 10.dp),
             )
         }
 
         Text(
-            text = "Ask about a practical, everyday problem in Hindi or English. Nexus Life includes a starter collection of local answers for planning, focus, habits, study and everyday productivity. You can add your own question-and-answer files at any time. It is designed for useful solutions, not general conversation.",
+            text = "Talk naturally about your plans, habits, focus, study and everyday challenges. Ask a follow-up question in the same conversation. Answers are created from the knowledge files stored on your phone; this is an offline assistant, not a general-purpose online AI model.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -72,9 +81,101 @@ fun LocalAssistantPage(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Your local knowledge files", style = MaterialTheme.typography.titleMedium)
+                Text("A small reminder for today", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${assistantState.datasetFiles} dataset files and ${assistantState.datasetEntries} question-and-answer entries found.",
+                    "You don't need to finish everything today. Just take the next meaningful step.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    "A saved offline reminder. No internet connection or quote service is required.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        if (assistantState.chatMessages.isEmpty()) {
+            Text("You can start with one of these questions", style = MaterialTheme.typography.titleMedium)
+            assistantSuggestions.forEach { suggestion ->
+                TextButton(
+                    onClick = { question = suggestion },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(suggestion, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        } else {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Conversation", style = MaterialTheme.typography.titleMedium)
+                TextButton(
+                    onClick = { assistantController?.clearConversation() },
+                    enabled = !assistantState.generating,
+                ) { Text("Clear conversation") }
+            }
+            assistantState.chatMessages.forEach { message ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            if (message.fromAssistant) "Nexus Life Assistant" else "You",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(message.text, style = MaterialTheme.typography.bodyLarge)
+                        message.sourceFile?.let { source ->
+                            Text(
+                                "Knowledge file: $source",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (assistantState.generating) {
+            Text("Checking your offline knowledge files. Please wait.", style = MaterialTheme.typography.bodyMedium)
+        }
+
+        OutlinedTextField(
+            value = question,
+            onValueChange = { question = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Your message") },
+            placeholder = { Text("Tell me what you need help with...") },
+            minLines = 2,
+            maxLines = 6,
+            enabled = !assistantState.generating,
+        )
+
+        Button(
+            onClick = {
+                assistantController?.ask(question)
+                question = ""
+            },
+            enabled = question.isNotBlank() && !assistantState.generating && assistantController != null,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(if (assistantState.generating) "Thinking..." else "Send message")
+        }
+
+        Text(
+            assistantState.status,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Your offline knowledge files", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${assistantState.datasetFiles} supported files and ${assistantState.datasetEntries} question-and-answer entries are ready.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text("Folder location", style = MaterialTheme.typography.labelLarge)
@@ -84,20 +185,19 @@ fun LocalAssistantPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "The starter knowledge collection is added automatically on first use. You can add more CSV, JSON, JSONL or plain-text Q&A files to this folder or its subfolders, or select a ZIP archive. File names do not matter; the app checks file contents for question-and-answer fields.",
+                    "Add CSV, JSON, JSONL, plain-text question-and-answer files, or a ZIP archive. The file name does not matter; the app checks the file contents.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (assistantState.ignoredFiles > 0) {
                     Text(
-                        "${assistantState.ignoredFiles} files did not contain a supported question-and-answer structure and were skipped.",
+                        "${assistantState.ignoredFiles} files were skipped because they did not contain a supported question-and-answer structure.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Button(
-                    onClick = onAddDatasetFiles,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Add dataset files") }
+                Button(onClick = onAddDatasetFiles, modifier = Modifier.fillMaxWidth()) {
+                    Text("Add knowledge files")
+                }
                 TextButton(
                     onClick = { assistantController?.prepare() },
                     enabled = !assistantState.generating,
@@ -106,75 +206,10 @@ fun LocalAssistantPage(
         }
 
         Text(
-            text = "Answers use the language available in the matching dataset. For both Hindi and English answers, include both language fields in your files.",
+            "Your messages and knowledge files stay on this phone. No account, paid AI service or internet connection is needed.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
-        Text(
-            text = "Everything is processed on your phone. No online AI service, account or internet connection is needed.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        OutlinedTextField(
-            value = question,
-            onValueChange = {
-                question = it
-                assistantController?.clearReply()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Describe what you need help with") },
-            placeholder = { Text("For example: How can I build a steady daily routine?") },
-            minLines = 3,
-            maxLines = 6,
-            enabled = !assistantState.generating,
-        )
-
-        Button(
-            onClick = { assistantController?.ask(question) },
-            enabled = question.isNotBlank() && !assistantState.generating && assistantController != null,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(if (assistantState.generating) "Finding a local solution..." else "Find a solution")
-        }
-
-        Text(
-            text = assistantState.status,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        if (assistantState.generating) {
-            Text("Please wait while your local files are checked.", style = MaterialTheme.typography.bodyMedium)
-        }
-
-        if (assistantState.reply.isNotBlank()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("Suggested solution", style = MaterialTheme.typography.titleMedium)
-                    Text(assistantState.reply, style = MaterialTheme.typography.bodyLarge)
-                    assistantState.answerSourceFile?.let { source ->
-                        Text("Source file: $source", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-
-        assistantState.error?.let { message ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("No local answer yet", style = MaterialTheme.typography.titleMedium)
-                    Text(message, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
 
         Spacer(modifier = Modifier.height(4.dp))
     }
