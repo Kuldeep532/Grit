@@ -108,8 +108,8 @@ class LocalDatasetResponseGenerator {
         if (!ReadabilityFilter.isReadable(safeAnswer)) return LocalDatasetReply("", false)
 
         val selectedVariation = variation ?: variationCounter++
-        val pattern = TemplateMarkovChain.choose(selectedVariation, hindi)
-        val body = SentenceMarkovChain.select(safeAnswer)
+        val pattern = ResponseTemplateSelector.choose(selectedVariation, hindi)
+        val body = SentenceSequenceSelector.select(safeAnswer)
         val result = buildString {
             append(pattern.opening)
             append("\n\n")
@@ -349,16 +349,16 @@ class LocalDatasetResponseGenerator {
 
 private data class ResponsePattern(val opening: String, val closing: String)
 
-private object TemplateMarkovChain {
+private object ResponseTemplateSelector {
     private val english = listOf(
-        ResponsePattern("Here is a practical starting point:", "Begin with one step that feels manageable."),
-        ResponsePattern("You could try this approach:", "Adjust it to what works in your situation."),
-        ResponsePattern("A useful way to handle this is:", "Keep the plan simple and review how it goes."),
-        ResponsePattern("Try breaking it down like this:", "You can change the pace as needed."),
+        ResponsePattern("Let's make this practical:", "Start with one step that feels manageable."),
+        ResponsePattern("A useful place to begin is:", "Keep the next step small and realistic."),
+        ResponsePattern("Here is a simple approach:", "Adjust it to what works in your situation."),
+        ResponsePattern("You could try this:", "Review how it goes and change the plan if needed."),
     )
     private val hindi = listOf(
-        ResponsePattern("आप इसकी शुरुआत इस व्यावहारिक तरीके से कर सकते हैं:", "पहले एक छोटा और आसान कदम उठाएँ।"),
-        ResponsePattern("एक उपयोगी तरीका यह हो सकता है:", "अपनी परिस्थिति के अनुसार इसमें बदलाव करें।"),
+        ResponsePattern("चलिए इसे व्यावहारिक बनाते हैं:", "पहले एक छोटा और आसान कदम उठाएँ।"),
+        ResponsePattern("शुरुआत के लिए यह तरीका उपयोगी हो सकता है:", "अपनी परिस्थिति के अनुसार इसमें बदलाव करें।"),
         ResponsePattern("इसे छोटे चरणों में समझें:", "योजना को सरल रखें और अनुभव के अनुसार आगे बढ़ें।"),
         ResponsePattern("आप यह तरीका आज़मा सकते हैं:", "जितना सहज लगे, उतनी ही गति से आगे बढ़ें।"),
     )
@@ -374,7 +374,7 @@ private object TemplateMarkovChain {
     }
 }
 
-private object SentenceMarkovChain {
+private object SentenceSequenceSelector {
     fun select(answer: String): String {
         val sentences = mutableListOf<String>()
         val current = StringBuilder()
