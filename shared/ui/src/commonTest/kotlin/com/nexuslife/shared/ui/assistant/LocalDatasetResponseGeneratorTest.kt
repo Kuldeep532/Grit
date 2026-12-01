@@ -104,4 +104,51 @@ class LocalDatasetResponseGeneratorTest {
         assertTrue(first.text.contains("Choose one task"))
         assertTrue(second.text.contains("Choose one task"))
     }
+
+    @Test
+    fun matchesNaturalEnglishParaphrasesUsingRelatedConcepts() {
+        val generator = LocalDatasetResponseGenerator()
+        generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "habits.csv",
+                    "question,answer,keywords\\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
+                )
+            )
+        )
+
+        val result = generator.answer("I want to become more regular", variation = 1)
+        assertTrue(result.matched)
+        assertTrue(result.text.contains("small action"))
+    }
+
+    @Test
+    fun matchesHindiHabitQuestionsToEnglishKnowledge() {
+        val generator = LocalDatasetResponseGenerator()
+        generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "habits.csv",
+                    "question,answer,keywords\\nHow do I build a new habit?,Choose one small action and repeat it daily.,habit;consistency;routine",
+                )
+            )
+        )
+
+        assertTrue(generator.answer("मैं नियमितता कैसे बढ़ाऊँ", variation = 1).matched)
+    }
+
+    @Test
+    fun doesNotReturnAnUnrelatedAnswerForAnUnmatchedQuestion() {
+        val generator = LocalDatasetResponseGenerator()
+        generator.load(
+            listOf(
+                LocalDatasetFile(
+                    "focus.csv",
+                    "question,answer\\nHow can I improve focus?,Choose one task and remove distractions.",
+                )
+            )
+        )
+
+        assertFalse(generator.answer("What is the capital of Japan?").matched)
+    }
 }
