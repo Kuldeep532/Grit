@@ -62,6 +62,7 @@ class AndroidAssistantController(
             }
         }
     }
+    private val httpClient by httpClientDelegate
     private var variation = 0
     private var nextMessageId = 1L
     @Volatile private var quoteRefreshStarted = false
