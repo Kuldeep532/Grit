@@ -5,7 +5,7 @@
 
 ## Information stored on your device
 
-Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and local Assistant data are stored on your device. Nexus Life does not require an email address, password or online account. The app does not provide account sign-in or cloud account sync. If you export a backup, the file is saved or shared through the destination you select.
+Tasks, habits, reminders, preferences, Momentum plans, Daily Reset notes and local Assistant data are stored on your device. Nexus Life does not require an email address, password or online account. The app does not provide account sign-in or cloud account sync. If you export a backup, the file is saved or shared through the destination you select. Android system backup settings may back up other app data according to your device settings; the Assistant's chat history and imported knowledge folder are excluded from cloud backup and device transfer.
 
 ## Offline Solution Assistant
 
