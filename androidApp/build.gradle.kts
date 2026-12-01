@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import java.util.Properties
+import org.gradle.api.tasks.Copy
 
 plugins {
     alias(libs.plugins.android.application)
@@ -31,6 +32,11 @@ val appVersionCode = 6501
 val appVersionName = "6.5.1"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
+
+val copyAssistantMedicalDataset by tasks.registering(Copy::class) {
+    from(rootProject.file("datasets/medical/medical_qa_part_02.csv"))
+    into(layout.buildDirectory.dir("generated/assistant-assets"))
+}
 
 android {
     namespace = "com.nexuslife"
@@ -141,8 +147,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            assets.srcDir(rootProject.file("datasets/medical"))
-            assets.exclude("OtherQA.csv", "README.md")
+            assets.srcDir(layout.buildDirectory.dir("generated/assistant-assets"))
             res.directories.addAll(
                 listOf(
                     "src/main/res",
@@ -151,6 +156,10 @@ android {
             )
         }
     }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyAssistantMedicalDataset)
 }
 
 kotlin {
