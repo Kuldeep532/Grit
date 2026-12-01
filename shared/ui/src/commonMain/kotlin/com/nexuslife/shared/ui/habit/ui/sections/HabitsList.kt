@@ -115,6 +115,12 @@ import grit.shared.ui.generated.resources.edit
 import grit.shared.ui.generated.resources.edit_categories
 import grit.shared.ui.generated.resources.expand
 import grit.shared.ui.generated.resources.habits
+import grit.shared.ui.generated.resources.add_category
+import grit.shared.ui.generated.resources.delete_habit_category_accessibility
+import grit.shared.ui.generated.resources.edit_habit_category_accessibility
+import grit.shared.ui.generated.resources.reorder_habits
+import grit.shared.ui.generated.resources.show_compact_habit_cards
+import grit.shared.ui.generated.resources.show_full_habit_cards
 import grit.shared.ui.generated.resources.reorder
 import grit.shared.ui.generated.resources.today
 import grit.shared.ui.generated.resources.warning
