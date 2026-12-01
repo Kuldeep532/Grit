@@ -141,6 +141,8 @@ android {
 
     sourceSets {
         getByName("main") {
+            assets.srcDir(rootProject.file("datasets/medical"))
+            assets.exclude("OtherQA.csv", "README.md")
             res.directories.addAll(
                 listOf(
                     "src/main/res",
