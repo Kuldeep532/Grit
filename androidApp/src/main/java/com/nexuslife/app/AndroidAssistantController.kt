@@ -630,9 +630,11 @@ class AndroidAssistantController(
         }
         if (queryTokens.any { it in personalTokens } || hasSensitiveTopic) return false
         val factualStarts = listOf(
-            "what is ", "who is ", "where is ", "when was ", "when did ", "why is ",
-            "explain ", "define ", "meaning of ", "कौन है", "क्या है", "कहाँ है",
-            "कब हुआ", "समझाइए", "समझाएं", "का अर्थ",
+            "what is ", "what are ", "what was ", "what were ", "who is ", "who was ",
+            "where is ", "where are ", "when was ", "when did ", "why is ", "why did ",
+            "how does ", "how do ", "which is ", "explain ", "define ", "meaning of ",
+            "कौन है", "कौन थे", "क्या है", "क्या होते", "कहाँ है", "कहाँ स्थित",
+            "कब हुआ", "किसने", "समझाइए", "समझाएं", "का अर्थ",
         )
         return factualStarts.any { text.startsWith(it) } && text.split(Regex("\\s+")).size >= 2
     }
@@ -643,10 +645,10 @@ class AndroidAssistantController(
             val languageHost = if (question.any { it in '\u0900'..'\u097F' }) "hi" else "en"
             val searchTerms = question.trim()
                 .replace(
-                    Regex("(?i)^(what is|who is|where is|when was|when did|why is|explain|define|meaning of)\\s+"),
+                    Regex("(?i)^(what is|what are|what was|what were|who is|who was|where is|where are|when was|when did|why is|why did|how does|how do|which is|explain|define|meaning of)\\s+"),
                     "",
                 )
-                .replace(Regex("^(क्या है|कौन है|कहाँ है|कब हुआ|समझाइए|समझाएं)\\s+"), "")
+                .replace(Regex("^(क्या है|कौन है|कौन थे|कहाँ है|कहाँ स्थित|समझाइए|समझाएं)\\s+"), "")
                 .replace(Regex("[?？.!]+$"), "")
                 .replace(Regex("\\s+(क्या है|कौन है|कहाँ है|कब हुआ|का अर्थ)$"), "")
                 .trim()
