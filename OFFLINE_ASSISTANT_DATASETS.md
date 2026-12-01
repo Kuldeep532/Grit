@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 22 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This first version is a local text-matching and response-formatting engine, not a large language model.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 22 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
 
 ## Where files are stored
 
@@ -61,7 +61,13 @@ Excel workbooks, PDFs, images, and raw numeric tables without question-and-answe
 4. Hindi or English phrasing templates change the presentation. The answer's factual content is not rewritten into new claims.
 5. A readability check rejects empty, unusually short, excessively long, or symbol-heavy output.
 
-If there is no close match, the Assistant says that it could not find a reliable local answer instead of guessing. Add useful Hindi and English keywords to improve matching.
+If there is no close match, the Assistant says that it could not find a reliable local answer instead of guessing. For a follow-up question, it also tries the previous user question as context. Add useful Hindi and English keywords to improve matching.
+
+## Personal habit insights
+
+Questions about habits, routines, consistency, streaks, sleep routines, and daily progress can use the habit records already saved in Nexus Life. The Assistant reads the app's own local habit analytics and reports each habit's recorded consistency and current/best streak. This is based on the user's own tracker records, not on the public sample CSV files. No raw habit tracker data is uploaded or bundled as a public training dataset. A sleep-related insight is only available when the user has actually tracked a relevant habit; the Assistant does not infer sleep quality from unrelated records.
+
+The welcome screen also includes a short, built-in offline motivational reminder. It does not currently fetch quotes from an online quote service.
 
 ## Important dataset guidance
 
