@@ -37,6 +37,7 @@ import grit.shared.ui.generated.resources.habits
 import grit.shared.ui.generated.resources.tools
 import grit.shared.ui.generated.resources.momentum
 import grit.shared.ui.generated.resources.settings
+import grit.shared.ui.generated.resources.sprint
 import grit.shared.ui.generated.resources.more
 import grit.shared.ui.generated.resources.tasks
 import grit.shared.ui.generated.resources.target
@@ -53,7 +54,7 @@ private val NAV_ITEMS =
         NavItem(Tasks, Res.string.tasks, Res.drawable.check_list),
         NavItem(Habits, Res.string.habits, Res.drawable.alarm),
         NavItem(Momentum, Res.string.momentum, Res.drawable.target),
-        NavItem(Tools, Res.string.tools, Res.drawable.tools),
+        NavItem(Tools, Res.string.tools, Res.drawable.sprint),
         NavItem(Settings, Res.string.more, Res.drawable.settings),
     )
 
