@@ -52,7 +52,7 @@ class AndroidAssistantController(
     private val generator = LocalDatasetResponseGenerator()
     private val datasetLock = Any()
     private val json = Json { ignoreUnknownKeys = true }
-    private val httpClient by lazy {
+    private val httpClientDelegate = lazy {
         HttpClient(Android) {
             expectSuccess = false
             install(HttpTimeout) {
@@ -64,6 +64,8 @@ class AndroidAssistantController(
     }
     private var variation = 0
     private var nextMessageId = 1L
+    @Volatile private var quoteRefreshStarted = false
+    private val wikiRequestTimes = mutableListOf<Long>()
 
     private val datasetDirectory: File by lazy {
         val documents = appContext.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
@@ -437,8 +439,9 @@ class AndroidAssistantController(
         return factualStarts.any { text.startsWith(it) } && text.split(Regex("\\s+")).size >= 2
     }
 
-    private suspend fun fetchWikipediaAnswer(question: String): Pair<String, String>? =
-        runCatching {
+    private suspend fun fetchWikipediaAnswer(question: String): Pair<String, String>? {
+        if (!canRequestWikipedia()) return null
+        return runCatching {
             val languageHost = if (question.any { it in '\\u0900'..'\\u097F' }) "hi" else "en"
             val query = URLEncoder.encode(question, "UTF-8")
             val searchUrl = "https://$languageHost.wikipedia.org/w/api.php?action=opensearch&search=$query&limit=1&namespace=0&format=json"
@@ -467,8 +470,22 @@ class AndroidAssistantController(
             }
             "Here is a short reference summary about $articleTitle:\\n\\n$concise" to articleUrl
         }.getOrNull()
+    }
+
+    private fun canRequestWikipedia(): Boolean = synchronized(wikiRequestTimes) {
+        val now = System.currentTimeMillis()
+        wikiRequestTimes.removeAll { now - it > 30_000 }
+        if (wikiRequestTimes.size >= 4) {
+            false
+        } else {
+            wikiRequestTimes += now
+            true
+        }
+    }
 
     private fun refreshDailyQuote() {
+        if (quoteRefreshStarted) return
+        quoteRefreshStarted = true
         scope.launch {
             val today = java.time.LocalDate.now().toString()
             val cacheFile = File(appContext.filesDir, "assistant-cache/quote-$today.txt")
@@ -527,7 +544,7 @@ class AndroidAssistantController(
 
     fun release() {
         scope.cancel()
-        runCatching { httpClient.close() }
+        if (httpClientDelegate.isInitialized()) runCatching { httpClient.close() }
     }
 
     private fun refreshDatasets() = synchronized(datasetLock) {
