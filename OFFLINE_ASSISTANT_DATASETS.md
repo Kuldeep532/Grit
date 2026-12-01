@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 22 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 28 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
 
 ## Where files are stored
 
@@ -57,8 +57,8 @@ Excel workbooks, PDFs, images, and raw numeric tables without question-and-answe
 
 1. The question is matched against the question and keyword fields in the local files.
 2. A weighted word and concept matcher compares English and Hindi terms, including a small curated synonym map, to select the closest record. This improves paraphrase matching but is still retrieval, not human-level language understanding.
-3. A sentence-level Markov process selects a readable sequence from the matched answer. It only uses sentences already present in that answer.
-4. Hindi or English phrasing templates change the presentation. The answer's factual content is not rewritten into new claims.
+3. A readability check keeps the matched answer within safe length and formatting limits.
+4. A small Hindi or English response template may add a brief introduction and next-step reminder. It does not invent new factual claims.
 5. A readability check rejects empty, unusually short, excessively long, or symbol-heavy output.
 
 If there is no close match, the Assistant says that it could not find a reliable local answer instead of guessing. For a follow-up question, it also tries the previous user question as context. Add useful Hindi and English keywords to improve matching.
