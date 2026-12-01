@@ -419,7 +419,29 @@ class AndroidAssistantController(
     private fun personalConversationFallback(question: String): String? {
         val text = question.lowercase()
         val isHindi = question.any { it in '\u0900'..'\u097F' }
+        val simpleMessage = text.trim().trimEnd('!', '.', ',', ' ')
         return when {
+            simpleMessage in listOf("hi", "hello", "hey", "namaste", "नमस्ते", "नमस्कार", "राम राम") ->
+                if (isHindi) {
+                    "नमस्ते। बताइए, आज किस काम या योजना में आपकी मदद करूँ?"
+                } else {
+                    "Hello. What would you like help with today?"
+                }
+            listOf("thank you", "thanks", "धन्यवाद", "शुक्रिया").any { it in text } ->
+                if (isHindi) "आपका स्वागत है। जब चाहें, हम अगला कदम साथ में तय कर सकते हैं।"
+                else "You're welcome. Whenever you're ready, we can work through the next step."
+            listOf("what can you do", "how can you help", "आप क्या कर सकते", "आप मेरी मदद").any { it in text } ->
+                if (isHindi) {
+                    "मैं आपकी आदतों की स्थानीय प्रगति देख सकता हूँ, दिन की योजना बनाने में मदद कर सकता हूँ और अपने ज्ञान-संग्रह से पढ़ाई, फोकस तथा काम से जुड़े सवालों के जवाब खोज सकता हूँ। तथ्यात्मक जानकारी के लिए इंटरनेट उपलब्ध होने पर Wikipedia का स्रोत भी दिखा सकता हूँ।"
+                } else {
+                    "I can review your locally saved habit progress, help plan your day, and find answers about study, focus and productivity in the knowledge files on your phone. For suitable factual questions, I can also show a Wikipedia source when you're online."
+                }
+            listOf("what next", "what should i do next", "next step", "अब क्या", "आगे क्या").any { it in text } ->
+                if (isHindi) {
+                    "अभी एक छोटा और स्पष्ट कदम चुनें। पिछली बात में जो काम सबसे ज़रूरी लगा, उसका पहला कदम क्या हो सकता है?"
+                } else {
+                    "Choose one small, clear action for now. What is the first step toward the most important thing we just discussed?"
+                }
             listOf("my work", "मेरा काम", "मेरे काम").any { it in text } ->
                 if (isHindi) {
                     "मैं आपकी मदद कर सकता हूँ, लेकिन अभी मुझे यह नहीं पता कि आपके काम में क्या हुआ। आप किस काम को पूरा करना चाह रहे थे?"
