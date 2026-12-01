@@ -127,6 +127,7 @@ fun LocalAssistantPage(
                 ) { Text("Clear conversation") }
             }
             assistantState.chatMessages.forEach { message ->
+                val sourceUrl = message.sourceUrl
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -145,9 +146,9 @@ fun LocalAssistantPage(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (message.sourceUrl != null) {
+                        if (sourceUrl != null) {
                             TextButton(
-                                onClick = { assistantController?.openSource(message.sourceUrl) },
+                                onClick = { assistantController?.openSource(sourceUrl) },
                             ) {
                                 Text("Source: ${message.sourceLabel ?: "Reference"}")
                             }
