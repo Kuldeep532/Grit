@@ -669,7 +669,12 @@ class AndroidAssistantController(
             val concise = extract.take(900).let { text ->
                 if (text.length < extract.length) text.substringBeforeLast(' ').plus("…") else text
             }
-            "Here is a short reference summary about $articleTitle:\n\n$concise" to articleUrl
+            val introduction = if (languageHost == "hi") {
+                "$articleTitle के बारे में संक्षिप्त जानकारी:"
+            } else {
+                "Here is a short reference summary about $articleTitle:"
+            }
+            "$introduction\n\n$concise" to articleUrl
         }.getOrNull()
     }
 
