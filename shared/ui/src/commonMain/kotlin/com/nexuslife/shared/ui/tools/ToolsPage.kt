@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import com.nexuslife.logic.recommendations.LifeGuideSuggestion
 import com.nexuslife.shared.ui.viewmodel.ToolsState
 
