@@ -1,6 +1,6 @@
 # Nexus Life Offline Solution Assistant
 
-The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 28 reviewed question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
+The Assistant is designed for practical, everyday questions in Hindi and English. On first use, Nexus Life copies a built-in starter collection of 33 reviewed bilingual question-and-answer entries into the local knowledge folder. It then searches those entries together with any files you add. It does not send prompts to Gemini, Supabase AI functions, or another remote AI service. This is a local text-matching and response-formatting engine, not a large language model. The chat screen keeps the current conversation in memory while the app is open; it does not upload the messages.
 
 ## Where files are stored
 
