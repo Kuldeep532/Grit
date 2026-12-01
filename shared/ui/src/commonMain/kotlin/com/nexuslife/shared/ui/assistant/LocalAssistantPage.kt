@@ -63,6 +63,10 @@ fun LocalAssistantPage(
         assistantController?.prepare()
     }
 
+    LaunchedEffect(assistantState.chatMessages.size, assistantState.generating) {
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
+
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(scrollState).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
