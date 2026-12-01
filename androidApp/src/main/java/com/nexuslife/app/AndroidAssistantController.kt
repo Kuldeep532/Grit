@@ -306,9 +306,11 @@ class AndroidAssistantController(
                 val result = localResult
                 if (result.matched || webResult != null) {
                     val localAnswer = result.text
+                    val isMedicalFile = result.sourceFile.orEmpty().contains("medical", ignoreCase = true)
+                    val isMedQuadFile = result.sourceFile.orEmpty().contains("medical_qa_part_", ignoreCase = true)
                     val answerText = when {
                         webResult != null -> webResult.first
-                        result.matched && result.sourceFile.orEmpty().contains("medical", ignoreCase = true) ->
+                        result.matched && isMedicalFile ->
                             "$localAnswer\n\nThis is general educational information, not a diagnosis or treatment plan. Please consult a qualified healthcare professional for personal medical advice. For an emergency, contact local emergency services."
                         else -> localAnswer
                     }
@@ -317,8 +319,13 @@ class AndroidAssistantController(
                         text = answerText,
                         fromAssistant = true,
                         sourceFile = result.sourceFile,
-                        sourceLabel = if (webResult != null) "Wikipedia" else result.sourceLabel,
-                        sourceUrl = webResult?.second ?: result.sourceUrl,
+                        sourceLabel = when {
+                            webResult != null -> "Wikipedia"
+                            isMedQuadFile -> "MedQuAD"
+                            else -> result.sourceLabel
+                        },
+                        sourceUrl = webResult?.second
+                            ?: if (isMedQuadFile) "https://github.com/abachaa/MedQuAD" else result.sourceUrl,
                     )
                     mutableState.update {
                         it.copy(
