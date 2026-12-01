@@ -19,7 +19,7 @@ datasets/
 
 The three CSV parts are a planned split of the 22.7 MB source file. Each part must remain below the app's 10 MB per-file import limit. Keep the original columns: `Question`, `Answer`, `topic`, and `split`. The app can match `Question` and `Answer`; `topic` can help matching.
 
-**Upload status:** The documentation and structure are recorded here. The large CSV data files have not yet been committed.
+**Upload status:** Only `medical_qa_part_02.csv` is currently present in this repository (about 8.6 MB). Parts 01 and 03 are not present. The CSV files in this repository are not automatically copied into the installed app; users must import a supported file through the Assistant's Add knowledge files option. Do not describe the full 16,406-record collection as installed until all parts are present and verified.
 
 ## Other files in the archive
 
