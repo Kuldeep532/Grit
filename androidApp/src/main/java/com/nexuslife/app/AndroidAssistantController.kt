@@ -609,11 +609,15 @@ class AndroidAssistantController(
 
     private fun isSuitableForWikipedia(question: String): Boolean {
         val text = question.lowercase().trim()
-        val personalOrSensitive = listOf(
-            "my ", "me ", "i ", "our ", "we ", "मेरा", "मेरी", "मुझे", "मैं", "हमारा",
+        val queryTokens = text.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }.toSet()
+        val personalTokens = setOf(
+            "my", "me", "i", "our", "we", "मेरा", "मेरी", "मेरे", "मुझे", "मैं", "हमारा",
+            "मेरा", "मेरी", "मेरे", "मुझे",
+        )
+        val sensitiveTerms = listOf(
             "health", "medical", "medicine", "medication", "symptom", "diagnosis", "treatment",
             "disease", "illness", "infection", "diabetes", "cancer", "blood pressure",
-            "heart disease", "pregnan", "doctor", "hospital", "fever", "pain",
+            "heart disease", "pregnancy", "pregnant", "doctor", "hospital", "fever", "pain",
             "depression", "anxiety", "mental", "psychological", "therapy", "prescription",
             "blood sugar", "cholesterol", "obesity",
             "दवा", "औषधि", "बीमारी", "रोग", "चिकित्सा", "चिकित्सक", "इलाज", "उपचार",
@@ -622,7 +626,10 @@ class AndroidAssistantController(
             "डॉक्टर", "अस्पताल", "बुखार", "दर्द", "स्वास्थ्य", "नींद", "sleep",
             "habit", "routine", "आदत", "password", "bank", "account", "private", "personal",
         )
-        if (personalOrSensitive.any { it in text }) return false
+        val hasSensitiveTopic = sensitiveTerms.any { term ->
+            if (term.contains(' ')) term in text else term in queryTokens
+        }
+        if (queryTokens.any { it in personalTokens } || hasSensitiveTopic) return false
         val factualStarts = listOf(
             "what is ", "who is ", "where is ", "when was ", "when did ", "why is ",
             "explain ", "define ", "meaning of ", "कौन है", "क्या है", "कहाँ है",
