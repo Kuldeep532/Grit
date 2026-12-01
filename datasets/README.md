@@ -30,4 +30,4 @@ The medical set contains 16,406 question-answer records, not answers to every po
 A 1,000-user target does not require 1,000 copies of the dataset. Each installation can download the same versioned knowledge files; users' personal logs should remain separate. Capacity depends on download hosting, update delivery, device storage, and the app's local search/indexing—not just the number of CSV rows.
 
 ## Upload status
-The documentation is committed. The three medical CSV parts are prepared locally but have not been committed to GitHub yet. The original sleep/habit archive is not currently available as a readable local upload source in this session, so those raw files have not been uploaded either.
+Only `medical/medical_qa_part_02.csv` is currently in the repository. Parts 01 and 03 are not present, and the available CSV is not automatically bundled into the app. Users must import it through the Assistant's file picker. The original sleep/habit archive is not currently available as a readable local upload source in this session, so those raw files have not been uploaded either.
