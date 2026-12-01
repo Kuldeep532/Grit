@@ -86,16 +86,21 @@ fun LocalAssistantPage(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("A small reminder", style = MaterialTheme.typography.titleMedium)
+                Text("A little inspiration", style = MaterialTheme.typography.titleMedium)
+                Text(assistantState.quoteText, style = MaterialTheme.typography.bodyLarge)
+                if (assistantState.quoteAuthor.isNotBlank()) {
+                    Text("— ${assistantState.quoteAuthor}", style = MaterialTheme.typography.bodyMedium)
+                }
                 Text(
-                    "You don't need to finish everything today. Just take the next meaningful step.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    "A saved offline reminder. No internet connection or quote service is required.",
+                    assistantState.quoteAttribution,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                assistantState.quoteSourceUrl?.let { sourceUrl ->
+                    TextButton(onClick = { assistantController?.openSource(sourceUrl) }) {
+                        Text("Quote source: ZenQuotes")
+                    }
+                }
             }
         }
 
@@ -135,6 +140,13 @@ fun LocalAssistantPage(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        message.sourceUrl?.let { sourceUrl ->
+                            TextButton(
+                                onClick = { assistantController?.openSource(sourceUrl) },
+                            ) {
+                                Text("Source: ${message.sourceLabel ?: "Reference"}")
+                            }
                         }
                     }
                 }
