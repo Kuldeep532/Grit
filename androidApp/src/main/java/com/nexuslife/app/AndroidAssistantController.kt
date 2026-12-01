@@ -87,7 +87,8 @@ class AndroidAssistantController(
         mutableState.update {
             it.copy(
                 ready = true,
-                status = "Checking your offline knowledge files.",
+                generating = true,
+                status = "Preparing your offline knowledge files.",
                 error = null,
                 datasetFolderPath = datasetDirectory.absolutePath,
             )
@@ -96,6 +97,12 @@ class AndroidAssistantController(
             installStarterDataset()
             restoreConversation()
             refreshDatasets()
+            mutableState.update {
+                it.copy(
+                    generating = false,
+                    status = "Your offline knowledge is ready.",
+                )
+            }
             refreshDailyQuote()
         }
     }
@@ -125,6 +132,13 @@ class AndroidAssistantController(
 
     override fun importDatasetFiles(uris: List<String>) {
         if (uris.isEmpty()) return
+        mutableState.update {
+            it.copy(
+                generating = true,
+                status = "Adding your knowledge files.",
+                error = null,
+            )
+        }
         scope.launch {
             datasetDirectory.mkdirs()
             var imported = 0
@@ -157,6 +171,7 @@ class AndroidAssistantController(
             refreshDatasets()
             mutableState.update {
                 it.copy(
+                    generating = false,
                     status = if (imported > 0) "${imported} dataset files added." else "No files were added.",
                     error = if (imported > 0) null else "Please choose readable CSV, JSON, JSONL, text, or ZIP files.",
                 )
@@ -293,7 +308,6 @@ class AndroidAssistantController(
                 }
 
                 val localResult = synchronized(datasetLock) {
-                    refreshDatasets()
                     val direct = generator.answer(cleanedQuestion, variation++)
                     if (direct.matched) {
                         direct
