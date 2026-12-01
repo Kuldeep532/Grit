@@ -309,7 +309,7 @@ class AndroidAssistantController(
                     val answerText = when {
                         webResult != null -> webResult.first
                         result.matched && result.sourceFile.orEmpty().contains("medical", ignoreCase = true) ->
-                            "$localAnswer\\n\\nThis is general educational information, not a diagnosis or treatment plan. Please consult a qualified healthcare professional for personal medical advice. For an emergency, contact local emergency services."
+                            "$localAnswer\n\nThis is general educational information, not a diagnosis or treatment plan. Please consult a qualified healthcare professional for personal medical advice. For an emergency, contact local emergency services."
                         else -> localAnswer
                     }
                     val assistantMessage = AssistantChatMessage(
@@ -559,7 +559,7 @@ class AndroidAssistantController(
             val concise = extract.take(900).let { text ->
                 if (text.length < extract.length) text.substringBeforeLast(' ').plus("…") else text
             }
-            "Here is a short reference summary about $articleTitle:\\n\\n$concise" to articleUrl
+            "Here is a short reference summary about $articleTitle:\n\n$concise" to articleUrl
         }.getOrNull()
     }
 
@@ -604,7 +604,7 @@ class AndroidAssistantController(
                 val author = quote["a"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
                 if (text.isBlank() || author.isBlank()) return@runCatching
                 cacheFile.parentFile?.mkdirs()
-                cacheFile.writeText("$text\\n$author", Charsets.UTF_8)
+                cacheFile.writeText("$text\n$author", Charsets.UTF_8)
                 mutableState.update {
                     it.copy(
                         quoteText = text,
