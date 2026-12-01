@@ -612,7 +612,6 @@ class AndroidAssistantController(
         val queryTokens = text.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }.toSet()
         val personalTokens = setOf(
             "my", "me", "i", "our", "we", "मेरा", "मेरी", "मेरे", "मुझे", "मैं", "हमारा",
-            "मेरा", "मेरी", "मेरे", "मुझे",
         )
         val sensitiveTerms = listOf(
             "health", "medical", "medicine", "medication", "symptom", "diagnosis", "treatment",
