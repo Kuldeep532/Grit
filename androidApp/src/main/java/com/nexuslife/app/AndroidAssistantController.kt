@@ -617,13 +617,14 @@ class AndroidAssistantController(
             "health", "medical", "medicine", "medication", "symptom", "diagnosis", "treatment",
             "disease", "illness", "infection", "diabetes", "cancer", "blood pressure",
             "heart disease", "pregnancy", "pregnant", "doctor", "hospital", "fever", "pain",
-            "depression", "anxiety", "mental", "psychological", "therapy", "prescription",
-            "blood sugar", "cholesterol", "obesity",
+            "depression", "anxiety", "mental health", "mental illness", "mental disorder",
+            "psychological", "therapy", "prescription", "blood sugar", "cholesterol", "obesity",
             "दवा", "औषधि", "बीमारी", "रोग", "चिकित्सा", "चिकित्सक", "इलाज", "उपचार",
             "लक्षण", "मधुमेह", "कैंसर", "ब्लड प्रेशर", "अवसाद", "चिंता", "मानसिक",
             "थेरेपी", "शुगर", "कोलेस्ट्रॉल", "मोटापा", "गर्भावस्था",
             "डॉक्टर", "अस्पताल", "बुखार", "दर्द", "स्वास्थ्य", "नींद", "sleep",
-            "habit", "routine", "आदत", "password", "bank", "account", "private", "personal",
+            "habit", "routine", "आदत", "password", "bank account", "bank balance",
+            "account balance", "account number", "private", "personal data",
         )
         val hasSensitiveTopic = sensitiveTerms.any { term ->
             if (term.contains(' ')) term in text else term in queryTokens
