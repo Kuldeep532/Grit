@@ -152,5 +152,49 @@
     "answer": "Reduce the effort needed to begin. Put the required item in a visible place, decide when and where you will do the action, and prepare a very small version for busy days. Track completion without turning the tracker into another burden.",
     "answer_hi": "आदत शुरू करने में लगने वाली मेहनत कम करें। ज़रूरी चीज़ सामने रखें, कब और कहाँ करना है तय करें और व्यस्त दिनों के लिए उसका बहुत छोटा रूप तैयार रखें। प्रगति दर्ज करें, लेकिन रिकॉर्ड रखना खुद एक बोझ न बने।",
     "keywords": "habit building, easy habit, cues, consistency, आदत आसान, आदत बनाना"
-  }
+  },
+  [
+    {
+      "question": "Tell me what happened to my work",
+      "question_hi": "मेरे काम में क्या हुआ, इसे समझने में मदद करें।",
+      "answer": "I can help you think it through, but I cannot know what happened unless you tell me. Start with the task you were trying to complete and describe where you got stuck. We can work out one practical next step together.",
+      "answer_hi": "मैं इसे समझने में आपकी मदद कर सकता हूँ, लेकिन आपके बताए बिना मुझे नहीं पता कि क्या हुआ। जिस काम को आप पूरा करना चाह रहे थे, उससे शुरुआत करें और बताएं कि आप कहाँ रुक गए। फिर हम मिलकर अगला व्यावहारिक कदम तय कर सकते हैं।",
+      "keywords": "work, stuck, delay, problem solving, काम, परेशानी, रुकना"
+    },
+    {
+      "question": "I feel unmotivated today",
+      "question_hi": "आज मेरा मन काम करने में नहीं लग रहा।",
+      "answer": "That can happen, and it does not mean you have failed. Reduce the pressure for now. Choose one small task that takes only a few minutes, begin with that, and decide what comes next after you have started.",
+      "answer_hi": "ऐसा कभी-कभी हो सकता है और इसका मतलब यह नहीं कि आप असफल हुए हैं। अभी खुद पर दबाव कम रखें। कुछ मिनट में पूरा होने वाला एक छोटा काम चुनें और उससे शुरुआत करें। आगे क्या करना है, यह शुरुआत के बाद तय करें।",
+      "keywords": "motivation, unmotivated, mood, start, आलस, मन नहीं, प्रेरणा"
+    },
+    {
+      "question": "I have too many tasks and feel overwhelmed",
+      "question_hi": "मेरे पास बहुत सारे काम हैं और मैं घबरा रहा हूँ।",
+      "answer": "Move the tasks out of your head and write them in one place. Mark what truly needs attention today. Choose one task, define its first action, and leave the rest on the list for later. You do not have to solve everything at once.",
+      "answer_hi": "सभी कामों को मन में रखने के बजाय एक जगह लिख लें। उनमें से देखें कि आज वास्तव में क्या ज़रूरी है। एक काम चुनें और उसका पहला कदम तय करें। बाकी कामों को बाद के लिए सूची में रहने दें। आपको सब कुछ एक साथ हल करने की ज़रूरत नहीं है।",
+      "keywords": "overwhelmed, too many tasks, stress, pressure, घबराहट, बहुत काम, तनाव"
+    },
+    {
+      "question": "I missed my routine",
+      "question_hi": "मेरी दिनचर्या छूट गई है।",
+      "answer": "A missed day does not erase the effort you have already made. Avoid trying to catch up on everything. Restart with the smallest version of the routine today, then make it easier to repeat tomorrow.",
+      "answer_hi": "एक दिन दिनचर्या छूटने से आपकी पहले की मेहनत खत्म नहीं होती। एक साथ सब कुछ पूरा करने की कोशिश न करें। आज दिनचर्या के सबसे छोटे रूप से दोबारा शुरुआत करें और कल इसे दोहराना आसान बनाएँ।",
+      "keywords": "routine, missed habit, restart, consistency, दिनचर्या, आदत छूटना, फिर शुरू"
+    },
+    {
+      "question": "I did not finish my work today",
+      "question_hi": "आज मैं अपना काम पूरा नहीं कर पाया।",
+      "answer": "Take a moment to review what was completed and what remains. Was the task larger than expected, or did something interrupt you? Choose the next clear action and decide when you will return to it. One unfinished day does not define your progress.",
+      "answer_hi": "थोड़ा समय लेकर देखें कि कितना काम पूरा हुआ और क्या बाकी है। क्या काम उम्मीद से बड़ा था या बीच में कोई रुकावट आई? अगला स्पष्ट कदम चुनें और तय करें कि उस पर कब लौटेंगे। एक दिन काम अधूरा रह जाना आपकी पूरी प्रगति तय नहीं करता।",
+      "keywords": "unfinished work, missed deadline, progress, review, काम अधूरा, काम पूरा नहीं"
+    },
+    {
+      "question": "I am stuck and do not know where to start",
+      "question_hi": "मैं अटक गया हूँ और समझ नहीं आ रहा कि कहाँ से शुरू करूँ।",
+      "answer": "Describe the result you want in one sentence. Then identify the smallest visible action that moves you toward it. If you still cannot choose, prepare the materials or information needed for the first step. Starting small is enough.",
+      "answer_hi": "जिस परिणाम तक पहुँचना चाहते हैं, उसे एक वाक्य में लिखें। फिर ऐसा सबसे छोटा स्पष्ट काम चुनें जो आपको उसकी ओर बढ़ाए। अगर फिर भी शुरुआत समझ न आए, तो पहले कदम के लिए ज़रूरी सामग्री या जानकारी तैयार करें। छोटी शुरुआत भी पर्याप्त है।",
+      "keywords": "stuck, start, first step, confused, अटकना, शुरुआत, पहला कदम"
+    }
+  ]
 ]
