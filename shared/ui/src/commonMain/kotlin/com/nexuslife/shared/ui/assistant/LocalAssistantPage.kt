@@ -145,11 +145,19 @@ fun LocalAssistantPage(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        message.sourceUrl?.let { sourceUrl ->
+                        if (message.sourceUrl != null) {
                             TextButton(
-                                onClick = { assistantController?.openSource(sourceUrl) },
+                                onClick = { assistantController?.openSource(message.sourceUrl) },
                             ) {
                                 Text("Source: ${message.sourceLabel ?: "Reference"}")
+                            }
+                        } else {
+                            message.sourceLabel?.let { source ->
+                                Text(
+                                    "Source: $source",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
