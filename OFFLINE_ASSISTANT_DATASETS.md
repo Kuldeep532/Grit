@@ -30,6 +30,7 @@ Common field names include:
 - Answer: `answer`, `response`, `output`, `solution`, `advice`, `guidance`.
 - Optional matching terms: `keywords`, `tags`, `topic`, or `category`.
 - Optional Hindi fields: `question_hi` / `answer_hi`, or `hindi_question` / `hindi_answer`.
+- Optional citations: `source` and `source_url`. Only HTTP or HTTPS source links are displayed as clickable references.
 
 Example CSV:
 
@@ -55,9 +56,9 @@ Excel workbooks, PDFs, images, and raw numeric tables without question-and-answe
 
 ## How an answer is prepared
 
-1. The question is matched against the question and keyword fields in the local files.
+1. The question is matched against question, Hindi question, keyword and topic fields in the local files.
 2. A weighted word and concept matcher compares English and Hindi terms, including a small curated synonym map, to select the closest record. This improves paraphrase matching but is still retrieval, not human-level language understanding.
-3. A readability check keeps the matched answer within safe length and formatting limits.
+3. If a Hindi answer is supplied in the dataset, it is used for a Hindi question. The Assistant does not pretend to translate answers that exist only in English.
 4. A small Hindi or English response template may add a brief introduction and next-step reminder. It does not invent new factual claims.
 5. A readability check rejects empty, unusually short, excessively long, or symbol-heavy output.
 
@@ -65,7 +66,7 @@ If there is no close match, the Assistant says that it could not find a reliable
 
 ## Personal habit insights
 
-Questions about habits, routines, consistency, streaks, sleep routines, and daily progress can use the habit records already saved in Nexus Life. The Assistant reads the app's own local habit analytics and reports each habit's recorded consistency and current/best streak. This is based on the user's own tracker records, not on the public sample CSV files. No raw habit tracker data is uploaded or bundled as a public training dataset. A sleep-related insight is only available when the user has actually tracked a relevant habit; the Assistant does not infer sleep quality from unrelated records.
+Personal questions about your habits, routine, consistency, streaks, tracked sleep habits and daily progress can use the habit records already saved in Nexus Life. The Assistant reads the app's own local habit analytics and reports each habit's recorded consistency and current/best streak. This is based on the user's own tracker records, not on the public sample CSV files. No raw habit tracker data is uploaded or bundled as a public training dataset. A sleep-related insight is only available when the user has actually tracked a relevant habit; the Assistant does not infer sleep quality from unrelated records.
 
 The welcome screen includes a built-in offline reminder immediately. When internet access is available, the app may fetch the daily quote from the free ZenQuotes endpoint and cache it on the device for that day. The free API requires visible attribution and has a default limit of five requests per 30 seconds; Nexus Life makes at most one daily request and displays a source link. If the request fails, the offline reminder remains available. See [ZenQuotes API documentation](https://docs.zenquotes.io/zenquotes-documentation/).
 
