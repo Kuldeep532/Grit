@@ -289,7 +289,7 @@ fun RootPage(
                         )
                     }
                 }
-
+            }
 
                 // look and feel customizations
                 item {
