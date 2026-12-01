@@ -327,15 +327,32 @@ class AndroidAssistantController(
     private suspend fun createHabitInsight(question: String): String {
         val records = habitRepo.getHabitsWithAnalytics().first()
         val isHindi = question.any { it in '\u0900'..'\u097F' }
-        if (records.isEmpty()) {
-            return if (isHindi) {
+        val lowerQuestion = question.lowercase()
+        val isSleepQuestion = listOf("sleep", "नींद", "सोना").any { it in lowerQuestion }
+        val relevantRecords = if (isSleepQuestion) {
+            records.filter { habit ->
+                val details = "${habit.habit.title} ${habit.habit.description}".lowercase()
+                listOf("sleep", "नींद", "सोना", "bedtime").any { it in details }
+            }
+        } else {
+            records
+        }
+
+        if (relevantRecords.isEmpty()) {
+            return if (isSleepQuestion && records.isNotEmpty()) {
+                if (isHindi) {
+                    "मुझे आपके Habit Tracker में नींद से जुड़ी कोई दर्ज आदत नहीं मिली। नींद का रिकॉर्ड देखने के लिए पहले Habit Tracker में नींद से जुड़ी आदत जोड़ें और उसकी प्रगति दर्ज करें।"
+                } else {
+                    "I couldn't find a sleep-related habit in your tracker. Add a sleep habit and record it there before asking me to analyse your sleep routine."
+                }
+            } else if (isHindi) {
                 "अभी Nexus Life में आपकी कोई आदत दर्ज नहीं है। पहले Habit Tracker में अपनी एक-दो आदतें जोड़ें और कुछ दिनों तक उनकी प्रगति दर्ज करें। उसके बाद मैं आपके रिकॉर्ड का सार बता सकूँगा।"
             } else {
                 "You haven't added any habits to Nexus Life yet. Add one or two habits in Habit Tracker and record your progress for a few days. Then I can analyse the records saved on this phone."
             }
         }
 
-        val weakestFirst = records.sortedBy { it.consistency }.take(5)
+        val weakestFirst = relevantRecords.sortedBy { it.consistency }.take(5)
         val details = weakestFirst.joinToString(separator = "\n") { item ->
             val percentage = (item.consistency.coerceIn(0f, 1f) * 100).roundToInt()
             if (isHindi) {
