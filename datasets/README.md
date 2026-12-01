@@ -19,7 +19,7 @@ Candidate files from the supplied archive:
 - `Daily_Habit_Tracker.csv`
 - `interventions.csv`
 
-These are intended for a later reminder-pattern feature, not for answering general factual questions. Before publishing, confirm the files are synthetic or irreversibly de-identified and that their licences permit redistribution. Prefer converting them into aggregated, non-identifying pattern rules (for example, time-window and consistency patterns) rather than shipping raw user-level logs.
+These were candidate inputs for a later reminder-pattern feature, not for answering general factual questions. Their raw user-level versions have been removed from the current public branch because their provenance, licence, and de-identification status were not established. Do not re-add them unless those checks are complete. Prefer aggregate, non-identifying pattern rules rather than shipping raw user-level logs.
 
 Do not publish `users.csv`. It is not needed to learn general reminder patterns and may link records to people. Keep personal logs and user mappings private/on-device or in a properly secured private service.
 
