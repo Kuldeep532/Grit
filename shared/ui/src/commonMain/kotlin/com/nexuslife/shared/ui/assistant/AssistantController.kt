@@ -11,6 +11,8 @@ data class AssistantChatMessage(
     val text: String,
     val fromAssistant: Boolean,
     val sourceFile: String? = null,
+    val sourceLabel: String? = null,
+    val sourceUrl: String? = null,
 )
 
 data class AssistantModelState(
@@ -25,6 +27,10 @@ data class AssistantModelState(
     val answerSourceFile: String? = null,
     val ignoredFiles: Int = 0,
     val chatMessages: List<AssistantChatMessage> = emptyList(),
+    val quoteText: String = "You don't need to finish everything today. Just take the next meaningful step.",
+    val quoteAuthor: String = "",
+    val quoteSourceUrl: String? = null,
+    val quoteAttribution: String = "A saved offline reminder.",
 )
 
 interface AssistantController {
@@ -39,4 +45,6 @@ interface AssistantController {
     fun clearConversation() {}
 
     fun importDatasetFiles(uris: List<String>) {}
+
+    fun openSource(url: String) {}
 }
