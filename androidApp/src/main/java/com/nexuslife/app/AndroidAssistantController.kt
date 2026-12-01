@@ -322,10 +322,10 @@ class AndroidAssistantController(
                         )
                     }
                 } else {
-                    val fallback = if (mutableState.value.datasetEntries == 0) {
-                        "I don't have any question-and-answer files to search yet. Add a supported knowledge file, then ask me again."
+                    val fallback = personalConversationFallback(cleanedQuestion) ?: if (mutableState.value.datasetEntries == 0) {
+                        "I don't have a reliable answer for that yet. You can add a knowledge file, or tell me a little more so I can help you think through the next step."
                     } else {
-                        "I couldn't find a reliable match in the files stored on this phone, so I won't make up an answer. Try asking in a different way or add a matching question and answer to your knowledge files."
+                        "I couldn't find a reliable match in the files stored on this phone, so I won't make up an answer. Try asking in a different way or tell me a little more about what you need."
                     }
                     mutableState.update {
                         it.copy(
@@ -355,6 +355,38 @@ class AndroidAssistantController(
                     )
                 }
             }
+        }
+    }
+
+    private fun personalConversationFallback(question: String): String? {
+        val text = question.lowercase()
+        val isHindi = question.any { it in '\\u0900'..'\\u097F' }
+        return when {
+            listOf("my work", "मेरा काम", "मेरे काम").any { it in text } ->
+                if (isHindi) {
+                    "मैं आपकी मदद कर सकता हूँ, लेकिन अभी मुझे यह नहीं पता कि आपके काम में क्या हुआ। आप किस काम को पूरा करना चाह रहे थे?"
+                } else {
+                    "I can help you work it out, but I don't know what happened from this message alone. What were you trying to finish?"
+                }
+            listOf("unmotivated", "no motivation", "मन नहीं", "मन नहीं लग", "आलस").any { it in text } ->
+                if (isHindi) {
+                    "ऐसा कभी-कभी हो सकता है। अभी पूरे दिन का दबाव न लें। कौन-सा एक छोटा काम है जिसे आप आगे बढ़ाना चाहते हैं?"
+                } else {
+                    "That can happen. You don't have to solve the whole day right now. What is one small task you would like to move forward?"
+                }
+            listOf("overwhelmed", "too many tasks", "बहुत सारे काम", "घबरा").any { it in text } ->
+                if (isHindi) {
+                    "पहले सभी काम एक जगह लिख लें। उनमें से आज का सबसे ज़रूरी एक काम कौन-सा है?"
+                } else {
+                    "Let's make it manageable. Write the tasks in one place, then choose just one that matters most today. Which task is that?"
+                }
+            listOf("missed my routine", "missed my habit", "दिनचर्या छूट", "आदत छूट").any { it in text } ->
+                if (isHindi) {
+                    "एक दिनचर्या छूट जाने का मतलब यह नहीं कि सब बिगड़ गया। आज उसका सबसे छोटा आसान रूप क्या हो सकता है?"
+                } else {
+                    "Missing a routine once doesn't erase your progress. What is the smallest version of that routine you could restart today?"
+                }
+            else -> null
         }
     }
 
